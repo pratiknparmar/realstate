@@ -1,0 +1,27 @@
+const express = require('express');
+const router = express.Router();
+const chatController = require('../controllers/chatController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+// All chat routes require authentication
+router.use(authMiddleware);
+
+// Get all chats for current user
+router.get('/', chatController.getChats);
+
+// Get unread message count for current user
+router.get('/unread-count', chatController.getUnreadCount);
+
+// Get single chat with messages
+router.get('/:id', chatController.getChat);
+
+// Start a new chat
+router.post('/', chatController.startChat);
+
+// Send message to existing chat
+router.post('/:id/messages', chatController.sendMessage);
+
+// Mark chat as read
+router.put('/:id/read', chatController.markAsRead);
+
+module.exports = router;

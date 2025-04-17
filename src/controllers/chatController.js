@@ -1,0 +1,388 @@
+const Chat = require('../models/chatModal');
+const User = require('../models/userModal');
+const RentalProperty = require('../models/listingModal');
+const mongoose = require('mongoose');
+
+// Get all chats for the current user
+exports.getChats = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        // Find all chats where the user is a participant
+        const chats = await Chat.find({
+            users: userId
+        })
+            .populate('users', 'fullName profilePicture email')
+            .populate('rentalProperty', 'propertyType location images monthlyPrice')
+            .populate('lastMessage.sender', 'fullName')
+            .sort({ updatedAt: -1 }); // Most recent chats first
+
+        // Format response data with unread message count for current user
+        const formattedChats = chats.map(chat => {
+            // Get unread count for current user
+            const unreadInfo = chat.unreadMessages.find(
+                um => um.user.toString() === userId.toString()
+            );
+
+            // Get other participant(s)
+            const otherUsers = chat.users.filter(
+                user => user._id.toString() !== userId.toString()
+            );
+
+            return {
+                _id: chat._id,
+                users: chat.users,
+                otherUsers,
+                lastMessage: chat.lastMessage,
+                rentalProperty: chat.rentalProperty,
+                updatedAt: chat.updatedAt,
+                createdAt: chat.createdAt,
+                unreadCount: unreadInfo ? unreadInfo.count : 0
+            };
+        });
+
+        res.status(200).json({
+            success: true,
+            count: formattedChats.length,
+            data: formattedChats
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching chats',
+            error: error.message
+        });
+    }
+};
+
+// Get a single chat with all messages
+exports.getChat = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const chatId = req.params.id;
+
+        // Validate ID format
+        if (!mongoose.Types.ObjectId.isValid(chatId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid chat ID format'
+            });
+        }
+
+        // Find the chat
+        const chat = await Chat.findById(chatId)
+            .populate('users', 'fullName email profilePicture')
+            .populate('messages.sender', 'fullName profilePicture')
+            .populate('messages.receiver', 'fullName')
+            .populate('rentalProperty', 'propertyType location images monthlyPrice');
+
+        // Check if chat exists
+        if (!chat) {
+            return res.status(404).json({
+                success: false,
+                message: 'Chat not found'
+            });
+        }
+
+        // Check if user is a participant
+        if (!chat.users.some(u => u._id.toString() === userId)) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not authorized to view this chat'
+            });
+        }
+
+        // Mark chat as read for the current user
+        await chat.markAsRead(userId);
+
+        res.status(200).json({
+            success: true,
+            data: chat
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching chat',
+            error: error.message
+        });
+    }
+};
+
+// Start a new chat
+// Start a new chat
+exports.startChat = async (req, res) => {
+    try {
+        const { receiverId, initialMessage, rentalPropertyId, image } = req.body;
+        const senderId = req.user.id;
+
+        // Validate recipient ID
+        if (!mongoose.Types.ObjectId.isValid(receiverId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid recipient ID'
+            });
+        }
+
+        // Prevent creating a chat with yourself
+        if (senderId === receiverId) {
+            return res.status(400).json({
+                success: false,
+                message: 'Cannot start a chat with yourself'
+            });
+        }
+
+        // Check if recipient exists
+        const recipient = await User.findById(receiverId);
+        if (!recipient) {
+            return res.status(404).json({
+                success: false,
+                message: 'Recipient not found'
+            });
+        }
+
+        // Check if rental property exists if provided
+        if (rentalPropertyId && !mongoose.Types.ObjectId.isValid(rentalPropertyId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid rental property ID'
+            });
+        }
+
+        // Check if a chat between these users about this property already exists
+        let query = { users: { $all: [senderId, receiverId] } };
+
+        // Add rental property to query if specified
+        if (rentalPropertyId) {
+            query.rentalProperty = rentalPropertyId;
+        } else {
+            query.rentalProperty = { $exists: false };
+        }
+
+        let existingChat = await Chat.findOne(query);
+
+        // If chat exists, add message to it
+        if (existingChat) {
+            await existingChat.addMessage(senderId, receiverId, initialMessage, image);
+
+            // Return the updated chat
+            const updatedChat = await Chat.findById(existingChat._id)
+                .populate('users', 'fullName profilePicture')
+                .populate('messages.sender', 'fullName')
+                .populate('messages.receiver', 'fullName')
+                .populate('rentalProperty', 'propertyType location images');
+
+            return res.status(200).json({
+                success: true,
+                message: 'Message sent to existing chat',
+                data: updatedChat
+            });
+        }
+
+        // Create a new chat
+        const newChat = new Chat({
+            users: [senderId, receiverId],
+            rentalProperty: rentalPropertyId || undefined,
+            messages: [{
+                sender: senderId,
+                receiver: receiverId,
+                content: initialMessage,
+                image: image || undefined,
+                time: new Date()
+            }],
+            lastMessage: {
+                content: initialMessage,
+                sender: senderId,
+                time: new Date()
+            },
+            unreadMessages: [{
+                user: receiverId,
+                count: 1
+            }]
+        });
+
+        await newChat.save();
+
+        // Return the new chat
+        const populatedChat = await Chat.findById(newChat._id)
+            .populate('users', 'fullName profilePicture')
+            .populate('messages.sender', 'fullName')
+            .populate('messages.receiver', 'fullName')
+            .populate('rentalProperty', 'propertyType location images');
+
+        res.status(201).json({
+            success: true,
+            message: 'New chat started',
+            data: populatedChat
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error starting chat',
+            error: error.message
+        });
+    }
+};
+
+// Send a message to an existing chat
+// Send a message to an existing chat
+exports.sendMessage = async (req, res) => {
+    try {
+        const { content, image } = req.body;
+        const chatId = req.params.id;
+        const senderId = req.user.id;
+
+        // Validate content
+        if (!content || content.trim() === '') {
+            return res.status(400).json({
+                success: false,
+                message: 'Message content is required'
+            });
+        }
+
+        // Find the chat
+        const chat = await Chat.findById(chatId);
+
+        // Check if chat exists
+        if (!chat) {
+            return res.status(404).json({
+                success: false,
+                message: 'Chat not found'
+            });
+        }
+
+        // Check if user is a participant
+        if (!chat.users.includes(senderId)) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not authorized to send messages to this chat'
+            });
+        }
+
+        // Find receiver with fallback logic for duplicate users
+        let receiverId;
+        
+        // Check if there are at least 2 users
+        if (chat.users.length < 2) {
+            return res.status(400).json({
+                success: false,
+                message: 'Chat must have at least two participants'
+            });
+        }
+        
+        // Check if both users are the same
+        if (chat.users[0].toString() === chat.users[1].toString()) {
+            // Abnormal case - both users are identical
+            // Use the same user as both sender and receiver
+            receiverId = chat.users[0];
+        } else {
+            // Normal case - find the user that's not the sender
+            receiverId = chat.users.find(userId => 
+                userId && userId.toString() !== senderId.toString()
+            );
+        }
+
+        // Check if receiverId is found
+        if (!receiverId) {
+            return res.status(400).json({
+                success: false,
+                message: 'Could not identify the message recipient'
+            });
+        }
+
+        // Add message to chat
+        await chat.addMessage(senderId, receiverId, content, image);
+
+        // Return the updated chat
+        const updatedChat = await Chat.findById(chatId)
+            .populate('users', 'fullName profilePicture')
+            .populate('messages.sender', 'fullName')
+            .populate('messages.receiver', 'fullName');
+
+        res.status(200).json({
+            success: true,
+            message: 'Message sent',
+            data: updatedChat
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error sending message',
+            error: error.message
+        });
+    }
+};
+
+// Mark chat as read
+exports.markAsRead = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const chatId = req.params.id;
+
+        // Find the chat
+        const chat = await Chat.findById(chatId);
+
+        // Check if chat exists
+        if (!chat) {
+            return res.status(404).json({
+                success: false,
+                message: 'Chat not found'
+            });
+        }
+
+        // Check if user is a participant
+        if (!chat.users.some(id => id.toString() === userId.toString())) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not authorized to access this chat'
+            });
+        }
+
+        // Mark as read
+        await chat.markAsRead(userId);
+
+        res.status(200).json({
+            success: true,
+            message: 'Chat marked as read'
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error marking chat as read',
+            error: error.message
+        });
+    }
+};
+
+// Get unread message count for current user
+exports.getUnreadCount = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        // Find all chats where the user is a participant
+        const chats = await Chat.find({ users: userId });
+
+        // Calculate total unread messages
+        let totalUnread = 0;
+        chats.forEach(chat => {
+            const unreadInfo = chat.unreadMessages.find(
+                um => um.user.toString() === userId.toString()
+            );
+            if (unreadInfo) {
+                totalUnread += unreadInfo.count;
+            }
+        });
+
+        res.status(200).json({
+            success: true,
+            data: {
+                unreadCount: totalUnread
+            }
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error getting unread count',
+            error: error.message
+        });
+    }
+};
