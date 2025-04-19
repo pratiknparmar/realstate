@@ -107,7 +107,7 @@ exports.googleCallback = (req, res, next) => {
       console.log('Generating token for user:', user.email);
       const token = generateToken(user);
       
-      const redirectUrl = `${process.env.FRONTEND_URL}/auth/success?token=${token}`;
+      const redirectUrl = `${process.env.FRONTEND_URL}/home?token=${token}`;
       console.log('Redirecting to:', redirectUrl);
       return res.redirect(redirectUrl);
     } catch (tokenError) {
