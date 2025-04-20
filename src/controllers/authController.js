@@ -17,6 +17,70 @@ const generateToken = (user) => {
   );
 };
 
+exports.updateUserProfile = async (req, res) => {
+  try {
+    // Get user id from auth middleware
+    const userId = req.user.id;
+    
+    // Fields that are allowed to be updated
+    const allowedUpdates = [
+      'fullName',
+      'displayName',
+      'profilePicture',
+      'languages',
+      'gender',
+      'accountActivity',
+      'listingActivity',
+      'messages',
+      'phoneNumber'
+    ];
+    
+    // Filter out fields that aren't allowed to be updated
+    const updates = {};
+    Object.keys(req.body).forEach(key => {
+      if (allowedUpdates.includes(key)) {
+        updates[key] = req.body[key];
+      }
+    });
+    
+    // If no valid fields to update
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No valid fields to update'
+      });
+    }
+    
+    // Update the user in the database
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: updates },
+      { new: true, runValidators: true } // Return updated user and run schema validators
+    ).select('-password'); // Don't return the password
+    
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+    
+    return res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: updatedUser
+    });
+    
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    return res.status(500).json({ 
+      success: false, 
+      message: 'Server error', 
+      error: error.message 
+    });
+  }
+};
+
 // Register a new user
 exports.register = async (req, res) => {
   try {

@@ -10,7 +10,7 @@ const userSchema = new Schema({
     lowercase: true,
     trim: true,
     validate: {
-      validator: function(v) {
+      validator: function (v) {
         return /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(v);
       },
       message: props => `${props.value} is not a valid email!`
@@ -30,7 +30,7 @@ const userSchema = new Schema({
     type: String,
     trim: true,
     validate: {
-      validator: function(v) {
+      validator: function (v) {
         return !v || /^\+?[1-9]\d{9,14}$/.test(v);
       },
       message: props => `${props.value} is not a valid phone number!`
@@ -40,7 +40,7 @@ const userSchema = new Schema({
     type: String,
     default: 'default-profile.jpg',
     validate: {
-      validator: function(v) {
+      validator: function (v) {
         return !v || /^(http|https):\/\/[^ "]+$/.test(v) || v === 'default-profile.jpg';
       },
       message: props => `${props.value} is not a valid image URL!`
@@ -107,9 +107,9 @@ const userSchema = new Schema({
   }
 }, {
   timestamps: true,
-  toJSON: { 
+  toJSON: {
     virtuals: true,
-    transform: function(doc, ret) {
+    transform: function (doc, ret) {
       delete ret.password; // Remove password from JSON output
       return ret;
     }
@@ -118,15 +118,15 @@ const userSchema = new Schema({
 });
 
 // Virtual for user's full name
-userSchema.virtual('displayName').get(function() {
+userSchema.virtual('displayName').get(function () {
   return this.fullName || 'Anonymous User';
 });
 
 // Hash password before saving
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function (next) {
   // Only hash the password if it's modified (or new)
   if (!this.isModified('password')) return next();
-  
+
   try {
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
@@ -138,26 +138,26 @@ userSchema.pre('save', async function(next) {
 });
 
 // Method to compare passwords
-userSchema.methods.comparePassword = async function(candidatePassword) {
+userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
 // Method to check if user has a specific rental in wishlist
-userSchema.methods.hasInWishlist = function(rentalId) {
+userSchema.methods.hasInWishlist = function (rentalId) {
   return this.wishlist.some(item => item.equals(rentalId));
 };
 
 // Method to safely update user data
-userSchema.methods.updateProfile = async function(updatedData) {
+userSchema.methods.updateProfile = async function (updatedData) {
   // Only allow updating certain fields
   const allowedUpdates = ['fullName', 'phoneNumber', 'languages', 'gender', 'aboutYou', 'profilePicture'];
-  
+
   Object.keys(updatedData).forEach(update => {
     if (allowedUpdates.includes(update)) {
       this[update] = updatedData[update];
     }
   });
-  
+
   return this.save();
 };
 

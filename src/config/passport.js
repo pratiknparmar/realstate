@@ -24,17 +24,22 @@ passport.use(new LocalStrategy(
   { usernameField: 'email' },
   async (email, password, done) => {
     try {
+      console.log('Local strategy executing with email:', email);
+      
       // Find the user by email
       const user = await User.findOne({ email });
       
       // If user doesn't exist
       if (!user) {
+        console.log('User not found');
         return done(null, false, { message: 'Incorrect email or password.' });
       }
       
       // Check if the password is correct
-      const isMatch = await user.comparePassword(password);
+      // Make sure your User model has this method or use bcrypt directly
+      const isMatch = await bcrypt.compare(password, user.password);
       if (!isMatch) {
+        console.log('Password does not match');
         return done(null, false, { message: 'Incorrect email or password.' });
       }
       
@@ -42,9 +47,11 @@ passport.use(new LocalStrategy(
       user.lastLogin = Date.now();
       await user.save();
       
+      console.log('User authenticated successfully:', user.email);
       // Return the user
       return done(null, user);
     } catch (error) {
+      console.error('Error in local strategy:', error);
       return done(error);
     }
   }
@@ -52,13 +59,15 @@ passport.use(new LocalStrategy(
 
 // Google OAuth Strategy
 passport.use(new GoogleStrategy({
-    clientID: "54271199628-an0aiabqg8qbmnhab27i9pjvnii4am06.apps.googleusercontent.com",
-    clientSecret: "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",
+    clientID: process.env.GOOGLE_CLIENT_ID || "54271199628-an0aiabqg8qbmnhab27i9pjvnii4am06.apps.googleusercontent.com",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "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",
     callbackURL: "/api/auth/google/callback",
     proxy: true
   },
   async (accessToken, refreshToken, profile, done) => {
     try {
+      console.log('Google strategy executing with profile:', profile.emails[0].value);
+      
       // Check if user already exists
       let user = await User.findOne({ email: profile.emails[0].value });
       
@@ -66,6 +75,7 @@ passport.use(new GoogleStrategy({
         // Update user's Google-specific info if needed
         user.lastLogin = Date.now();
         await user.save();
+        console.log('Existing user found and updated');
         return done(null, user);
       }
       
@@ -81,8 +91,10 @@ passport.use(new GoogleStrategy({
       });
       
       await newUser.save();
+      console.log('New user created successfully');
       return done(null, newUser);
     } catch (error) {
+      console.error('Error in Google strategy:', error);
       return done(error, null);
     }
   }

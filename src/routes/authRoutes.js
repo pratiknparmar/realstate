@@ -13,9 +13,9 @@ router.post('/login', authController.login);
 // Google OAuth routes
 router.get(
   '/google',
-  passport.authenticate('google', { 
+  passport.authenticate('google', {
     scope: ['profile', 'email'],
-    session: false 
+    session: false
   })
 );
 
@@ -30,6 +30,12 @@ router.get(
   '/get-details',
   authMiddleware,
   authController.getCurrentUser
+);
+
+router.put(
+  '/update-profile',
+  authMiddleware,
+  authController.updateUserProfile
 );
 
 // Logout (client-side for JWT)
