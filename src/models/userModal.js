@@ -38,7 +38,7 @@ const userSchema = new Schema({
   },
   profilePicture: {
     type: String,
-    default: 'default-profile.jpg',
+    default: '/icons/personaldetailplaceholder.svg',
     validate: {
       validator: function (v) {
         return !v || /^(http|https):\/\/[^ "]+$/.test(v) || v === 'default-profile.jpg';
