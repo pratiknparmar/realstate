@@ -40,9 +40,6 @@ const userSchema = new Schema({
     type: String,
     default: '/icons/personaldetailplaceholder.svg',
     validate: {
-      validator: function (v) {
-        return !v || /^(http|https):\/\/[^ "]+$/.test(v) || v === 'default-profile.jpg';
-      },
       message: props => `${props.value} is not a valid image URL!`
     }
   },
