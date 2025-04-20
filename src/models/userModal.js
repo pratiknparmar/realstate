@@ -39,9 +39,6 @@ const userSchema = new Schema({
   profilePicture: {
     type: String,
     default: '/icons/personaldetailplaceholder.svg',
-    validate: {
-      message: props => `${props.value} is not a valid image URL!`
-    }
   },
   wishlist: [{
     type: Schema.Types.ObjectId,
