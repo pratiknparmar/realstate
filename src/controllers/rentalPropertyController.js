@@ -1,26 +1,125 @@
 const RentalProperty = require('../models/listingModal');
 const User = require('../models/userModal');
+const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const uploadOnCloudinary = require("../utils/cloudinary")
+const fs = require('fs');
+const path = require('path');
+require("dotenv").config()
+
+
+exports.uploadImages = async (req, res, next) => {
+  try {
+    console.log("Processing images middleware");
+    console.log("Request files:", req.files); // Shows all files
+
+    // Important: After multer.array('images'), the files are available directly in req.files
+    // Not inside req.files.images
+    const imageFiles = req.files || [];
+    
+    if (imageFiles.length === 0) {
+      console.log("No images to process");
+      return next();
+    }
+    
+    console.log(`Processing ${imageFiles.length} images`);
+    
+    // Upload each image to Cloudinary
+    const uploadPromises = imageFiles.map(file => uploadOnCloudinary(file.path));
+    const uploadResults = await Promise.all(uploadPromises);
+    
+    // Filter out any failed uploads
+    const imageUrls = uploadResults
+      .filter(result => result !== null)
+      .map(result => result.secure_url);
+    
+    console.log(`Successfully uploaded ${imageUrls.length} images to Cloudinary:`, imageUrls);
+    
+    // Attach the image URLs to the request for the next middleware
+    req.cloudinaryImages = imageUrls;
+    
+    next();
+  } catch (error) {
+    console.error("Error in image upload middleware:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error uploading images",
+      error: error.message
+    });
+  }
+};
+// Middleware to handle file uploads
+
 
 // Create a new rental property listing
+// The actual controller function
 exports.createRental = async (req, res) => {
+  console.log("Inside the create rental");
   try {
-    // Add the current user as the owner
-    req.body.listedBy = req.user.id;
-    
+    console.log("Inside the try block");
+    console.log("Request body keys:", Object.keys(req.body));
+
+    // When receiving multipart/form-data, we need to handle req.body.rentalData
+    let rentalData;
+
+    if (req.body.rentalData) {
+      // Parse the JSON string from the form field
+      try {
+        rentalData = JSON.parse(req.body.rentalData);
+        console.log("Successfully parsed rentalData");
+      } catch (e) {
+        console.error("Failed to parse rentalData:", e);
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid rental data format'
+        });
+      }
+    } else {
+      // Fallback to using the whole body (not likely to work with multipart/form-data)
+      rentalData = req.body;
+      console.log("Using entire request body as rental data");
+    }
+
+    // Check if user exists
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required'
+      });
+    }
+
+    // Add the current user as owner
+    rentalData.listedBy = req.user._id;
+    console.log("Added user ID:", req.user._id);
+
+    // Add image URLs from Cloudinary (from the uploadImages middleware)
+    if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
+      console.log(`Adding ${req.cloudinaryImages.length} Cloudinary image URLs`);
+      rentalData.images = req.cloudinaryImages;
+    } else {
+      console.log("No Cloudinary images found");
+      rentalData.images = [];
+    }
+
     // Create new rental property
-    const newRental = new RentalProperty(req.body);
+    console.log("Creating new rental");
+    const newRental = new RentalProperty(rentalData);
     const savedRental = await newRental.save();
-    
+    console.log("Rental saved with ID:", savedRental._id);
+
     // Add this listing to the user's listingsCreated array
-    await User.findByIdAndUpdate(req.user.id, {
+    await User.findByIdAndUpdate(req.user._id, {
       $push: { listingsCreated: savedRental._id }
     });
-    
+
     res.status(201).json({
       success: true,
       data: savedRental
     });
   } catch (error) {
+    console.error('Error creating rental:', error);
+
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map(val => val.message);
       return res.status(400).json({
@@ -29,7 +128,7 @@ exports.createRental = async (req, res) => {
         errors: messages
       });
     }
-    
+
     res.status(500).json({
       success: false,
       message: 'Server Error',
@@ -43,12 +142,17 @@ exports.getRentals = async (req, res) => {
   try {
     // Build query based on request parameters
     let query = {};
-    
-    // Filter by propertyType
+
+    // Filter by propertyType - support multiple property types
     if (req.query.propertyType) {
-      query.propertyType = req.query.propertyType;
+      // Check if it's an array (multiple property types)
+      if (Array.isArray(req.query.propertyType)) {
+        query.propertyType = { $in: req.query.propertyType };
+      } else {
+        query.propertyType = req.query.propertyType;
+      }
     }
-    
+
     // Filter by price range
     if (req.query.minPrice || req.query.maxPrice) {
       query.monthlyPrice = {};
@@ -59,23 +163,23 @@ exports.getRentals = async (req, res) => {
         query.monthlyPrice.$lte = Number(req.query.maxPrice);
       }
     }
-    
+
     // Filter by bedrooms
     if (req.query.bedrooms) {
       query.numberOfBedrooms = Number(req.query.bedrooms);
     }
-    
+
     // Filter by bathrooms
     if (req.query.bathrooms) {
       query.numberOfBathrooms = Number(req.query.bathrooms);
     }
-    
+
     // Filter by amenities
     if (req.query.amenities) {
       const amenitiesArray = req.query.amenities.split(',');
       query.amenities = { $all: amenitiesArray };
     }
-    
+
     // Filter by location (simple text search)
     if (req.query.location) {
       query.location = { $regex: req.query.location, $options: 'i' };
@@ -85,45 +189,16 @@ exports.getRentals = async (req, res) => {
     if (req.query.coupleFriendly) {
       query.coupleFriendly = req.query.coupleFriendly === 'true';
     }
-    
-    // Pagination
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 10;
-    const skip = (page - 1) * limit;
-    
-    // Sorting
-    let sort = {};
-    if (req.query.sort) {
-      const sortFields = req.query.sort.split(',');
-      sortFields.forEach(field => {
-        if (field.startsWith('-')) {
-          sort[field.substring(1)] = -1;
-        } else {
-          sort[field] = 1;
-        }
-      });
-    } else {
-      sort = { createdAt: -1 };  // Default sort by newest
-    }
-    
-    // Execute query with pagination
+
+    // Get all results without pagination
+    // Sort by newest first
     const rentals = await RentalProperty.find(query)
       .populate('listedBy', 'fullName email profilePicture')
-      .sort(sort)
-      .skip(skip)
-      .limit(limit);
-    
-    // Get total count for pagination
-    const total = await RentalProperty.countDocuments(query);
-    
+      .sort({ createdAt: -1 });
+
     res.status(200).json({
       success: true,
       count: rentals.length,
-      pagination: {
-        total,
-        page,
-        pages: Math.ceil(total / limit)
-      },
       data: rentals
     });
   } catch (error) {
@@ -140,14 +215,14 @@ exports.getRentalById = async (req, res) => {
   try {
     const rental = await RentalProperty.findById(req.params.id)
       .populate('listedBy', 'fullName email profilePicture');
-    
+
     if (!rental) {
       return res.status(404).json({
         success: false,
         message: 'Rental property not found'
       });
     }
-    
+
     res.status(200).json({
       success: true,
       data: rental
@@ -159,7 +234,7 @@ exports.getRentalById = async (req, res) => {
         message: 'Invalid ID format'
       });
     }
-    
+
     res.status(500).json({
       success: false,
       message: 'Server Error',
@@ -172,14 +247,14 @@ exports.getRentalById = async (req, res) => {
 exports.deleteRental = async (req, res) => {
   try {
     const rental = await RentalProperty.findById(req.params.id);
-    
+
     if (!rental) {
       return res.status(404).json({
         success: false,
         message: 'Rental property not found'
       });
     }
-    
+
     // Check if user is the property owner
     if (rental.listedBy.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
@@ -187,15 +262,15 @@ exports.deleteRental = async (req, res) => {
         message: 'Not authorized to delete this listing'
       });
     }
-    
+
     // Remove from database
     await rental.deleteOne();
-    
+
     // Remove from user's listings
     await User.findByIdAndUpdate(rental.listedBy, {
       $pull: { listingsCreated: rental._id }
     });
-    
+
     res.status(200).json({
       success: true,
       message: 'Rental property deleted successfully',
@@ -208,7 +283,7 @@ exports.deleteRental = async (req, res) => {
         message: 'Invalid ID format'
       });
     }
-    
+
     res.status(500).json({
       success: false,
       message: 'Server Error',
@@ -222,7 +297,31 @@ exports.getMyListings = async (req, res) => {
   try {
     const rentals = await RentalProperty.find({ listedBy: req.user.id })
       .sort({ createdAt: -1 });
-    
+
+    res.status(200).json({
+      success: true,
+      count: rentals.length,
+      data: rentals
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
+
+// Get listings by property type (for direct API access)
+exports.getRentalsByPropertyType = async (req, res) => {
+  try {
+    const propertyType = req.params.propertyType;
+
+    // Execute query
+    const rentals = await RentalProperty.find({ propertyType })
+      .populate('listedBy', 'fullName email profilePicture')
+      .sort({ createdAt: -1 });
+
     res.status(200).json({
       success: true,
       count: rentals.length,

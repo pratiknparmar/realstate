@@ -227,15 +227,19 @@ exports.startChat = async (req, res) => {
 // Send a message to an existing chat
 exports.sendMessage = async (req, res) => {
     try {
-        const { content, image } = req.body;
+        console.log("Send message request received");
+        console.log("Request body:", req.body);
+        console.log("Request file:", req.file);
+
+        const { content } = req.body;
         const chatId = req.params.id;
         const senderId = req.user.id;
 
-        // Validate content
-        if (!content || content.trim() === '') {
+        // Validate content if no image
+        if (!req.file && (!content || content.trim() === '')) {
             return res.status(400).json({
                 success: false,
-                message: 'Message content is required'
+                message: 'Message content or image is required'
             });
         }
 
@@ -260,7 +264,7 @@ exports.sendMessage = async (req, res) => {
 
         // Find receiver with fallback logic for duplicate users
         let receiverId;
-        
+
         // Check if there are at least 2 users
         if (chat.users.length < 2) {
             return res.status(400).json({
@@ -268,7 +272,7 @@ exports.sendMessage = async (req, res) => {
                 message: 'Chat must have at least two participants'
             });
         }
-        
+
         // Check if both users are the same
         if (chat.users[0].toString() === chat.users[1].toString()) {
             // Abnormal case - both users are identical
@@ -276,7 +280,7 @@ exports.sendMessage = async (req, res) => {
             receiverId = chat.users[0];
         } else {
             // Normal case - find the user that's not the sender
-            receiverId = chat.users.find(userId => 
+            receiverId = chat.users.find(userId =>
                 userId && userId.toString() !== senderId.toString()
             );
         }
@@ -289,8 +293,26 @@ exports.sendMessage = async (req, res) => {
             });
         }
 
+        // Handle image upload if present
+        let imageUrl = null;
+        if (req.file) {
+            console.log("Processing image upload:", req.file.path);
+            try {
+                const uploadOnCloudinary = require('../utils/cloudinary');
+                const result = await uploadOnCloudinary(req.file.path);
+                if (result && result.secure_url) {
+                    imageUrl = result.secure_url;
+                    console.log("Image uploaded to Cloudinary:", imageUrl);
+                } else {
+                    console.log("Failed to upload image to Cloudinary");
+                }
+            } catch (uploadError) {
+                console.error("Error uploading to Cloudinary:", uploadError);
+            }
+        }
+
         // Add message to chat
-        await chat.addMessage(senderId, receiverId, content, image);
+        await chat.addMessage(senderId, receiverId, content || 'Image', imageUrl);
 
         // Return the updated chat
         const updatedChat = await Chat.findById(chatId)
@@ -304,6 +326,7 @@ exports.sendMessage = async (req, res) => {
             data: updatedChat
         });
     } catch (error) {
+        console.error('Error sending message:', error);
         res.status(500).json({
             success: false,
             message: 'Error sending message',
@@ -311,7 +334,6 @@ exports.sendMessage = async (req, res) => {
         });
     }
 };
-
 // Mark chat as read
 exports.markAsRead = async (req, res) => {
     try {

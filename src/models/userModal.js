@@ -67,7 +67,7 @@ const userSchema = new Schema({
   gender: {
     type: String,
     enum: {
-      values: ['male', 'female', 'rather not say'],
+      values: ['Male', 'Female', 'prefer-not-to-disclose', "other"],
       message: '{VALUE} is not a valid gender option'
     },
     default: 'rather not say'

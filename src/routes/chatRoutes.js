@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const chatController = require('../controllers/chatController');
 const authMiddleware = require('../middleware/authMiddleware');
+const {upload} = require('../middleware/multer')
 
 // All chat routes require authentication
 router.use(authMiddleware);
@@ -19,7 +20,7 @@ router.get('/:id', chatController.getChat);
 router.post('/', chatController.startChat);
 
 // Send message to existing chat
-router.post('/:id/messages', chatController.sendMessage);
+router.post('/:id/messages', upload.single('messageImage'), chatController.sendMessage);
 
 // Mark chat as read
 router.put('/:id/read', chatController.markAsRead);

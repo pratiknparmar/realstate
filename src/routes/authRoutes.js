@@ -3,6 +3,7 @@ const router = express.Router();
 const passport = require('passport');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { upload } = require("../middleware/multer")
 
 // Register new user
 router.post('/register', authController.register);
@@ -32,9 +33,32 @@ router.get(
   authController.getCurrentUser
 );
 
+
+router.get(
+  '/wishlist',
+  authMiddleware,
+  authController.getUserWishlist
+);
+
+// Add property to wishlist
+router.post(
+  '/wishlist',
+  authMiddleware,
+  authController.addToWishlist
+);
+
+// Remove property from wishlist
+router.delete(
+  '/wishlist/:propertyId',
+  authMiddleware,
+  authController.removeFromWishlist
+);
+
+
 router.put(
   '/update-profile',
   authMiddleware,
+  upload.single("profilePicture"),
   authController.updateUserProfile
 );
 
