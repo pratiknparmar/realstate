@@ -70,7 +70,7 @@ const userSchema = new Schema({
       values: ['Male', 'Female', 'prefer-not-to-disclose', "other"],
       message: '{VALUE} is not a valid gender option'
     },
-    default: 'rather not say'
+    default: 'other'
   },
   aboutYou: {
     type: String,
