@@ -25,4 +25,7 @@ router.post('/:id/messages', upload.single('messageImage'), chatController.sendM
 // Mark chat as read
 router.put('/:id/read', chatController.markAsRead);
 
+// Star a message
+router.post('/:chatId/star', chatController.starChat);
+
 module.exports = router;

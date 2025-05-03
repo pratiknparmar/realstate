@@ -20,6 +20,14 @@ router.get(
   })
 );
 
+
+router.get(
+  '/profile-details/:userId',
+  authMiddleware, // Protect this route
+  authController.getUserById
+);
+
+
 // Google OAuth callback
 router.get(
   '/google/callback',

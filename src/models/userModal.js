@@ -48,17 +48,21 @@ const userSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'RentalProperty'
   }],
-  accountActivity: {
+  NewListingNotification: {
     type: Boolean,
     default: true
   },
-  listingActivity: {
+  MessagesNotifications: {
     type: Boolean,
     default: true
   },
-  messages: {
+  RemainderNotifications: {
     type: Boolean,
     default: true
+  },
+  SoldOutNotifications: {
+    type: Boolean,
+    default : true
   },
   languages: [{
     type: String,

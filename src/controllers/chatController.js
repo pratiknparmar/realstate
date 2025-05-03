@@ -3,22 +3,31 @@ const User = require('../models/userModal');
 const RentalProperty = require('../models/listingModal');
 const mongoose = require('mongoose');
 
-// Get all chats for the current user
+// Get all chats for the current user with filtering
 exports.getChats = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        // Find all chats where the user is a participant
-        const chats = await Chat.find({
+        // Extract filter parameters from query
+        const { gender, languages, sortBy } = req.query;
+
+        // Base query - find chats where the user is a participant
+        let query = {
             users: userId
-        })
-            .populate('users', 'fullName profilePicture email')
+        };
+
+        // Find all chats with the base query
+        let chats = await Chat.find(query)
+            .populate({
+                path: 'users',
+                select: 'fullName profilePicture email gender languages'
+            })
             .populate('rentalProperty', 'propertyType location images monthlyPrice')
             .populate('lastMessage.sender', 'fullName')
             .sort({ updatedAt: -1 }); // Most recent chats first
 
-        // Format response data with unread message count for current user
-        const formattedChats = chats.map(chat => {
+        // Format and filter the results
+        let formattedChats = chats.map(chat => {
             // Get unread count for current user
             const unreadInfo = chat.unreadMessages.find(
                 um => um.user.toString() === userId.toString()
@@ -29,6 +38,12 @@ exports.getChats = async (req, res) => {
                 user => user._id.toString() !== userId.toString()
             );
 
+            // Check if chat is starred by current user
+            const starredInfo = chat.starred.find(
+                star => star.user.toString() === userId.toString()
+            );
+            const isStarred = starredInfo ? starredInfo.isStarred : false;
+
             return {
                 _id: chat._id,
                 users: chat.users,
@@ -37,9 +52,48 @@ exports.getChats = async (req, res) => {
                 rentalProperty: chat.rentalProperty,
                 updatedAt: chat.updatedAt,
                 createdAt: chat.createdAt,
-                unreadCount: unreadInfo ? unreadInfo.count : 0
+                unreadCount: unreadInfo ? unreadInfo.count : 0,
+                isStarred: isStarred
             };
         });
+
+        // Apply gender filter if provided
+        if (gender && gender !== 'any') {
+            formattedChats = formattedChats.filter(chat => {
+                // Check if any otherUser matches the gender filter
+                return chat.otherUsers.some(user =>
+                    user.gender && user.gender.toLowerCase() === gender.toLowerCase()
+                );
+            });
+        }
+
+        // Apply language filter if provided
+        if (languages && languages.length > 0) {
+            // Parse languages if it's a string
+            const languageList = Array.isArray(languages) ? languages : languages.split(',');
+
+            formattedChats = formattedChats.filter(chat => {
+                // Check if any otherUser has any of the filtered languages
+                return chat.otherUsers.some(user => {
+                    if (!user.languages || !Array.isArray(user.languages)) return false;
+                    // Check if any user language matches any requested language
+                    return user.languages.some(lang =>
+                        languageList.includes(lang)
+                    );
+                });
+            });
+        }
+
+        // Apply sort by star if requested
+        if (sortBy === 'star') {
+            // Sort starred chats first
+            formattedChats.sort((a, b) => {
+                if (a.isStarred && !b.isStarred) return -1;
+                if (!a.isStarred && b.isStarred) return 1;
+                // If both have same star status, maintain the original sorting (by updatedAt)
+                return 0;
+            });
+        }
 
         res.status(200).json({
             success: true,
@@ -52,6 +106,51 @@ exports.getChats = async (req, res) => {
             message: 'Error fetching chats',
             error: error.message
         });
+    }
+};
+// Star a chat
+exports.starChat = async (req, res) => {
+    try {
+        const { chatId } = req.params;
+        const userId = req.user._id;
+
+        const chat = await Chat.findById(chatId);
+
+        if (!chat) {
+            return res.status(404).json({ message: 'Chat not found' });
+        }
+
+        // Check if user is part of this chat
+        if (!chat.users.includes(userId)) {
+            return res.status(403).json({ message: 'User not authorized to access this chat' });
+        }
+
+        // Check if the star entry for this user already exists
+        const existingStarIndex = chat.starred.findIndex(
+            star => star.user.toString() === userId.toString()
+        );
+
+        if (existingStarIndex > -1) {
+            // Toggle star status if entry exists
+            chat.starred[existingStarIndex].isStarred = !chat.starred[existingStarIndex].isStarred;
+        } else {
+            // Add new star entry
+            chat.starred.push({
+                user: userId,
+                isStarred: true
+            });
+        }
+
+        await chat.save();
+
+        return res.status(200).json({
+            success: true,
+            isStarred: existingStarIndex > -1 ? chat.starred[existingStarIndex].isStarred : true
+        });
+
+    } catch (error) {
+        console.error('Error starring chat:', error);
+        return res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
 

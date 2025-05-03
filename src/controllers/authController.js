@@ -30,11 +30,13 @@ exports.updateUserProfile = async (req, res) => {
       'profilePicture',
       'languages',
       'gender',
-      'accountActivity',
-      'listingActivity',
-      'messages',
       'phoneNumber',
-      "aboutYou"
+      'aboutYou',
+      // Add notification preferences fields
+      'NewListingNotification',
+      'MessagesNotifications',
+      'RemainderNotifications',
+      'SoldOutNotifications'
     ];
 
     // Process profile picture if it exists
@@ -211,6 +213,48 @@ exports.googleCallback = (req, res, next) => {
     }
   })(req, res, next);
 };
+
+
+// Get user profile by ID
+exports.getUserById = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Find the user without returning the password
+    const user = await User.findById(userId).select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Return user info
+    return res.json({
+      success: true,
+      user: {
+        _id: user._id,
+        fullName: user.fullName,
+        profilePicture: user.profilePicture,
+        gender: user.gender,
+        languages: user.languages,
+        aboutYou: user.aboutYou,
+        // Add any other fields you want to expose
+      }
+    });
+
+  } catch (error) {
+    console.error('Error fetching user profile:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: error.message
+    });
+  }
+};
+
+
 
 // Get current user
 exports.getCurrentUser = async (req, res) => {
