@@ -169,11 +169,19 @@ exports.getChat = async (req, res) => {
         }
 
         // Find the chat
+        // Find the chat
         const chat = await Chat.findById(chatId)
             .populate('users', 'fullName email profilePicture')
             .populate('messages.sender', 'fullName profilePicture')
             .populate('messages.receiver', 'fullName')
-            .populate('rentalProperty', 'propertyType location images monthlyPrice');
+            .populate({
+                path: 'rentalProperty',
+                select: 'propertyType location images monthlyPrice listedBy',
+                populate: {
+                    path: 'listedBy',
+                    select: 'fullName email profilePicture' // select the fields you want from User
+                }
+            });
 
         // Check if chat exists
         if (!chat) {
