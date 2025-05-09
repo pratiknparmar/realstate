@@ -11,6 +11,9 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
 require('dotenv').config();
+const locationRoutes = require('./routes/locationRoutes');
+
+
 
 const rentalRoutes = require('./routes/rentalPropertyRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -56,6 +59,8 @@ app.use(passport.initialize());
 app.use('/api/auth', authRoutes);
 app.use('/api/rentals', rentalRoutes);
 app.use('/api/chats', chatRoutes);
+// Add this line where you register other routes
+app.use('/api/locations', locationRoutes);
 
 
 
