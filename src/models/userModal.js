@@ -62,7 +62,7 @@ const userSchema = new Schema({
   },
   SoldOutNotifications: {
     type: Boolean,
-    default : true
+    default: true
   },
   languages: [{
     type: String,
@@ -102,7 +102,16 @@ const userSchema = new Schema({
   updatedAt: {
     type: Date,
     default: Date.now
+  },
+
+  // Updated fields for password reset with link
+  resetPasswordToken: { 
+    type: String 
+  },
+  resetPasswordExpires: { 
+    type: Date 
   }
+
 }, {
   timestamps: true,
   toJSON: {

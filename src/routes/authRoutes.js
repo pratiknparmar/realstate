@@ -73,6 +73,11 @@ router.put(
 // Logout (client-side for JWT)
 router.post('/logout', authController.logout);
 
+// Password reset routes
+router.post('/forgot-password', authController.forgotPassword);
+router.get('/reset-password/:token', authController.verifyResetToken); // For verifying the token in the link
+router.post('/reset-password', authController.resetPassword);
+
 
 
 module.exports = router;
