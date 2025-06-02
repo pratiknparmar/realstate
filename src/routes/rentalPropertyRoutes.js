@@ -16,6 +16,8 @@ router.post('/',
     rentalController.uploadImages,
     rentalController.createRental
 );
+router.put('/:id', authMiddleware,  upload.array('images', 10), // Allow up to 10 images with field name 'images'
+    rentalController.uploadImages, rentalController.editRental)
 router.delete('/:id', authMiddleware, rentalController.deleteRental);
 router.get('/user/mylistings', authMiddleware, rentalController.getMyListings);
 

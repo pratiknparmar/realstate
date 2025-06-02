@@ -43,7 +43,7 @@ const rentalPropertySchema = new Schema({
   leaseDuration: {
     type: String,
     enum: {
-      values: ['Month-To-Month / Flexible', '6 Months', '12 Months'],
+      values: ['Month-To-Month / Flexible', "1 Months", "2 Months", "3 Months", "4 Months", "5 Months", "6 Months", "7 Months", "8 Months", "9 Months", "10 Months", "11 Months", "12 Months"],
       message: '{VALUE} is not a valid lease duration'
     },
     required: [true, 'Lease duration is required']

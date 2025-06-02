@@ -137,6 +137,97 @@
     }
   };
 
+
+  exports.editRental = async (req, res) => {
+  console.log("Inside the edit rental controller");
+
+  try {
+    const { id } = req.params;
+    console.log("Editing rental with ID:", id);
+    console.log("Request body keys:", Object.keys(req.body));
+
+    let rentalData;
+
+    if (req.body.rentalData) {
+      try {
+        rentalData = JSON.parse(req.body.rentalData);
+        console.log("Successfully parsed rentalData");
+      } catch (e) {
+        console.error("Failed to parse rentalData:", e);
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid rental data format',
+        });
+      }
+    } else {
+      rentalData = req.body;
+      console.log("Using entire request body as rental data");
+    }
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required',
+      });
+    }
+
+    // Add Cloudinary images (optional update)
+    if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
+      console.log(`Updating images with ${req.cloudinaryImages.length} Cloudinary URLs`);
+      rentalData.images = req.cloudinaryImages;
+    }
+
+    // Find rental and ensure it belongs to the user
+    const rental = await RentalProperty.findById(id);
+
+    if (!rental) {
+      return res.status(404).json({
+        success: false,
+        message: 'Rental listing not found',
+      });
+    }
+
+    if (rental.listedBy.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'You are not authorized to edit this listing',
+      });
+    }
+
+    // Update the rental
+    const updatedRental = await RentalProperty.findByIdAndUpdate(id, rentalData, {
+      new: true,
+      runValidators: true,
+    });
+
+    console.log("Rental updated successfully:", updatedRental._id);
+
+    res.status(200).json({
+      success: true,
+      data: updatedRental,
+    });
+  } catch (error) {
+    console.error('Error editing rental:', error);
+
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map((val) => val.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation Error',
+        errors: messages,
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message,
+    });
+  }
+};
+
+
+
   // Get all rental properties with filtering
   // Get all rental properties with filtering
 exports.getRentals = async (req, res) => {
