@@ -37,7 +37,7 @@ function PropertyColumn({
     >
       {/* Title is hidden on mobile (since we use tab buttons), 
           but shown on desktop */}
-      <h2 className="hidden md:block text-xl font-semibold mb-6">{title}</h2>
+      <h2 className="hidden md:block text-center text-xl font-semibold mb-6">{title}</h2>
 
       {items.map((item) => (
         <PropertyCard onSelectPropertyType={onSelectPropertyType} key={item.title} item={item} />
@@ -104,7 +104,7 @@ const PropertyTypeSelector: React.FC<PropertyTypeSelectorProps> = ({
         </div>
 
 
-        <div className="flex rounded-t-[2rem] bg-white h-full flex-col md:flex-row md:space-x-8 md:justify-around">
+        <div className="flex rounded-t-[2rem] bg-white h-full flex-col md:flex-row md:space-x-8 md:justify-center py-10">
           <PropertyColumn
             onSelectPropertyType={onSelectPropertyType}
             title="Apartment"
