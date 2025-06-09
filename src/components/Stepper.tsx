@@ -12,11 +12,11 @@ export default function CustomStepper({
     <div className="md:w-full flex items-center justify-center gap-1">
       {steps.map((label, index) => {
         const isActive = index + 1 <= activeStep;
-        const widthClass = widthClasses[index] || "md:w-16"; // Fallback for extra steps
+        const widthClass = widthClasses[index] || "sm:w-16"; // Fallback for extra steps
         return (
           <div
             key={index}
-            className={`h-1 rounded-full ${widthClass} w-5 ${
+            className={`h-1 rounded-full md:flex-1 md:h-[3px] ${widthClass} sm:w-5 ${
               isActive ? "bg-[#0A84FF]" : "bg-[#353537]"
             } transition-all`}
           />

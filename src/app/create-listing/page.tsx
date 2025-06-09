@@ -127,24 +127,26 @@ export default function CreateListing() {
             <div className={`${inter.className} hidden md:flex flex-col justify-center w-full bg-white`}>
                 <Navbar />
                 {/* Left Column: Headline + Button */}
-                <div className="flex flex-col justify-center items-start p-16">
-                    <h1 className="text-4xl font-semibold mb-6">
-                        It&apos;s easy to publish
-                        <br />
-                        your listing.
-                    </h1>
-                    <button onClick={() => { router.push('/create-listing-steps') }} className="bg-black text-white px-6 py-3 rounded-full font-semibold text-sm">
-                        Get Started
-                    </button>
-                </div>
-                {/* Right Column: Steps */}
-                <div className="flex flex-col justify-center p-16 space-y-8">
-                    {steps.map((item, index) => (
-                        <React.Fragment key={index}>
-                            <StepItem variant="desktop" {...item} />
-                            {index < steps.length - 1 && <hr />}
-                        </React.Fragment>
-                    ))}
+                <div className=" flex items-center justify-center">
+                    <div className="flex flex-col justify-center items-start p-16">
+                        <h1 className="text-[2rem] leading-tight font-semibold mb-6 text-[#2C3C4E]">
+                            It&apos;s easy to publish
+                            <br />
+                            your listing.
+                        </h1>
+                        <button onClick={() => { router.push('/create-listing-steps') }} className="bg-[#353537] text-white px-6 py-3 w-full rounded-full font-semibold text-sm">
+                            Get Started
+                        </button>
+                    </div>
+                    {/* Right Column: Steps */}
+                    <div className="flex flex-col justify-center p-16 space-y-8">
+                        {steps.map((item, index) => (
+                            <React.Fragment key={index}>
+                                <StepItem variant="desktop" {...item} />
+                                {index < steps.length - 1 && <hr />}
+                            </React.Fragment>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>
