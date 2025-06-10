@@ -45,7 +45,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 max-w-md mx-auto w-full flex flex-col justify-between h-full">
+      <div className="p-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
         {/* Top Section: Location & Intersection */}
         <div className="space-y-6">
           {/* "Your location?" */}
@@ -75,8 +75,8 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 
           {/* Divider with "or" */}
           <div className="relative flex items-center justify-center">
-            <hr className="absolute w-full border-gray-200" />
-            <span className="bg-white px-2 text-gray-400 text-xs">or</span>
+            <hr className="absolute w-full border-gray-200 z-10" />
+            <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
           </div>
 
           {/* "Nearest intersection" */}
@@ -113,6 +113,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             text-white
             w-full
             py-4
+            md:mt-10
             rounded-full
             font-semibold
             text-sm

@@ -203,7 +203,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 max-w-md mx-auto w-full flex flex-col space-y-4">
+      <div className="p-6 md:py-10 max-w-md mx-auto w-full flex flex-col space-y-4">
         {/* 1) First Div: Title + Dropdowns */}
         <div className="flex flex-col space-y-4">
           <div>

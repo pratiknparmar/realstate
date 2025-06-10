@@ -106,6 +106,28 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                     ×
                   </button>
                 )}
+                <button
+                  onClick={handleAddDescriptionPoint}
+                  className={`
+              px-4
+              bg-blue-500
+              text-white
+              rounded-full
+              w-20
+              py-2
+              flex flex-row
+              items-center justify-center
+              text-sm
+              hover:bg-blue-600
+              transition
+              font-semibold
+              absolute left-[110%] bottom-[2px]
+              ${index === descriptionPoints.length - 1 ? 'md:block hidden' : 'hidden'}
+            `}
+                  title="Add description point"
+                >
+                  Add &nbsp; &#43;
+                </button>
               </div>
             );
           })}
@@ -125,12 +147,13 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               hover:bg-blue-600
               transition
               font-semibold
+              md:hidden
             "
             title="Add description point"
           >
             Add &nbsp; &#43;
           </button>
-        </div>  
+        </div>
 
         {/* 2) Walking Distance */}
         <div className="flex flex-col space-y-4">
@@ -181,10 +204,32 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                     ×
                   </button>
                 )}
+                <button
+                  onClick={handleAddWalkingDistancePoint}
+                  className={`
+              px-4
+              bg-blue-500
+              text-white
+              rounded-full
+              w-20
+              py-2
+              flex flex-row
+              items-center justify-center
+              text-sm
+              hover:bg-blue-600
+              transition
+              font-semibold
+              absolute left-[110%] bottom-[2px]
+              ${index === walkingDistancePoints.length - 1 ? 'md:block hidden' : 'hidden'}
+            `}
+                  title="Add walking distance point"
+                >
+                  Add &nbsp; &#43;
+                </button>
               </div>
             );
           })}
-          
+
           <button
             onClick={handleAddWalkingDistancePoint}
             className="
@@ -200,6 +245,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               transition
               w-20
               font-semibold
+              md:hidden
             "
             title="Add walking distance point"
           >
@@ -207,7 +253,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
           </button>
         </div>
 
-       
+
         <button
           onClick={handleContinue}
           className="

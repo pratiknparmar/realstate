@@ -302,7 +302,7 @@ export default function ReviewListing() {
                 <Navbar />
                 <div className="bg-[#1F1F21] p-10 text-white">
                     {/* Page Title */}
-                    <div className="text-center mb-8">
+                    <div className="text-center mb-8 md:hidden">
                         <h1 className="text-2xl font-bold">Review Your Listing</h1>
                         <p className="text-gray-300">Verify all details before publishing</p>
                     </div>
@@ -312,7 +312,7 @@ export default function ReviewListing() {
                         {/* Image container */}
                         <div className="flex space-x-4">
                             {/* Left (large) image */}
-                            <div className="w-96 h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden">
+                            <div className="w-96 h-[17rem] md:w-[18rem] bg-gray-300 rounded-l-3xl relative overflow-hidden">
                                 {property.images && property.images.length > 0 ? (
                                     <Image
                                         src={property.images[0]}
@@ -345,13 +345,20 @@ export default function ReviewListing() {
                         </div>
 
                         {/* Info container */}
-                        <div className="w-[57%] mt-3">
-                            <div className="flex flex-col space-y-2">
+                        <div className="w-[57%] md:w-[44rem] md:flex justify-between mt-3 md:pr-5">
+                            <div className="flex md:w-full flex-col space-y-2 gap-2">
                                 {/* Name & Price row */}
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-lg font-semibold">
                                         {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
+                                    <button
+                                        className="bg-blue-500 text-white w-1/3 px-4 py-2 rounded-3xl md:block hidden"
+                                        onClick={handlePublish}
+                                        disabled={submitting}
+                                    >
+                                        {submitting ? "Publishing..." : "Publish"}
+                                    </button>
                                 </div>
 
                                 {/* Availability */}
@@ -381,7 +388,7 @@ export default function ReviewListing() {
                     </div>
                 </div>
 
-                <div className="flex mt-10 flex-row items-center justify-around w-full p-4">
+                <div className="flex mt-10 flex-row items-center max-sm:justify-around md:px-60 w-full p-4">
                     {/* Left side: "Description" and "Walking distance to" */}
                     <div className="space-y-8">
                         {/* Description */}
@@ -416,7 +423,7 @@ export default function ReviewListing() {
                     </div>
 
                     {/* Right side: Action buttons */}
-                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4">
+                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4 md:hidden">
                         <h3 className="font-semibold text-lg">Ready to publish?</h3>
                         <p className="text-sm text-gray-600">Your listing will be visible to thousands of people looking for a place to live.</p>
 
