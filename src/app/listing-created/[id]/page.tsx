@@ -546,6 +546,57 @@ export default function ReviewListing() {
                 <LoginModal />
                 <OnBoardingPopup />
             </div>
+            {/* Desktop View */}
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden md:block">
+                <div className={`${inter.className} hidden md:block w-1/4 absolute top-[10%] left-2/4 transform -translate-x-2/4 z-50 bg-[#FFF] p-8 rounded-xl overflow-y-auto`}>
+                    {/* Show Card Listing */}
+                    <div className='w-full flex flex-col items-center'>
+
+                        {/* Main content */}
+                        <div className='px-4 flex-1 space-y-1 pb-5 text-black'>
+                            <h1 className=' font-medium text-xl'>Congratulations 🎉</h1>
+                            <p className=' text-sm text-center'>Your listing is live!</p>
+                        </div>
+                    </div>
+
+                    <div className="rounded-t-3xl px-6 h-full flex flex-col">
+                        <SuccessCardCarousel address={property.location} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
+
+                        <div className={` mt-4 ${inter.className}`}>
+                            <h2 className="text-sm font-medium text-[#2C3C4E] mb-4">What&apos;s next?</h2>
+
+                            <ol className=" list-disc mb-6">
+                                <li className="flex list-disc items-start">
+                                    <span className="text-[#2C3C4E] font-normal text-xs">Keep an eye on your inbox to receive messages.</span>
+                                </li>
+                                <li className="flex items-start">
+                                    <span className="text-[#2C3C4E] font-normal text-xs">Select the best tenants using the filter option.</span>
+                                </li>
+                                <li className="flex items-start">
+                                    <span className="text-[#2C3C4E] font-normal text-xs">Boost your listing&apos;s visibility by sharing on social media.</span>
+                                </li>
+                                <li className="flex items-start">
+                                    <span className="text-[#2C3C4E] font-normal text-xs">
+                                        Want to add another listing?{' '}
+                                        <a href="/create-listing" className="text-blue-500 hover:text-blue-600 underline">
+                                            Create listing
+                                        </a>
+                                    </span>
+                                </li>
+                            </ol>
+
+                            <div className="flex gap-4 items-center justify-around">
+                                <button onClick={() => handleShare()} className="bg-[#0A84FF] hover:bg-blue-600 text-white px-8 py-3 rounded-full font-medium text-sm transition-colors">
+                                    Share listing
+                                </button>
+                                <button onClick={() => router.push("/home")} className="bg-black hover:bg-gray-800 text-white px-8 py-3 rounded-full text-sm font-medium transition-colors">
+                                    Home
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

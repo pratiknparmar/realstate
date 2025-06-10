@@ -47,7 +47,7 @@ export default function SuccessCardCarousel({
             <Carousel setApi={setCarouselApi} className="relative w-full">
                 <CarouselContent>
                     {images.map((src, idx) => (
-                        <CarouselItem key={idx} className="h-[16rem] w-[21.875rem]">
+                        <CarouselItem key={idx} className="h-[16rem] md:h-[10rem] w-[21.875rem]">
                             <Image
                                 src={src}
                                 alt={`Slide ${idx}`}
