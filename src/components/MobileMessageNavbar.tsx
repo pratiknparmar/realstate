@@ -117,8 +117,9 @@ export default function MessagesNavbar() {
             >
               Findmyrentals
             </div>
-            <div className={`${inter.className} ml-5 text-white text-[24px] leading-[40px] font-normal`}>
-              Messages
+            <div className={`${inter.className} ml-5 text-white text-[1rem] xl:ml-[18rem] leading-[40px] font-normal flex gap-5`}>
+              <button className="">Listings</button>
+              <button className="">Messages</button>
             </div>
           </div>
           <div className="flex items-center space-x-20">

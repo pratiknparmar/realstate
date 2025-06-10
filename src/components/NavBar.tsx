@@ -566,7 +566,7 @@ export default function Navbar() {
           DESKTOP VIEW (>=768px)
           ==================
         */}
-        <div className="hidden md:flex md:flex-row md:items-center md:justify-between md:h-[80px] md:px-[7.5rem]">
+        <div className="hidden md:flex md:flex-row md:items-center md:justify-between md:h-[80px] md:px-[2rem] lg:px-[7.5rem]">
           <div className="flex items-center">
             <div className="mr-4 h-[32px] w-[32px] rounded-full bg-[#0A84FF]" />
             <div
@@ -588,7 +588,7 @@ export default function Navbar() {
             ref={desktopSearchContainerRef}
             className={`${shouldHide ? "hidden" : "flex"} relative items-center`}
           >
-            <div className="flex items-center bg-[#2F2F2F] rounded-full px-4 py-2 w-[26.18rem]">
+            <div className="flex items-center bg-[#2F2F2F] rounded-full px-4 py-2 md:w-[18rem] lg:w-[26.18rem]">
               <div className="bg-[#1c1c1c] p-2 rounded-full">
                 <Image
                   src="/icons/firrsearch.png"
@@ -724,7 +724,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex flex-row items-center justify-center space-x-40">
+          <div className="flex flex-row items-center justify-center lg:space-x-40">
             <button
               onClick={() => router.push("/create-listing")}
               type="button"

@@ -41,34 +41,44 @@ export default function ManageListingPage() {
       <div className="flex px-4 items-center py-4">
         <button
           onClick={() => router.back()}
-          className="p-2 rounded-full hover:bg-gray-800/50 transition"
+          className="p-2 md:px-6 md:py-2 rounded-full hover:bg-gray-800/50 transition bg-[#353537] text-md font-normal"
         >
-          <Image src={'/icons/backbuttonn.svg'} alt="back" height={32} width={32} />
+          <Image src={'/icons/backbuttonn.svg'} alt="back" height={32} width={32} className='md:hidden' />
+          <p className=' text-white'>Back</p>
         </button>
-        <h1 className="w-full text-center text-sm text-white font-medium">Manage listing</h1>
+        <button
+          onClick={() => router.push('/create-listing')}
+          type="button"
+          className=" bg-[#0A84FF] text-white  rounded-full text-center hover:opacity-90 transition flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 md:px-[5rem] md:py-2 md:text-base"
+        >
+          Create new listing
+        </button>
+        <h1 className="w-full text-center text-sm text-white font-medium md:hidden">Manage listing</h1>
       </div>
 
       {/* Main Content */}
       <main className="flex-1 bg-white rounded-t-3xl overflow-auto">
-        <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        <div className="max-w-2xl md:max-w-full mx-auto px-4 py-6 space-y-4">
           {loading && <p className="text-center text-gray-500">Loading listings...</p>}
 
           {!loading && listings.length === 0 && (
             <p className="text-center text-gray-500">No listings found.</p>
           )}
 
-          {!loading &&
-            listings.map((listing) => (
-              <ManageLIstingCard
-                key={listing._id}
-                address={listing.location}
-                date={new Date(listing.createdAt)}
-                images={listing.images}
-                price={listing.monthlyPrice}
-                propertyId={listing._id}
-                onClick={() => router.push(`/edit-listing/${listing._id}`)}
-              />
-            ))}
+          <div className='md:flex md:w-full gap-8'>
+            {!loading &&
+              listings.map((listing) => (
+                <ManageLIstingCard
+                  key={listing._id}
+                  address={listing.location}
+                  date={new Date(listing.createdAt)}
+                  images={listing.images}
+                  price={listing.monthlyPrice}
+                  propertyId={listing._id}
+                  onClick={() => router.push(`/edit-listing/${listing._id}`)}
+                />
+              ))}
+          </div>
         </div>
       </main>
 
@@ -77,7 +87,7 @@ export default function ManageListingPage() {
         <button
           onClick={() => router.push('/create-listing')}
           type="button"
-          className="w-full bg-black text-white py-3 rounded-full text-center font-medium hover:opacity-90 transition"
+          className=" md:hidden w-full bg-black text-white py-3 rounded-full text-center font-medium hover:opacity-90 transition"
         >
           Create new listing
         </button>

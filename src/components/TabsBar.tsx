@@ -79,11 +79,11 @@ export default function TabsBar() {
     <div
       className={`
       ${inter.className} flex items-center justify-between 
-      bg-[#1C1C1C] px-4 pt-4 md:px-[7.25rem]
+      bg-[#1C1C1C] px-4 pt-4 md:px-[2rem] lg:px-[7.25rem]
     `}
     >
       {/* Left: Icon + text tabs */}
-      <div className="flex space-x-2 md:space-x-8 overflow-x-auto md:overflow-x-visible whitespace-nowrap">
+      <div className="flex space-x-2 md:space-x-4 lg:space-x-8 overflow-x-auto md:overflow-x-visible whitespace-nowrap">
         {tabs.map((tab) => (
           <div
             key={tab.value}
