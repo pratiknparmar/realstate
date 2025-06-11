@@ -128,7 +128,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   startDate,
   setStartDate,
   leaseDuration,
-  setLeaseDuration
+  setLeaseDuration,
 }) => {
   const [month, setMonth] = useState('01');
   const [day, setDay] = useState('01');

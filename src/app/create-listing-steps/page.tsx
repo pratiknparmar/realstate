@@ -319,6 +319,7 @@ export default function Page() {
                         activeStep={activeStep}
                         handleBackButton={handleBackButton}
                         steps={steps}
+                        propertyType={selectedPropertyType}
                     />
                 </div>
 
