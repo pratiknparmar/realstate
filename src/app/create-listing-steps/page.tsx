@@ -233,10 +233,10 @@ export default function Page() {
 
             // Store in localStorage for the review page
             localStorage.setItem('pendingListing', JSON.stringify(rentalData));
-            
+
             // Redirect to review page
             router.push('/review-listing');
-            
+
         } catch (error) {
             console.error('Error preparing listing data:', error);
             alert(`Error: ${error instanceof Error ? error.message : 'Something went wrong'}`);
@@ -291,9 +291,17 @@ export default function Page() {
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
-        const file = e.target.files[0];
-        const fileUrl = URL.createObjectURL(file);
-        setImages((prev) => [...prev, fileUrl]);
+
+        const selectedFiles = Array.from(e.target.files);
+
+        if (images.length + selectedFiles.length > 6) {
+            alert("You can only upload up to 6 images.");
+            e.target.value = "";
+            return;
+        }
+
+        const newFileUrls = selectedFiles.map((file) => URL.createObjectURL(file));
+        setImages((prev) => [...prev, ...newFileUrls]);
         e.target.value = "";
     };
 
@@ -393,7 +401,7 @@ export default function Page() {
                             setImages={setImages}
                             handleFileUpload={handleFileUpload}
                             handleRemoveImage={handleRemoveImage}
-                            
+
                             handleSubmitListing={handleSubmitListing}
                             isSubmitting={submitting}
                         />
