@@ -102,6 +102,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
                       type="file"
                       accept="image/*"
                       className="hidden"
+                      multiple
                       onChange={handleFileUpload}
                     />
                   </label>
