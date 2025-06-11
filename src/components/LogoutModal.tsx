@@ -42,7 +42,7 @@ const LogoutModal: React.FC<LogoutModalProps> = ({ onConfirm }) => {
       ======================= */}
       <div className="hidden md:block relative z-50 w-[36rem] rounded-2xl bg-white px-28 py-10 shadow-lg">
         {/* Close Button */}
-        <div className="absolute top-4 right-4 border rounded-full px-2 py-1 text-gray-500 hover:text-gray-800">
+        <div className="absolute top-4 right-4 rounded-full px-2 py-1 bg-[#F4F4F4] text-gray-500 hover:text-gray-800">
           <button onClick={handleClose} aria-label="Close">
             ✕
           </button>

@@ -442,7 +442,7 @@ export default function PersonalDetails() {
                             value={formData.fullName}
                             onChange={handleInputChange}
                             placeholder="Enter your full name"
-                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed"
+                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed bg-[#F4F4F4]"
                         />
 
                         {/* Email */}
@@ -455,7 +455,7 @@ export default function PersonalDetails() {
                             value={formData.email}
                             onChange={handleInputChange}
                             placeholder="Enter your email"
-                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed"
+                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed bg-[#F4F4F4]"
                         />
 
                         {/* Change password */}
@@ -469,7 +469,7 @@ export default function PersonalDetails() {
                                 value={formData.password}
                                 onChange={handleInputChange}
                                 placeholder=""
-                                className="w-full border rounded-md px-4 py-3 pr-12 text-sm focus:outline-dashed"
+                                className="w-full border rounded-md px-4 py-3 pr-12 text-sm focus:outline-dashed bg-[#F4F4F4]"
                             />
                             <button
                                 type="button"
@@ -499,7 +499,7 @@ export default function PersonalDetails() {
                             value={formData.phoneNumber}
                             onChange={handleInputChange}
                             placeholder=""
-                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed"
+                            className="mb-7 w-full border rounded-md px-4 py-3 text-sm focus:outline-dashed bg-[#F4F4F4]"
                         />
 
                         {/* Save button */}

@@ -548,7 +548,12 @@ export default function ReviewListing() {
             </div>
             {/* Desktop View */}
             <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden md:block">
-                <div className={`${inter.className} hidden md:block w-1/4 absolute top-[10%] left-2/4 transform -translate-x-2/4 z-50 bg-[#FFF] p-8 rounded-xl overflow-y-auto`}>
+                <div className={`${inter.className} hidden md:block md:w-2/4 lg:w-1/4 absolute md:top-[2%] lg:top-[10%] left-2/4 transform -translate-x-2/4 z-50 bg-[#FFF] p-8 rounded-xl overflow-y-auto`}>
+
+                    <div className="absolute top-4 left-4">
+                        <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+                    </div>
+
                     {/* Show Card Listing */}
                     <div className='w-full flex flex-col items-center'>
 
@@ -559,7 +564,7 @@ export default function ReviewListing() {
                         </div>
                     </div>
 
-                    <div className="rounded-t-3xl px-6 h-full flex flex-col">
+                    <div className="rounded-t-xl px-6 h-full flex flex-col">
                         <SuccessCardCarousel address={property.location} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
 
                         <div className={` mt-4 ${inter.className}`}>
