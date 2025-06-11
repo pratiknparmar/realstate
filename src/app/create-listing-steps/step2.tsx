@@ -134,6 +134,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   const [day, setDay] = useState('01');
   const [year, setYear] = useState('2025');
   const [dayOption, setdayOption] = useState<{ value: string; label: string }[]>([])
+  const priceInputRef = useRef<HTMLInputElement>(null);
 
   // Helper function to check if date is in the past
   const isPastDate = (selectedMonth: string, selectedDay: string, selectedYear: string) => {
@@ -186,6 +187,9 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
       handleDateChange(tomorrowMonth, '01', tomorrowYear);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    priceInputRef.current?.focus();
+
   }, []);
 
   // Month options
@@ -305,6 +309,7 @@ useEffect(() => {
             type="text"
             placeholder="$2000"
             value={monthlyPrice}
+            ref={priceInputRef}
             onChange={(e) => setMonthlyPrice(e.target.value.replace(/\D/g, ''))}
             className="
               w-full

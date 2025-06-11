@@ -1,6 +1,8 @@
 // components/PropertyDescription.tsx
+"use client";
 import React from 'react';
 import toast from 'react-hot-toast';
+import { useRef,useEffect } from 'react';
 
 interface PropertyDescriptionProps {
   descriptionPoints: string[];
@@ -26,6 +28,9 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
   setActiveStep
 }) => {
   // Handle continue with validation
+
+  const descRef = useRef<HTMLInputElement>(null);
+
   const handleContinue = () => {
     const hasDescription = descriptionPoints.some(point => point.trim() !== '');
     const hasWalkingDistance = walkingDistancePoints.some(point => point.trim() !== '');
@@ -52,6 +57,12 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
     setActiveStep(6);
   };
 
+  useEffect(() => {
+    if (descRef.current) {
+      descRef.current.focus();
+    }
+  }, []);
+
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
       <div className="p-6 max-w-md mx-auto w-full flex flex-col space-y-6">
@@ -68,6 +79,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                   type="text"
                   placeholder={`Description point ${index + 1}`}
                   value={point}
+                  ref={index === 0 ? descRef : null} 
                   onChange={(e) => handleDescriptionChange(index, e.target.value)}
                   className="
                     w-full

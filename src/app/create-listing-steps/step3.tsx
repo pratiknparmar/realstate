@@ -1,5 +1,5 @@
 // components/LocationSelector.tsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import toast from 'react-hot-toast';
 
 interface LocationSelectorProps {
@@ -18,6 +18,9 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   setIntersection
 }) => {
   // Handle continue with validation
+
+  const locRef = React.useRef<HTMLInputElement>(null);
+
   const handleContinue = () => {
     // Check if both location and intersection are empty
     if (!location.trim() && !intersection.trim()) {
@@ -43,6 +46,13 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     setActiveStep(4);
   };
 
+  useEffect(() => {
+    // Focus on the location input when the component mounts
+    if (locRef.current) {
+      locRef.current.focus();
+    }
+  }, []);
+
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
       <div className="p-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
@@ -57,6 +67,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
               type="text"
               placeholder="Toronto, ON"
               value={location}
+              ref={locRef}
               onChange={(e) => setLocation(e.target.value)}
               className="
                 w-full
