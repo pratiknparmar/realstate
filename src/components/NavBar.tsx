@@ -724,13 +724,20 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex flex-row items-center justify-center lg:space-x-40">
+          <div className="flex flex-row items-center justify-center lg:space-x-28">
             <button
               onClick={() => router.push("/create-listing")}
               type="button"
               className={`${pathname === "/create-listing-steps" ? "hidden" : "flex"} text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
             >
               Create listing
+            </button>
+            <button
+              onClick={() => router.push("/manage-listing")}
+              type="button"
+              className={`${pathname === "/create-listing-steps" ? "hidden" : "flex"} text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
+            >
+              Manage listing
             </button>
 
             <div

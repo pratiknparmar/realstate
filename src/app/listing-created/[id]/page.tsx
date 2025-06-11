@@ -558,8 +558,8 @@ export default function ReviewListing() {
                     <div className='w-full flex flex-col items-center'>
 
                         {/* Main content */}
-                        <div className='px-4 flex-1 space-y-1 pb-5 text-black'>
-                            <h1 className=' font-medium text-xl'>Congratulations 🎉</h1>
+                        <div className='px-4 flex flex-col items-center space-y-1 pb-5 text-black'>
+                            <h1 className=' font-medium text-xl'>Congratulations🎉</h1>
                             <p className=' text-sm text-center'>Your listing is live!</p>
                         </div>
                     </div>
