@@ -58,58 +58,61 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
 
         {/* Photo Grid */}
         <div className="flex-1 flex flex-col items-center">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-3xl mb-6">
-            {Array.from({ length: slotsCount }, (_, i) => {
-              if (i < images.length) {
+
+          <div className={`w-full max-w-3xl mb-6 ${slotsCount === 1 ? 'flex justify-center' : ''}`}>
+            <div className={`grid ${slotsCount === 1 ? ' w-[15rem] h-[15rem]' : 'grid-cols-2 md:grid-cols-3'} gap-4`}>
+              {Array.from({ length: slotsCount }, (_, i) => {
+                if (i < images.length) {
+                  return (
+                    <div
+                      key={i}
+                      className="relative w-full aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden"
+                    >
+                      <img
+                        src={images[i]}
+                        alt={`Property photo ${i + 1}`}
+                        className="object-cover w-full h-full"
+                      />
+                      <button
+                        onClick={() => handleRemoveImage(i)}
+                        className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center cursor-pointer  hover:bg-red-600 transition"
+                        title="Remove photo"
+                      >
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                  );
+                }
+
+                // upload placeholder
                 return (
                   <div
                     key={i}
-                    className="relative w-full aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden"
+                    className="relative w-full aspect-square bg-[#F4F4F4] rounded-lg flex items-center justify-center"
                   >
-                    <img
-                      src={images[i]}
-                      alt={`Property photo ${i + 1}`}
-                      className="object-cover w-full h-full"
-                    />
-                    <button
-                      onClick={() => handleRemoveImage(i)}
-                      className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center cursor-pointer  hover:bg-red-600 transition"
-                      title="Remove photo"
-                    >
-                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </button>
+                    <label className="cursor-pointer flex flex-col items-center justify-center">
+                      <div className="w-20 relative h-20 p-3 bg-white rounded-full flex items-center justify-center ">
+                        <Image src={'/icons/camera.svg'} alt='camera icon' height={48} width={48} />
+                        {/* blue "+" badge */}
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ">
+                          <Image src={'/icons/plusicon.svg'} alt='plus icon' height={18} width={18} />
+                        </div>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        multiple
+                        onChange={handleFileUpload}
+                      />
+                    </label>
+
                   </div>
                 );
-              }
-
-              // upload placeholder
-              return (
-                <div
-                  key={i}
-                  className="relative w-full aspect-square bg-[#F4F4F4] rounded-lg flex items-center justify-center"
-                >
-                  <label className="cursor-pointer flex flex-col items-center justify-center">
-                    <div className="w-20 relative h-20 p-3 bg-white rounded-full flex items-center justify-center ">
-                      <Image src={'/icons/camera.svg'} alt='camera icon' height={48} width={48} />
-                      {/* blue "+" badge */}
-                      <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ">
-                        <Image src={'/icons/plusicon.svg'} alt='plus icon' height={18} width={18}/>
-                      </div>
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      multiple
-                      onChange={handleFileUpload}
-                    />
-                  </label>
-
-                </div>
-              );
-            })}
+              })}
+            </div>
           </div>
 
           {/* Photo count indicator */}
