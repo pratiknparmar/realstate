@@ -2,9 +2,11 @@
 
 import Navbar from "@/components/NavBar";
 import { Inter } from "next/font/google";
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -19,28 +21,38 @@ interface FormElementsProps {
     selectedLanguages: string[];
     toggleLanguage: (lang: string) => void;
     languages: string[];
+    isOpen: boolean;
+    setIsOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 // External FormElements Component
-const FormElements = ({ 
+const FormElements = ({
     gender,
     setGender,
     about,
     setAbout,
     selectedLanguages,
     toggleLanguage,
-    languages
+    languages,
+    isOpen,
+    setIsOpen,
 }: FormElementsProps) => (
+
     <>
         {/* Gender Select */}
         <div className="mb-6">
             <label className="block mb-2 text-sm text-[#2C3C4E] font-medium">
                 Gender
             </label>
-            <div className="relative">
+            <div className="relative w-96">
+                <ChevronDown
+                    className={`absolute top-1/2 right-4 transform -translate-y-1/2 transition-transform duration-300 pointer-events-none text-gray-500 ${isOpen ? "rotate-180" : "rotate-0"
+                        }`}
+                />
                 <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
+                    onClick={() => setIsOpen(prev => !prev)}
                     className="border border-[#E3E2E0] text-[#2C3C4E] rounded-xl py-3 px-4 bg-transparent w-96 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
                 >
                     <option value="" disabled>
@@ -99,7 +111,7 @@ const FormElements = ({
         <button
             type="button"
             onClick={() => alert("Profile saved!")}
-            className="w-full bg-black text-white py-4 rounded-full font-medium hover:bg-gray-900 transition-colors"
+            className="w-2/4 bg-black text-white py-3 rounded-full font-medium hover:bg-gray-900 transition-colors"
         >
             Save
         </button>
@@ -111,6 +123,7 @@ export default function CompleteProfile() {
     const [gender, setGender] = useState("");
     const [about, setAbout] = useState("");
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+    const [isOpen, setIsOpen] = useState<boolean>(false);
 
     const languages = [
         "English",
@@ -146,7 +159,7 @@ export default function CompleteProfile() {
                 <div className="relative bg-black text-white pt-6 pb-6 px-4">
                     <button
                         type="button"
-                        onClick={() => {router.push('/home')}}
+                        onClick={() => { router.push('/home') }}
                         className="absolute top-6 left-4 text-white"
                     >
                         <Image
@@ -163,15 +176,15 @@ export default function CompleteProfile() {
                         <h2 className="text-xl font-semibold">Complete your profile!</h2>
                         <p className="text-sm text-gray-400 mt-1">Stand out and Shine ✨</p>
                         <div className="w-20 h-20 rounded-full mt-4 relative flex items-center justify-center">
-                           <Image src={'/icons/personaldetailplaceholder.svg'} alt="placeholder" height={180} width={180} className="object-contain"/>
-                            <button 
+                            <Image src={'/icons/personaldetailplaceholder.svg'} alt="placeholder" height={180} width={180} className="object-contain" />
+                            <button
                                 type="button"
                                 className="absolute right-0 bottom-0 bg-blue-500 text-white p-1 rounded-full"
                             >
                                 <Image src="/icons/plusicon.svg" alt="Add" width={16} height={16} />
                             </button>
                         </div>
-                        <button 
+                        <button
                             type="button"
                             className="mt-2 text-gray-400 text-sm"
                         >
@@ -181,7 +194,7 @@ export default function CompleteProfile() {
                 </div>
 
                 <div className="bg-white flex-1 rounded-t-3xl px-4 pt-6">
-                    <FormElements 
+                    <FormElements
                         gender={gender}
                         setGender={setGender}
                         about={about}
@@ -189,6 +202,8 @@ export default function CompleteProfile() {
                         selectedLanguages={selectedLanguages}
                         toggleLanguage={toggleLanguage}
                         languages={languages}
+                        isOpen={isOpen}
+                        setIsOpen={setIsOpen}
                     />
                 </div>
             </div>
@@ -196,7 +211,7 @@ export default function CompleteProfile() {
             {/* Desktop View */}
             <div className="bg-black">
                 <div
-                    className={`hidden text-[#2C3C4E] md:flex min-h-screen w-full bg-[#F4F4F4] flex-col ${inter.className} rounded-t-3xl`}
+                    className={`hidden text-[#2C3C4E] md:flex min-h-screen w-full bg-white flex-col ${inter.className} rounded-t-3xl`}
                 >
                     <Navbar />
                     {/* Main Content */}
@@ -210,7 +225,7 @@ export default function CompleteProfile() {
                             <div className="mt-6 mb-2">
                                 <div className="w-24 h-24 bg-pink-100 rounded-full relative flex items-start justify-start">
                                     <span className="text-4xl absolute top-7 right-6">😊</span>
-                                    <button 
+                                    <button
                                         type="button"
                                         className="absolute right-0 bottom-0 bg-blue-500 text-white p-2 rounded-full"
                                     >
@@ -223,7 +238,7 @@ export default function CompleteProfile() {
                                     </button>
                                 </div>
                             </div>
-                            <button 
+                            <button
                                 type="button"
                                 className="text-gray-500 text-sm mt-2"
                             >
@@ -231,7 +246,7 @@ export default function CompleteProfile() {
                             </button>
                         </div>
 
-                        <FormElements 
+                        <FormElements
                             gender={gender}
                             setGender={setGender}
                             about={about}
@@ -239,6 +254,8 @@ export default function CompleteProfile() {
                             selectedLanguages={selectedLanguages}
                             toggleLanguage={toggleLanguage}
                             languages={languages}
+                            isOpen={isOpen}
+                            setIsOpen={setIsOpen}
                         />
                     </div>
                 </div>

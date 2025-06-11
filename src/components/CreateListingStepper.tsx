@@ -18,7 +18,7 @@ const CreateListingStepper = ({steps, activeStep, handleBackButton} : {steps: st
                     Back
                 </button>
                 <h1 className="text-xl px-5 pb-4 font-medium lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2 ">
-                    <div className='flex justify-center'>
+                    <div className='justify-center flex'>
                         {steps[activeStep - 1]}
                     </div>
                     {activeStep === 3 ? (<div className='mt-2 text-sm font-normal md:hidden'>Enter the nearest intersection if you <br /> prefer not to share your exact address</div>) : ''}
