@@ -1,23 +1,29 @@
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import api from '@/lib/axios'
 
 interface ManageLIstingCardProps {
-    onClick?: () => void;
+    onEditListing?: () => void;
     images: string[];
     address: string;
     price: number;
     date: Date;
+    isRented: boolean;
     propertyId?: string;
     initialIsWishlisted?: boolean;
+    onRentedChange: () => void;
 }
 
 export default function ManageLIstingCard({
-    onClick,
+    onEditListing,
     images,
     address,
     price,
     date,
+    isRented,
+    propertyId,
+    onRentedChange,
 }: ManageLIstingCardProps) {
     const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
     const [current, setCurrent] = useState(0);
@@ -26,6 +32,23 @@ export default function ManageLIstingCard({
     const [isClient, setIsClient] = useState(false);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [isLoading, setIsLoading] = useState(false);
+
+    const markAsRented = async (propertyId: string) => {
+        try {
+            const res = await api.put('/api/rentals/user/editListing', {
+                id: propertyId,
+                rented: true
+            });
+            console.log(res)
+        } catch (error) {
+            console.error("Error marking as rented:", error);
+        }
+    };
+
+    const handleRentedChange = async (propertyId:string) => {
+        await markAsRented(propertyId || '');
+        onRentedChange()
+    }
 
     useEffect(() => {
         setIsClient(true); // Ensure it only renders on the client
@@ -43,7 +66,7 @@ export default function ManageLIstingCard({
     if (!isClient) return null; // Prevent SSR mismatch
 
     return (
-        <div onClick={onClick} className="relative cursor-pointer max-w-sm rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white">
+        <div className={`relative cursor-pointer max-w-sm rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white ${isRented && 'hidden'}`}>
             <Carousel setApi={setCarouselApi} className="relative w-full">
                 <CarouselContent>
                     {images.map((src, idx) => (
@@ -92,10 +115,14 @@ export default function ManageLIstingCard({
 
 
             <div className="flex flex-row space-x-2 pb-4 px-4">
-                <button className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
+                <button
+                    onClick={() => propertyId && handleRentedChange(propertyId)}
+                    className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
                     Mark as rented
                 </button>
-               <button className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
+                <button
+                    onClick={onEditListing}
+                    className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
                     Edit Listing
                 </button>
             </div>

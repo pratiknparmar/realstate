@@ -290,32 +290,34 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
 
           {/* Amenities grid */}
           <div className="flex flex-wrap gap-2">
-            {availableAmenities.map((amenity) => {
-              const isSelected = selectedAmenities.includes(amenity.title);
-              return (
-                <button
-                  key={amenity.title}
-                  type="button"
-                  onClick={() => handleAmenityToggle(amenity.title)}
-                  className={`
-                    px-4 h-9 py-1 flex items-center justify-center space-x-1 
-                    transition border text-[12px] font-normal font-[Inter] 
-                    rounded-[42px] 
-                    ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E]  text-[#2C3C4E] hover:bg-gray-100"}
-                  `}
-                >
-                  <Image
-                    alt={amenity.title}
-                    src={amenity.icon}
-                    width={16}
-                    height={16}
-                    className={isSelected ? "invert brightness-200" : ""}
+            {[...availableAmenities]
+              .sort((a, b) => a.title.length - b.title.length) // shorter titles first
+              .map((amenity) => {
+                const isSelected = selectedAmenities.includes(amenity.title);
+                return (
+                  <button
+                    key={amenity.title}
+                    type="button"
+                    onClick={() => handleAmenityToggle(amenity.title)}
+                    className={`
+          px-4 h-9 py-1 flex items-center justify-center space-x-1 
+          transition border text-[12px] font-normal font-[Inter] 
+          rounded-[42px] 
+          ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}
+        `}
+                  >
+                    <Image
+                      alt={amenity.title}
+                      src={amenity.icon}
+                      width={16}
+                      height={16}
+                      className={isSelected ? "invert brightness-200" : ""}
+                    />
+                    <span>{amenity.title}</span>
+                  </button>
+                );
+              })}
 
-                  />
-                  <span>{amenity.title}</span>
-                </button>
-              );
-            })}
           </div>
         </div>
 
@@ -327,7 +329,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
             If you don&apos;t see an amenity listed, you can mention it in the next step.
           </p>
 
-         <br />
+          <br />
           <button
             onClick={handleContinue}
             className="

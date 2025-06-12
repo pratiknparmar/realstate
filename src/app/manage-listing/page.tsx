@@ -12,12 +12,18 @@ interface Listing {
   createdAt: string
   images: string[]
   monthlyPrice: number
+  isRented: boolean
 }
 
 export default function ManageListingPage() {
   const router = useRouter()
   const [listings, setListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  const [rentedChanged, setRentedChanged] = useState(0)
+
+  const handleRentedChange = () => {
+    setRentedChanged(rentedChanged + 1)
+  }
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -33,7 +39,7 @@ export default function ManageListingPage() {
     }
 
     fetchListings()
-  }, [])
+  }, [rentedChanged])
 
   return (
     <div className="flex flex-col bg-[#1F1F21] min-h-screen">
@@ -65,19 +71,22 @@ export default function ManageListingPage() {
             <p className="text-center text-gray-500">No listings found.</p>
           )}
 
-          <div className='md:flex md:w-full gap-8'>
-            {!loading &&
-              listings.map((listing) => (
-                <ManageLIstingCard
-                  key={listing._id}
-                  address={listing.location}
-                  date={new Date(listing.createdAt)}
-                  images={listing.images}
-                  price={listing.monthlyPrice}
-                  propertyId={listing._id}
-                  onClick={() => router.push(`/edit-listing/${listing._id}`)}
-                />
-              ))}
+          <div className='md:flex md:w-full md:flex-wrap gap-8'>
+            {!loading && listings &&
+              listings
+                .map((listing) => (
+                  <ManageLIstingCard
+                    key={listing._id}
+                    address={listing.location}
+                    date={new Date(listing.createdAt)}
+                    images={listing.images}
+                    price={listing.monthlyPrice}
+                    propertyId={listing._id}
+                    isRented={listing.isRented}
+                    onRentedChange={handleRentedChange}
+                    onEditListing={() => router.push(`/edit-listing/${listing._id}`)}
+                  />
+                ))}
           </div>
         </div>
       </main>
