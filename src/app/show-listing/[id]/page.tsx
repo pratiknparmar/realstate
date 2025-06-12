@@ -6,899 +6,711 @@ import Navbar from '@/components/NavBar';
 import OfferChips from '@/components/OfferChips';
 import OnBoardingPopup from '@/components/OnboardingPopup';
 import SignUpModal from '@/components/RegisterPopup';
-import ShowListingCard from '@/components/ShowListingCard';
-import SimilarPropertyListing from '@/components/SimilarPropertyListing';
-import { openPopup } from '@/redux/slices/showPopups';
+import ShowListingCardReview from '@/components/ShowListingCardReview';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 
 const inter = Inter({
-  subsets: ['latin'],
+    subsets: ['latin'],
 })
 
-// Property type definition
+// Property type definition for pending listing
 interface PropertyType {
-  _id: string;
-  images: string[];
-  propertyType: string;
-  monthlyPrice: number;
-  location: string;
-  nearestIntersection?: string;
-  numberOfBedrooms: number;
-  numberOfBathrooms: number;
-  coupleFriendly: boolean;
-  amenities: string[];
-  description: string[];
-  startDate: string;
-  leaseDuration: string;
-  walkingDistanceTo?: string[];
-  listedBy: {
+    propertyType: string;
+    monthlyPrice: number;
     _id: string;
-    fullName: string;
-    email: string;
-    profilePicture?: string;
-  };
-  createdAt: string;
+    location: string;
+    nearestIntersection?: string;
+    numberOfBedrooms: number;
+    numberOfBathrooms: number;
+    coupleFriendly: boolean;
+    isBeingEdited: boolean;
+    amenities: string[];
+    description: string[];
+    startDate: string;
+    leaseDuration: string;
+    walkingDistanceTo?: string[];
+    images: string[];
 }
 
-// Fallback data in case API fails
+// Fallback data in case localStorage data fails
 const fallbackData = {
-  demoImages: [
-    "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
-    "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
-    "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
-  ],
-  walkingDistance: [
-    "Fully Furnished",
-    "Kitchen with steel appliances",
-    "Sharing Washroom",
-    "Intersection Main and Danforth",
-    "First come first basis",
-  ],
-  description: [
-    "Fully Furnished",
-    "Kitchen with steel appliances",
-    "Sharing Washroom",
-    "Intersection Main and Danforth",
-  ],
-  address: "265 Mainstreet, Toronto",
-  price: 1200,
-  availableFrom: "15 June 2023",
-  leaseDuration: "12 months"
+    demoImages: [
+        "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
+        "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
+        "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
+    ],
+    walkingDistance: [
+        "Fully Furnished",
+        "Kitchen with steel appliances",
+        "Sharing Washroom",
+        "Intersection Main and Danforth",
+        "First come first basis",
+    ],
+    description: [
+        "Fully Furnished",
+        "Kitchen with steel appliances",
+        "Sharing Washroom",
+        "Intersection Main and Danforth",
+    ],
+    address: "265 Mainstreet, Toronto",
+    price: 1200,
+    availableFrom: "15 June 2023",
+    leaseDuration: "12 months"
 };
 
-export default function ShowListing() {
-  const params = useParams();
-  const propertyId = params?.id as string;
-  const dispatch = useDispatch();
-  const router = useRouter();
+export default function ReviewListing() {
+    const dispatch = useDispatch();
+    console.log(dispatch)
+    const router = useRouter();
 
-  const [property, setProperty] = useState<PropertyType | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [sendMessage, setSendMessage] = useState<string>("Hello, is this available?");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [similarProperties, setSimilarProperties] = useState<any[]>([]);
-  const [chatExists, setChatExists] = useState<boolean>(false);
-  const [isListingOwner, setIsListingOwner] = useState<boolean>(false);
+    const [property, setProperty] = useState<PropertyType | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [userInfo, setUserInfo] = useState({ _id: '', fullName: '', profilePicture: '', createdAt: new Date().toISOString() });
+    console.log(userInfo)
 
 
-  // Fetch property data based on ID
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const fetchPropertyData = async () => {
-      if (!propertyId) return;
-
-      setLoading(true);
-      try {
-        // Fetch property details
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/${propertyId}`);
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch property data: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-
-        if (data.success && data.data) {
-          setProperty(data.data);
-
-          // After getting property, fetch similar properties
-          fetchSimilarProperties(data.data.propertyType);
-
-          const token = localStorage.getItem('token');
-          if (token) {
-            const isValidToken = await checkTokenValidity(token);
-            if (isValidToken && data.data.listedBy._id) {
-              // Get current user details to check ownership
-              try {
-                const userResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`, {
-                  headers: {
-                    'Authorization': `Bearer ${token}`
-                  }
-                });
-
-                if (userResponse.ok) {
-                  const userData = await userResponse.json();
-                  // Check if current user is the listing owner
-                  // Note the structure matches your getCurrentUser function
-                  const currentUserId = userData.user?._id;
-                  const isOwner = currentUserId === data.data.listedBy._id;
-
-                  setIsListingOwner(isOwner);
-
-                  // Only check for existing chat if not the owner
-                  if (!isOwner) {
-                    await checkExistingChat(token, data.data.listedBy._id);
-                  }
-                }
-              } catch (userError) {
-                console.error('Error fetching user details:', userError);
-              }
+    // Check if there's a temporary listing in localStorage and redirect if not
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const tempListing = localStorage.getItem('pendingListing');
+            if (!tempListing) {
+                router.push('/home');
             }
-          }
-        } else {
-          throw new Error(data.message || 'Failed to load property details');
         }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (err: any) {
-        console.error('Error loading property:', err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+    }, [router]);
 
-    fetchPropertyData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [propertyId]);
-
-  // Fetch similar properties
-  const fetchSimilarProperties = async (propertyType: string) => {
-    try {
-      const encodedType = encodeURIComponent(propertyType);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/type/${encodedType}?limit=2`);
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success && data.data) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const filteredProperties = data.data.filter((p: any) => p._id !== propertyId);
-          setSimilarProperties(filteredProperties.slice(0, 2)); // Take only 2
+    // Load property data from localStorage on component mount
+    useEffect(() => {
+        // Load user info from localStorage
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                setUserInfo(user);
+            } catch (e) {
+                console.error('Error parsing user info:', e);
+            }
         }
-      }
-    } catch (err) {
-      console.error('Error fetching similar properties:', err);
-    }
-  };
 
+        // Load listing data from localStorage
+        try {
+            const savedData = localStorage.getItem('pendingListing');
+            if (!savedData) {
+                setError('No listing data found');
+                setLoading(false);
+                return;
+            }
 
-  // Add this function to check if a chat already exists
-  const checkExistingChat = async (token: string, receiverId: string) => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/chats`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
+            const parsedData = JSON.parse(savedData);
+            setProperty(parsedData);
+        } catch (err) {
+            console.error('Error loading listing data:', err);
+            setError('Failed to load listing data');
+        } finally {
+            setLoading(false);
         }
-      });
+    }, []);
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch chats: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      if (data.success && data.data) {
-        // Check if any chat exists with this property owner for this property
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const existingChat = data.data.find((chat: any) => {
-          return (
-            chat.rentalProperty &&
-            chat.rentalProperty._id === propertyId &&
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            chat.otherUsers.some((user: any) => user._id === receiverId)
-          );
-        });
-
-        setChatExists(!!existingChat);
-        return !!existingChat;
-      }
-      return false;
-    } catch (error) {
-      console.error('Error checking existing chat:', error);
-      return false;
-    }
-  };
-
-
-  // Check token validity
-  const checkTokenValidity = async (token: string) => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
+    // Handle publishing the listing (submitting to database)
+    const handlePublish = async () => {
+        if (!property) {
+            setError('No listing data available to publish');
+            return;
         }
-      });
 
-      if (!response.ok) {
-        // Token is invalid, clear it from localStorage
-        localStorage.removeItem('token');
-        return false;
-      }
+        try {
+            setSubmitting(true);
 
-      return true;
-    } catch (error) {
-      console.error('Error validating token:', error);
-      return false;
-    }
-  };
+            // Get the token for authentication
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('You must be logged in to publish a listing');
+                return;
+            }
 
-  // Handle send message button click
-  // Handle send message button click
-  const handleSendMessage = async () => {
-    // Check for token in localStorage
-    let token;
+            // Create a FormData object for multipart form submission
+            const formData = new FormData();
 
-    // Need to use this approach for Next.js client components to avoid hydration issues
-    if (typeof window !== 'undefined') {
-      token = localStorage.getItem('token');
-    }
+            // Add the rental data as JSON
+            formData.append('rentalData', JSON.stringify({
+                propertyType: property.propertyType,
+                monthlyPrice: property.monthlyPrice,
+                startDate: property.startDate,
+                leaseDuration: property.leaseDuration,
+                location: property.location,
+                nearestIntersection: property.nearestIntersection,
+                numberOfBedrooms: property.numberOfBedrooms,
+                numberOfBathrooms: property.numberOfBathrooms,
+                coupleFriendly: property.coupleFriendly,
+                amenities: property.amenities,
+                description: property.description,
+                walkingDistanceTo: property.walkingDistanceTo
+            }));
 
-    if (!token) {
-      // No token found, show onboarding popup
-      console.log("Token not found in localStorage");
-      dispatch(openPopup('onboarding'));
-      return;
-    }
+            // Process and append each image
+            for (let i = 0; i < property.images.length; i++) {
+                const imageUrl = property.images[i];
 
-    // Validate the token
-    const isValidToken = await checkTokenValidity(token);
+                try {
+                    // For blob URLs created with URL.createObjectURL
+                    if (imageUrl.startsWith('blob:')) {
+                        // Get the image data
+                        const response = await fetch(imageUrl);
+                        const blob = await response.blob();
 
-    if (!isValidToken) {
-      // Token is invalid, show onboarding popup
-      dispatch(openPopup('onboarding'));
-      return;
-    }
+                        // Create a file name
+                        const fileName = `image-${Date.now()}-${i}.${blob.type.split('/')[1] || 'jpg'}`;
 
+                        // Create a File object from the blob
+                        const file = new File([blob], fileName, { type: blob.type });
 
-    // Check if chat already exists first
-    const receiverId = property?.listedBy._id;
-    const chatAlreadyExists = await checkExistingChat(token, receiverId!);
+                        // Append to FormData with field name 'images'
+                        formData.append('images', file);
+                    } else if (imageUrl.startsWith('data:')) {
+                        // For data URLs, convert to blob first
+                        const response = await fetch(imageUrl);
+                        const blob = await response.blob();
 
-    // If chat already exists, update state and return
-    if (chatAlreadyExists) {
-      setChatExists(true);
-      return;
-    }
+                        // Create a file name
+                        const fileName = `image-${Date.now()}-${i}.${blob.type.split('/')[1] || 'jpg'}`;
 
-    // Token is valid, proceed with sending the message
-    try {
-      // Get the property owner's ID (the person who listed the property)
-      const receiverId = property?.listedBy._id
+                        // Create a File object from the blob
+                        const file = new File([blob], fileName, { type: blob.type });
 
-      // Create a new chat or send to existing chat
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/chats`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          receiverId: receiverId,
-          initialMessage: sendMessage,
-          rentalPropertyId: propertyId
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to send message: ${response.statusText}`);
-      }
-
-      toast("Message Sent Successfully", {
-        icon: (
-          <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">
-            <img alt='tick' src="/icons/tick.svg" />
-          </div>
-        ),
-        duration: 3000,
-        position: "bottom-right",
-        style: {
-          background: "rgba(31,31,33,1)",
-          color: "#fff",
-        }
-      });
-      const data = await response.json();
-      console.log(data)
-      setChatExists(true); // Set chatExists to true after sending the message
-
-      // Clear the message input
-      setSendMessage('');
-
-      // Optionally redirect to messages page
-      // router.push('/messages');
-    } catch (error) {
-      console.error('Error sending message:', error);
-      alert('Failed to send message. Please try again.');
-    }
-  };
-
-  // Show loading state
-  if (loading) {
-    return (
-      <div className={`${inter.className} flex items-center justify-center h-screen bg-[#1F1F21]`}>
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-      </div>
-    );
-  }
-
-  // Show error state
-  if (error || !property) {
-    return (
-      <div className={`${inter.className} bg-[#1F1F21] text-white flex flex-col items-center justify-center h-screen p-4`}>
-        <h1 className="text-xl font-bold mb-2">Error Loading Property</h1>
-        <p>{error || 'Property not found'}</p>
-        <button
-          onClick={() => window.history.back()}
-          className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          Go Back
-        </button>
-      </div>
-    );
-  }
-
-  // Map amenities to the format expected by OfferChips
-  const amenitiesWithIcons = property.amenities.map(amenity => {
-    // Map amenities to icons - you can expand this based on your icons
-    const iconMap: { [key: string]: string } = {
-      'Pet Friendly': '/icons/petfriendly.svg',
-      'Parking': '/icons/parking.svg',
-      'Utilities': '/icons/utilities.svg',
-      'Wi-Fi': '/icons/wifi.svg',
-      'Laundry': '/icons/laundry.svg',
-      'Air Conditioning': '/icons/ac.svg',
-      'Furnished': '/icons/furnished.svg',
-      'Heating': '/icons/heating.svg',
-      'Dishwasher': '/icons/dishwasher.svg',
-      'Balcony': '/icons/balcony.svg',
-      'Storage': '/icons/storage.svg'
-    };
-
-    return {
-      label: amenity,
-      icon: iconMap[amenity] || '/icons/amenity.svg' // Default icon if no match
-    };
-  });
-
-  // Create features array from property data
-  const features = [
-    {
-      name: property.propertyType,
-      icon: property.propertyType.includes('House')
-        ? '/icons/house.svg'
-        : property.propertyType.includes('room')
-          ? '/icons/privateroom.svg'
-          : '/icons/building1.svg'
-    },
-    {
-      name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? 'Rooms' : 'Room'}`,
-      icon: '/icons/numberofrooms.svg'
-    },
-    {
-      name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
-      icon: '/icons/numberofbathrooms.svg'
-    },
-    {
-      name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
-      icon: '/icons/couplefriendly.svg'
-    }
-  ];
-
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-  };
-
-  const availableFrom = formatDate(property.startDate);
-  const listedOn = formatDate(property.createdAt);
-
-  return (
-    <div className={`${inter.className}`}>
-      {/* Desktop View */}
-
-      <div className="hidden md:block">
-        <Navbar />
-        <div className="bg-[#1F1F21] p-10 text-white">
-          {/* Outer row */}
-          <div className="flex flex-col items-center space-x-6 space-y-3">
-            {/* Image container */}
-            <div className="flex space-x-4">
-              {/* Left (Large Image) */}
-              <div className="w-[42rem] h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden">
-                {property.images?.[0] ? (
-                  <Image
-                    src={property.images[0]}
-                    alt={`Property at ${property.location}`}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
-                )}
-              </div>
-
-              {/* Right Side Images */}
-              {property.images.length > 1 && property.images.length < 5 && (
-                // Grid layout for 2–4 images
-                <div
-                  className={`grid gap-2 w-[26rem] h-[17rem] ${property.images.length - 1 === 1
-                    ? 'grid-cols-1 grid-rows-1'
-                    : property.images.length - 1 === 2
-                      ? 'grid-cols-1 grid-rows-2'
-                      : 'grid-cols-2 grid-rows-2'
-                    }`}
-                >
-                  {property.images.slice(1).map((img, index) => (
-                    <div
-                      key={index}
-                      className={`relative bg-gray-300 overflow-hidden rounded ${property.images.length === 4 && index === 2 ? 'col-span-2' : ''
-                        }`}
-                    >
-                      <Image
-                        src={img}
-                        alt={`Property image ${index + 2}`}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-
-                </div>
-              )}
-
-              {property.images.length === 5 && (
-                // Flex layout for 5 images (1 large + 4 small)
-                <div className="flex flex-wrap w-[26rem] gap-4">
-                  {[1, 2, 3, 4].map((index) => (
-                    <div
-                      key={index}
-                      className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''
-                        }`}
-                    >
-                      {property.images[index] ? (
-                        <Image
-                          src={property.images[index]}
-                          alt={`Property at ${property.location}`}
-                          fill
-                          className="object-cover"
-                        />
-                      ) : (
-                        <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Info container */}
-            <div className="w-[57%] mt-3">
-              <div className="flex flex-col space-y-2">
-                {/* Name & Price row */}
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">
-                    {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
-                  </h2>
-                </div>
-
-                {/* Availability */}
-                <div className="text-sm mb-3">
-                  Available from: {availableFrom} for {property.leaseDuration}
-                </div>
-
-                {/* Features (chips) */}
-                <div className="flex flex-wrap gap-2 mb-2 mt-3">
-                  {features.map((feature, idx) => (
-                    <span
-                      key={idx}
-                      className="bg-[#353537] text-white text-xs px-4 py-2 rounded-full flex items-center gap-1"
-                    >
-                      <Image
-                        src={feature.icon}
-                        alt={`${feature.name} icon`}
-                        width={16}
-                        height={16}
-                      />
-                      {feature.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex mt-10 flex-row items-center justify-around w-full p-4">
-          {/* Left side: "Description" and "Walking distance to" */}
-          <div className="space-y-8">
-            {/* Description */}
-            <div>
-              <h2 className="font-semibold text-lg mb-2">Description:</h2>
-              <ul className="list-disc list-inside space-y-1">
-                {property.description && property.description.length > 0 ? (
-                  property.description.map((desc, idx) => (
-                    <li key={idx}>{desc}</li>
-                  ))
-                ) : (
-                  <li>No description available</li>
-                )}
-              </ul>
-            </div>
-
-            {/* Walking distance to */}
-            <div>
-              <h2 className="font-semibold text-lg mb-2">
-                Walking distance to:
-              </h2>
-              <ul className="list-disc list-inside space-y-1">
-                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
-                  property.walkingDistanceTo.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))
-                ) : (
-                  <li>No information available</li>
-                )}
-              </ul>
-            </div>
-          </div>
-
-          {/* Right side: Message-sending card */}
-          <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4">
-            {/* 1) Message label + textarea */}
-            <div className="flex flex-col mt-6 space-y-2">
-              <label htmlFor="message" className="text-sm font-semibold">
-                Send message To {property.listedBy.fullName}
-              </label>
-              <textarea
-                id="message"
-                className="border resize-none h-16 rounded bg-[#FFFFFF] p-2 w-full"
-                placeholder="Hello, is this available?"
-                value={sendMessage}
-
-                onChange={(e) => setSendMessage(e.target.value)}
-              />
-            </div>
-
-            {/* 2) Send button */}
-            <button
-              className="bg-blue-500 text-white px-4 py-2 rounded-full"
-              onClick={handleSendMessage}
-            >
-              Send
-            </button>
-
-            {/* 3) "Hosted by" snippet */}
-            <div className="flex items-center pb-5 space-x-3 text-[#2C3C4E]">
-              {/* Avatar Placeholder */}
-              {property.listedBy.profilePicture ? (
-                <Image
-                  src={property.listedBy.profilePicture}
-                  alt={property.listedBy.fullName}
-                  width={40}
-                  height={40}
-                  className="rounded-full h-10 w-10 object-cover"
-                />
-              ) : (
-                <div className="h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
-                  <span>{property.listedBy.fullName.charAt(0)}</span>
-                </div>
-              )}
-              {/* Text Section */}
-              <div className="space-y-2 flex flex-col">
-                <div className="text-sm font-semibold">
-                  Hosted by : <span className="font-bold">{property.listedBy.fullName}</span>
-                </div>
-                <div className="text-xs">Listed on {listedOn}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6 flex px-60 flex-col space-y-6">
-          <hr className="text-[#E3E2E0] font-bold border-gray-400" />
-          {/* Heading */}
-          <h2 className="text-lg font-semibold">What this places offers:</h2>
-
-          {/* Amenities */}
-          <div className="flex flex-wrap gap-2">
-            {amenitiesWithIcons.map((amenity, idx) => (
-              <span
-                key={idx}
-                className="px-3 py-1 bg-gray-100 text-sm text-gray-700 rounded-full flex items-center gap-1"
-              >
-                <Image
-                  src={amenity.icon}
-                  alt={`${amenity.label} icon`}
-                  width={16}
-                  height={16}
-                />
-                {amenity.label}
-              </span>
-            ))}
-          </div>
-
-          <hr className="border-gray-400" />
-
-          {/* Location heading */}
-          <h2 className="text-lg font-semibold">Location:</h2>
-
-          {/* Map placeholder */}
-          <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
-            {/* Marker (centered) */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="h-6 w-6 bg-blue-500 rounded-full" />
-            </div>
-          </div>
-        </div>
-
-        <div className="px-80 mt-10 flex-col mb-10 ">
-          <h2 className="text-xl font-bold mb-6">Similar Listings</h2>
-          <div className="flex justify-between">
-            {similarProperties.length > 0 ? (
-              similarProperties.map((similarProperty) => (
-                <SimilarPropertyListing
-                  propertyId={similarProperty._id}
-                  key={similarProperty._id}
-                  images={similarProperty.images || fallbackData.demoImages}
-                  location={similarProperty.location}
-                  price={`$${similarProperty.monthlyPrice}/month`}
-                  date={formatDate(similarProperty.startDate)}
-
-                />
-              ))
-            ) : (
-              <p>No similar listings found</p>
-            )}
-          </div>
-        </div>
-      </div>
-
-
-
-
-      {/* Mobile View */}
-      <div className={`${inter.className} bg-[#1F1F21] block md:hidden`}>
-        {/* Show Card Listing */}
-        <div className="bg-[#F4F4F4]">
-          <ShowListingCard
-            propertyId={property._id}
-            images={property.images && property.images.length > 0
-              ? property.images
-              : fallbackData.demoImages}
-          />
-        </div>
-
-        <div>
-          <div className="px-4 pt-6 pb-4 bg-[#1F1F21] text-[#FFFFFF]">
-            {/* Address & Price */}
-            <div className="flex justify-between mb-2 items-center">
-              <h2 className="font-semibold text-base">{property.location}</h2>
-              <p className="font-semibold text-base">${property.monthlyPrice}
-                <span className='text-xs font-light'>/month</span>
-              </p>
-            </div>
-            {/* Availability */}
-            <p className="mt-1 mb-5 font-normal text-xs text-white">
-              Available from:{" "}
-              <span className="text-sm font-medium">
-                {availableFrom} for {property.leaseDuration}
-              </span>
-            </p>
-            {/* Features (chips) */}
-            <div className="flex flex-wrap gap-2 mb-2 mt-3">
-              {features.map((feature, idx) => (
-                <span
-                  key={idx}
-                  className="bg-[#353537] text-white text-xs font-normal px-2 py-1 rounded-full flex items-center gap-1"
-                >
-                  <Image
-                    src={feature.icon}
-                    alt={`${feature.name} icon`}
-                    width={12}
-                    height={12}
-                    className='object-scale-down brightness-0 invert'
-                  />
-                  {feature.name}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-4 rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
-            {/* Description */}
-            <div>
-              <h3 className="text-base mt-5 mb-4 font-semibold">Description:</h3>
-              <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
-                {property.description && property.description.length > 0 ? (
-                  property.description.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))
-                ) : (
-                  <li>No description available</li>
-                )}
-              </ul>
-            </div>
-
-            {/* Walking Distance */}
-            <div className="mt-4">
-              <h3 className="text-base mt-5 mb-4 font-semibold">Walking distance to:</h3>
-              <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
-                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
-                  property.walkingDistanceTo.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))
-                ) : (
-                  <li>No information available</li>
-                )}
-              </ul>
-            </div>
-            <hr className="mt-5 mb-4 w-[90vw]" />
-
-            <div className="bg-white p-2 rounded-md w-full max-w-md">
-              {/* Title */}
-              <h2 className="text-base font-semibold text-[#2C3C4E] mb-3">
-                What this places offers:
-              </h2>
-              {/* Chips Container */}
-              <OfferChips features={amenitiesWithIcons} />
-            </div>
-            <hr className="my-4" />
-          </div>
-        </div>
-
-        <div className="px-4 border-none space-y-6 z-10 bg-white">
-          {/* Location Label */}
-          <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
-          {/* Map Placeholder */}
-          <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
-            <Image
-              src={"/icons/mapimg.png"}
-              alt="map"
-              height={1000}
-              width={1000}
-              className="w-full"
-            />
-          </div>
-          <hr className="my-4" />
-          {/* Hosted By Section */}
-          <div className="flex items-center space-x-3 text-[#2C3C4E]">
-            {/* Avatar Placeholder */}
-            {property.listedBy.profilePicture ? (
-              <Image
-                src={property.listedBy.profilePicture}
-                alt={property.listedBy.fullName}
-                width={40}
-                height={40}
-                className="rounded-full h-10 w-10 object-cover"
-              />
-            ) : (
-              <div className="h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
-                <span>{property.listedBy.fullName.charAt(0)}</span>
-              </div>
-            )}
-            {/* Text Section */}
-            <div className="flex flex-col">
-              <div className="text-sm font-semibold">
-                Hosted by : <span className="font-bold">{property.listedBy.fullName}</span>
-              </div>
-              <div className="text-xs">Listed on {listedOn}</div>
-            </div>
-          </div>
-          <hr className="my-4" />
-
-          {/* Similar Listings Title */}
-          <div className="text-sm font-semibold text-center text-[#2C3C4E]">
-            Similar Listings
-          </div>
-
-          {/* Similar Listings Row */}
-          <div className="flex overflow-x-auto space-x-4 w-full">
-            {similarProperties.length > 0 ? (
-              similarProperties.map((similarProperty) => (
-                <div
-                  key={similarProperty._id}
-                  className="flex-shrink-0 flex flex-row w-80 h-24 border rounded-md bg-white"
-                  onClick={() => window.location.href = `/show-listing/${similarProperty._id}`}
-                >
-                  {/* Left side: Image */}
-                  <div className="w-1/2 h-full bg-gray-200 relative">
-                    {similarProperty.images && similarProperty.images.length > 0 ? (
-                      <Image
-                        src={similarProperty.images[0]}
-                        alt="similar listing"
-                        fill
-                        className="object-cover rounded-md"
-                      />
-                    ) : (
-                      <Image
-                        src={"/icons/similarlisting.png"}
-                        alt="similar listing"
-                        fill
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  {/* Right side: Address, Price, Date */}
-                  <div className="w-1/2 flex flex-col bg-[#F4F4F4] justify-center p-2">
-                    <div className="text-sm font-medium mb-1 text-[#2C3C4E] truncate">
-                      {similarProperty.location}
-                    </div>
-                    <div className="text-sm text-[#2C3C4E] font-semibold">${similarProperty.monthlyPrice}</div>
-                    <div className="flex items-center mt-2 space-x-1 text-sm text-gray-500">
-                      <Image src={'/icons/calender.svg'} alt='calendar' height={12} width={12} />
-                      <div className="text-[#2C3C4E] font-normal text-xs">
-                        {new Date(similarProperty.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} / {similarProperty.leaseDuration}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="text-center w-full py-4 text-gray-500">No similar listings found</div>
-            )}
-          </div>
-          <br />
-        </div>
-
-        {!isListingOwner && (<div className={`bg-black flex justify-center flex-col py-5 z-20 sticky ${chatExists ? 'text-center' : 'text-start'} bottom-0 px-4`}>
-          <div className="text-sm font-normal text-white mb-3">
-            {chatExists ? (
-              <span>You&apos;ve already contacted <span className='text-sm font-semibold'>{property.listedBy.fullName}</span></span>
-            ) : (
-              <span className=''>Send message to <span className='text-sm font-semibold'>{property.listedBy.fullName}</span></span>
-            )}
-          </div>
-          <div className="flex space-x-4">
-            {!chatExists && (
-              <input
-                className="flex-1 text-sm font-semibold flex items-center bg-white text-[#2C3C4E] px-4 py-3 rounded-md"
-                value={sendMessage}
-                onChange={(e) => setSendMessage(e.target.value)}
-                placeholder='Hello, is this available?'
-              />
-            )}
-            <button
-              className={`text-white px-5 py-3 rounded-3xl ${chatExists
-                ? "bg-[#0A84FF] w-full"
-                : "bg-[#0A84FF]"}`}
-              onClick={() => {
-                if (chatExists) {
-                  // Redirect to messages page when chat exists
-                  router.push("/messages");
-                } else {
-                  // Send message when chat doesn't exist
-                  handleSendMessage();
+                        // Append to FormData with field name 'images'
+                        formData.append('images', file);
+                    } else if (!imageUrl.includes('cloudinary.com')) {
+                        console.warn('Image URL format not supported:', imageUrl);
+                    }
+                } catch (error) {
+                    console.error(`Error processing image ${i}:`, error);
+                    // Continue with other images instead of failing the whole upload
                 }
-              }}
-            >
-              {chatExists ? "Message Sent" : "Send"}
-            </button>
-          </div>
-        </div>)}
+            }
 
-        {/* Mobile Bottom Navigation */}
+            // Submit to API to create the listing
 
-        <SignUpModal />
-        <ForgotPasswordModal />
-        <LoginModal />
+            if (property.isBeingEdited) {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/${property._id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`API request failed (${response.status}): ${errorText}`);
+                }
 
-        <OnBoardingPopup />
-      </div>
-    </div>
-  );
+                const result = await response.json();
+                console.log("Response from backend:", result);
+
+                if (result.success && result.data._id) {
+                    // Clear the pending listing from localStorage
+                    localStorage.removeItem('pendingListing');
+
+                    // Redirect to the show listing page with the newly created listing
+                    router.push(`/listing-created/${result.data._id}`);
+                } else {
+                    throw new Error(result.message || 'Unknown error');
+                }
+                return
+            }
+
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`API request failed (${response.status}): ${errorText}`);
+            }
+
+            const result = await response.json();
+            console.log("Response from backend:", result);
+
+            if (result.success && result.data._id) {
+                // Clear the pending listing from localStorage
+                localStorage.removeItem('pendingListing');
+
+                // Redirect to the show listing page with the newly created listing
+                router.push(`/listing-created/${result.data._id}`);
+            } else {
+                throw new Error(result.message || 'Unknown error');
+            }
+        } catch (error) {
+            console.error('Error publishing listing:', error);
+            alert(`Error: ${error instanceof Error ? error.message : 'Something went wrong'}`);
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    // Handle going back to edit
+    const handleCancel = () => {
+        router.push('/create-listing');
+    };
+
+    // Show loading state
+    if (loading) {
+        return (
+            <div className={`${inter.className} flex items-center justify-center h-screen bg-[#1F1F21]`}>
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+            </div>
+        );
+    }
+
+    // Show error state
+    if (error || !property) {
+        return (
+            <div className={`${inter.className} bg-[#1F1F21] text-white flex flex-col items-center justify-center h-screen p-4`}>
+                <h1 className="text-xl font-bold mb-2">Error Loading Property</h1>
+                <p>{error || 'Property not found'}</p>
+                <button
+                    onClick={() => router.push('/create-listing')}
+                    className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
+                >
+                    Go Back
+                </button>
+            </div>
+        );
+    }
+
+    // Map amenities to the format expected by OfferChips
+    const amenitiesWithIcons = property.amenities.map(amenity => {
+        // Map amenities to icons - you can expand this based on your icons
+        const iconMap: { [key: string]: string } = {
+            'Pet Friendly': '/icons/petfriendly.svg',
+            'Parking': '/icons/parking.svg',
+            'Utilities': '/icons/utilities.svg',
+            'Wi-Fi': '/icons/wifi.svg',
+            'Laundry': '/icons/laundry.svg',
+            'Air Conditioning': '/icons/ac.svg',
+            'Furnished': '/icons/furnished.svg',
+            'Heating': '/icons/heating.svg',
+            'Dishwasher': '/icons/dishwasher.svg',
+            'Balcony': '/icons/balcony.svg',
+            'Storage': '/icons/storage.svg'
+        };
+
+        return {
+            label: amenity,
+            icon: iconMap[amenity] || '/icons/amenity.svg' // Default icon if no match
+        };
+    });
+
+    // Create features array from property data
+    const features = [
+        {
+            name: property.propertyType,
+            icon: property.propertyType.includes('House')
+                ? '/icons/house.svg'
+                : property.propertyType.includes('room')
+                    ? '/icons/privateroom.svg'
+                    : '/icons/building1.svg'
+        },
+        {
+            name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? 'Rooms' : 'Room'}`,
+            icon: '/icons/numberofrooms.svg'
+        },
+        {
+            name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
+            icon: '/icons/numberofbathrooms.svg'
+        },
+        {
+            name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
+            icon: '/icons/couplefriendly.svg'
+        }
+    ];
+
+    // Format date for display
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    const availableFrom = formatDate(property.startDate);
+    const listedOn = formatDate(new Date().toISOString());
+    console.log('Listed on:', listedOn);
+
+    return (
+        <div className={`${inter.className}`}>
+            {/* Desktop View */}
+            <div className="hidden md:block">
+                <Navbar />
+                <div className="bg-[#1F1F21] p-10 text-white">
+                    {/* Page Title */}
+                    <div className="text-center mb-8 md:hidden">
+                        <h1 className="text-2xl font-bold">Review Your Listing</h1>
+                        <p className="text-gray-300">Verify all details before publishing</p>
+                    </div>
+
+                    {/* Outer row */}
+                    <div className="flex flex-col items-center md:justify-center space-x-6 space-y-3">
+                        {/* Image container */}
+                        <div className="flex space-x-4">
+                            {/* Left (Large Image) */}
+                            <div className={` ${property.images.length > 0 ? 'w-[45rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden`}>
+                                {property.images?.[0] ? (
+                                    <Image
+                                        src={property.images[0]}
+                                        alt={`Property at ${property.location}`}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                ) : (
+                                    <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
+                                )}
+                            </div>
+
+                            {/* Right Side Images */}
+                            {property.images.length > 1 && property.images.length < 5 && (
+                                // Grid layout for 2–4 images
+                                <div
+                                    className={`grid gap-2 w-[21rem] h-[17rem] ${property.images.length - 1 === 1
+                                        ? 'grid-cols-1 grid-rows-1'
+                                        : property.images.length - 1 === 2
+                                            ? 'grid-cols-1 grid-rows-2'
+                                            : 'grid-cols-2 grid-rows-2'
+                                        }`}
+                                >
+                                    {property.images.slice(1).map((img, index) => (
+                                        <div
+                                            key={index}
+                                            className={`relative bg-gray-300 overflow-hidden rounded ${property.images.length === 4 && index === 2 ? 'col-span-2' : ''
+                                                }`}
+                                        >
+                                            <Image
+                                                src={img}
+                                                alt={`Property image ${index + 2}`}
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        </div>
+                                    ))}
+
+                                </div>
+                            )}
+
+                            {property.images.length === 5 && (
+                                // Flex layout for 5 images (1 large + 4 small)
+                                <div className="flex flex-wrap w-[26rem] gap-4">
+                                    {[1, 2, 3, 4].map((index) => (
+                                        <div
+                                            key={index}
+                                            className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''
+                                                }`}
+                                        >
+                                            {property.images[index] ? (
+                                                <Image
+                                                    src={property.images[index]}
+                                                    alt={`Property at ${property.location}`}
+                                                    fill
+                                                    className="object-cover"
+                                                />
+                                            ) : (
+                                                <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+
+
+                        {/* Info container */}
+                        <div className="w-[57%] md:w-[44rem] md:flex justify-between mt-3 md:pr-5">
+                            <div className="flex md:w-full flex-col space-y-2 gap-2">
+                                {/* Name & Price row */}
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-lg font-semibold">
+                                        {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
+                                    </h2>
+                                    <button
+                                        className="bg-blue-500 text-white w-1/3 px-4 py-2 rounded-3xl md:block hidden"
+                                        onClick={handlePublish}
+                                        disabled={submitting}
+                                    >
+                                        {submitting ? "Publishing..." : "Publish"}
+                                    </button>
+                                </div>
+
+                                {/* Availability */}
+                                <div className="text-sm mb-3">
+                                    Available from: {availableFrom} for {property.leaseDuration}
+                                </div>
+
+                                {/* Features (chips) */}
+                                <div className="flex flex-wrap gap-2 mb-2 mt-3">
+                                    {features.map((feature, idx) => (
+                                        <span
+                                            key={idx}
+                                            className="bg-[#353537] text-white text-xs px-4 py-2 rounded-full flex items-center gap-1"
+                                        >
+                                            <Image
+                                                src={feature.icon}
+                                                alt={`${feature.name} icon`}
+                                                width={16}
+                                                height={16}
+                                            />
+                                            {feature.name}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex mt-10 flex-row items-center max-sm:justify-around md:px-60 w-full p-4">
+                    {/* Left side: "Description" and "Walking distance to" */}
+                    <div className="space-y-8">
+                        {/* Description */}
+                        <div>
+                            <h2 className="font-semibold text-lg mb-2">Description:</h2>
+                            <ul className="list-disc list-inside space-y-1">
+                                {property.description && property.description.length > 0 ? (
+                                    property.description.map((desc, idx) => (
+                                        <li key={idx}>{desc}</li>
+                                    ))
+                                ) : (
+                                    <li>No description available</li>
+                                )}
+                            </ul>
+                        </div>
+
+                        {/* Walking distance to */}
+                        <div>
+                            <h2 className="font-semibold text-lg mb-2">
+                                Walking distance to:
+                            </h2>
+                            <ul className="list-disc list-inside space-y-1">
+                                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
+                                    property.walkingDistanceTo.map((item, idx) => (
+                                        <li key={idx}>{item}</li>
+                                    ))
+                                ) : (
+                                    <li>No information available</li>
+                                )}
+                            </ul>
+                        </div>
+                    </div>
+
+                    {/* Right side: Action buttons */}
+                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4 md:hidden">
+                        <h3 className="font-semibold text-lg">Ready to publish?</h3>
+                        <p className="text-sm text-gray-600">Your listing will be visible to thousands of people looking for a place to live.</p>
+
+                        {/* Publish button */}
+                        <button
+                            className="bg-blue-500 text-white px-4 py-2 rounded-2xl w-full"
+                            onClick={handlePublish}
+                            disabled={submitting}
+                        >
+                            {submitting ? "Publishing..." : "Publish Listing"}
+                        </button>
+
+                        {/* Edit button */}
+                        <button
+                            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-2xl w-full"
+                            onClick={handleCancel}
+                        >
+                            Edit Listing
+                        </button>
+                    </div>
+                </div>
+
+                <div className="p-6 flex px-60 flex-col space-y-6">
+                    <hr className="text-[#E3E2E0] font-bold" />
+                    {/* Heading */}
+                    <h2 className="text-lg font-semibold">What this places offers:</h2>
+
+                    {/* Amenities */}
+                    <div className="flex flex-wrap gap-2">
+                        {amenitiesWithIcons.map((amenity, idx) => (
+                            <span
+                                key={idx}
+                                className="px-3 py-1 bg-gray-100 text-sm text-gray-700 rounded-full flex items-center gap-1"
+                            >
+                                <Image
+                                    src={amenity.icon}
+                                    alt={`${amenity.label} icon`}
+                                    width={16}
+                                    height={16}
+                                />
+                                {amenity.label}
+                            </span>
+                        ))}
+                    </div>
+
+                    {/* <hr className="border-gray-400" /> */}
+
+                    {/* Location heading */}
+                    <h2 className="text-lg font-semibold">Location:</h2>
+
+                    {/* Map placeholder */}
+                    <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
+                        {/* Marker (centered) */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="h-6 w-6 bg-blue-500 rounded-full" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Mobile View */}
+            <div className={`${inter.className} bg-[#1F1F21] block md:hidden`}>
+                {/* Show Card Listing */}
+                <div className='w-full bg-[#1F1F21] flex flex-col'>
+                    {/* Header with back button and title */}
+                    <div className='flex items-center justify-between p-4 pb-6'>
+                        <div onClick={() => {
+                            localStorage.removeItem("pendingListing")
+                            router.push('/create-listing-steps')
+                        }} className='w-7 h-7 flex items-center justify-center'>
+                            <Image alt="Favourite" src="/icons/backbuttonn.svg" className="text-black" width={32} height={32} />
+                        </div>
+                        <h2 className={`text-white font-medium text-sm ${inter.className}`}>Listing</h2>
+                        <div className='w-8 h-8'></div> {/* Spacer for centering */}
+                    </div>
+
+                    {/* Main content */}
+                    <div className='px-4 flex-1 space-y-1 pb-5'>
+                        <h1 className='text-white font-medium text-xl'>Review your listing.</h1>
+                        <p className='text-white text-sm'>You have successfully created the listing!</p>
+                    </div>
+                </div>
+
+                <div className="bg-[#F4F4F4]">
+                    <ShowListingCardReview
+                        images={property.images && property.images.length > 0
+                            ? property.images
+                            : fallbackData.demoImages}
+                    />
+                </div>
+
+                <div>
+                    <div className="px-4 pt-6 pb-4 bg-[#1F1F21] text-[#FFFFFF]">
+                        {/* Address & Price */}
+                        <div className="flex justify-between mb-2 items-center">
+                            <h2 className="font-semibold text-base">{property.location}</h2>
+                            <p className="font-semibold text-base">${property.monthlyPrice}
+                                <span className='text-xs font-light'>/month</span>
+                            </p>
+                        </div>
+                        {/* Availability */}
+                        <p className="mt-1 mb-5 font-normal text-xs text-white">
+                            Available from:{" "}
+                            <span className="text-sm font-medium">
+                                {availableFrom} for {property.leaseDuration}
+                            </span>
+                        </p>
+                        {/* Features (chips) */}
+                        <div className="flex flex-wrap gap-2 mb-2 mt-3">
+                            {features.map((feature, idx) => (
+                                <span
+                                    key={idx}
+                                    className="bg-[#353537] text-white text-xs font-normal px-2 py-1 rounded-full flex items-center gap-1"
+                                >
+                                    <Image
+                                        src={feature.icon}
+                                        alt={`${feature.name} icon`}
+                                        width={12}
+                                        height={12}
+                                        className='object-scale-down brightness-0 invert'
+                                    />
+                                    {feature.name}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
+                        {/* Description */}
+                        <div>
+                            <h3 className="text-base mt-5 mb-4 font-semibold">Description:</h3>
+                            <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
+                                {property.description && property.description.length > 0 ? (
+                                    property.description.map((item, idx) => (
+                                        <li key={idx}>{item}</li>
+                                    ))
+                                ) : (
+                                    <li>No description available</li>
+                                )}
+                            </ul>
+                        </div>
+
+                        {/* Walking Distance */}
+                        <div className="mt-4">
+                            <h3 className="text-base mt-5 mb-4 font-semibold">Walking distance to:</h3>
+                            <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
+                                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
+                                    property.walkingDistanceTo.map((item, idx) => (
+                                        <li key={idx}>{item}</li>
+                                    ))
+                                ) : (
+                                    <li>No information available</li>
+                                )}
+                            </ul>
+                        </div>
+                        <hr className="mt-5 mb-4 w-[90vw]" />
+
+                        <div className="bg-white p-2 rounded-md w-full max-w-md">
+                            {/* Title */}
+                            <h2 className="text-base font-semibold text-[#2C3C4E] mb-3">
+                                What this places offers:
+                            </h2>
+                            {/* Chips Container */}
+                            <OfferChips features={amenitiesWithIcons} />
+                        </div>
+                        <hr className="my-4" />
+                    </div>
+                </div>
+
+                <div className="px-4 pb-24 border-none space-y-6 z-10 bg-white">
+                    {/* Location Label */}
+                    <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
+                    {/* Map Placeholder */}
+                    <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
+                        <Image
+                            src={"/icons/mapimg.png"}
+                            alt="map"
+                            height={1000}
+                            width={1000}
+                            className="w-full"
+                        />
+                    </div>
+                </div>
+
+                {/* Fixed action bar at bottom */}
+                <div className="bg-black flex items-center justify-between py-5 z-20 fixed bottom-0 left-0 right-0 px-4">
+
+                    <button
+                        className="bg-blue-600 text-white px-4 py-3 items-center rounded-3xl w-full"
+                        onClick={handlePublish}
+                        disabled={submitting}
+                    >
+                        {submitting ? "Publishing..." : "Publish"}
+                    </button>
+                </div>
+
+                <SignUpModal />
+                <ForgotPasswordModal />
+                <LoginModal />
+                <OnBoardingPopup />
+            </div>
+        </div>
+    );
 }
