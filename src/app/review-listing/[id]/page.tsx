@@ -85,7 +85,7 @@ export default function ShowListing() {
     const [isPreview, setIsPreview] = useState<boolean>(false);
 
 
-    
+
     // Check if this is a preview (new listing that hasn't been published)
     useEffect(() => {
         // If URL contains "preview" parameter
@@ -379,9 +379,9 @@ export default function ShowListing() {
                     <div className="flex flex-col items-center space-x-6 space-y-3">
                         {/* Image container */}
                         <div className="flex space-x-4">
-                            {/* Left (large) image */}
-                            <div className="w-96 h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden">
-                                {property.images && property.images.length > 0 ? (
+                            {/* Left (Large Image) */}
+                            <div className="w-[42rem] h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden">
+                                {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
                                         alt={`Property at ${property.location}`}
@@ -389,27 +389,62 @@ export default function ShowListing() {
                                         className="object-cover"
                                     />
                                 ) : (
-                                    <span className="text-black text-sm flex items-center justify-center h-full">No Image Available</span>
+                                    <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
                                 )}
                             </div>
 
-                            {/* Right (4 smaller images, 2x2) */}
-                            <div className="flex flex-wrap w-[26rem] gap-4">
-                                {[1, 2, 3, 4].map((index) => (
-                                    <div key={index} className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''}`}>
-                                        {property.images && property.images.length > index ? (
+                            {/* Right Side Images */}
+                            {property.images.length > 1 && property.images.length < 5 && (
+                                // Grid layout for 2–4 images
+                                <div
+                                    className={`grid gap-2 w-[26rem] h-[17rem] ${property.images.length - 1 === 1
+                                        ? 'grid-cols-1 grid-rows-1'
+                                        : property.images.length - 1 === 2
+                                            ? 'grid-cols-1 grid-rows-2'
+                                            : 'grid-cols-2 grid-rows-2'
+                                        }`}
+                                >
+                                    {property.images.slice(1).map((img, index) => (
+                                        <div
+                                            key={index}
+                                            className={`relative bg-gray-300 overflow-hidden rounded ${property.images.length === 4 && index === 2 ? 'col-span-2' : ''
+                                                }`}
+                                        >
                                             <Image
-                                                src={property.images[index]}
-                                                alt={`Property at ${property.location}`}
+                                                src={img}
+                                                alt={`Property image ${index + 2}`}
                                                 fill
                                                 className="object-cover"
                                             />
-                                        ) : (
-                                            <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
+                                        </div>
+                                    ))}
+
+                                </div>
+                            )}
+
+                            {property.images.length === 5 && (
+                                // Flex layout for 5 images (1 large + 4 small)
+                                <div className="flex flex-wrap w-[26rem] gap-4">
+                                    {[1, 2, 3, 4].map((index) => (
+                                        <div
+                                            key={index}
+                                            className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''
+                                                }`}
+                                        >
+                                            {property.images[index] ? (
+                                                <Image
+                                                    src={property.images[index]}
+                                                    alt={`Property at ${property.location}`}
+                                                    fill
+                                                    className="object-cover"
+                                                />
+                                            ) : (
+                                                <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Info container */}
