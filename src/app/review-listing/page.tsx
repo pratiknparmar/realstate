@@ -361,7 +361,7 @@ export default function ReviewListing() {
                         {/* Image container */}
                         <div className="flex space-x-4">
                             {/* Left (Large Image) */}
-                            <div className="w-[42rem] h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden">
+                            <div className={` ${property.images.length > 0 ? 'w-[45rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden`}>
                                 {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
@@ -378,7 +378,7 @@ export default function ReviewListing() {
                             {property.images.length > 1 && property.images.length < 5 && (
                                 // Grid layout for 2–4 images
                                 <div
-                                    className={`grid gap-2 w-[26rem] h-[17rem] ${property.images.length - 1 === 1
+                                    className={`grid gap-2 w-[21rem] h-[17rem] ${property.images.length - 1 === 1
                                         ? 'grid-cols-1 grid-rows-1'
                                         : property.images.length - 1 === 2
                                             ? 'grid-cols-1 grid-rows-2'
