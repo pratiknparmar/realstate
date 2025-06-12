@@ -1,144 +1,144 @@
-  const RentalProperty = require('../models/listingModal');
-  const User = require('../models/userModal');
-  const multer = require('multer');
-  const cloudinary = require('cloudinary').v2;
-  const { CloudinaryStorage } = require('multer-storage-cloudinary');
-  const uploadOnCloudinary = require("../utils/cloudinary")
-  const fs = require('fs');
-  const path = require('path');
-  require("dotenv").config()
+const RentalProperty = require('../models/listingModal');
+const User = require('../models/userModal');
+const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const uploadOnCloudinary = require("../utils/cloudinary")
+const fs = require('fs');
+const path = require('path');
+require("dotenv").config()
 
 
-  exports.uploadImages = async (req, res, next) => {
-    try {
-      console.log("Processing images middleware");
-      console.log("Request files:", req.files); // Shows all files
+exports.uploadImages = async (req, res, next) => {
+  try {
+    console.log("Processing images middleware");
+    console.log("Request files:", req.files); // Shows all files
 
-      // Important: After multer.array('images'), the files are available directly in req.files
-      // Not inside req.files.images
-      const imageFiles = req.files || [];
+    // Important: After multer.array('images'), the files are available directly in req.files
+    // Not inside req.files.images
+    const imageFiles = req.files || [];
 
-      if (imageFiles.length === 0) {
-        console.log("No images to process");
-        return next();
-      }
-
-      console.log(`Processing ${imageFiles.length} images`);
-
-      // Upload each image to Cloudinary
-      const uploadPromises = imageFiles.map(file => uploadOnCloudinary(file.path));
-      const uploadResults = await Promise.all(uploadPromises);
-
-      // Filter out any failed uploads
-      const imageUrls = uploadResults
-        .filter(result => result !== null)
-        .map(result => result.secure_url);
-
-      console.log(`Successfully uploaded ${imageUrls.length} images to Cloudinary:`, imageUrls);
-
-      // Attach the image URLs to the request for the next middleware
-      req.cloudinaryImages = imageUrls;
-
-      next();
-    } catch (error) {
-      console.error("Error in image upload middleware:", error);
-      return res.status(500).json({
-        success: false,
-        message: "Error uploading images",
-        error: error.message
-      });
+    if (imageFiles.length === 0) {
+      console.log("No images to process");
+      return next();
     }
-  };
-  // Middleware to handle file uploads
+
+    console.log(`Processing ${imageFiles.length} images`);
+
+    // Upload each image to Cloudinary
+    const uploadPromises = imageFiles.map(file => uploadOnCloudinary(file.path));
+    const uploadResults = await Promise.all(uploadPromises);
+
+    // Filter out any failed uploads
+    const imageUrls = uploadResults
+      .filter(result => result !== null)
+      .map(result => result.secure_url);
+
+    console.log(`Successfully uploaded ${imageUrls.length} images to Cloudinary:`, imageUrls);
+
+    // Attach the image URLs to the request for the next middleware
+    req.cloudinaryImages = imageUrls;
+
+    next();
+  } catch (error) {
+    console.error("Error in image upload middleware:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error uploading images",
+      error: error.message
+    });
+  }
+};
+// Middleware to handle file uploads
 
 
-  // Create a new rental property listing
-  // The actual controller function
-  exports.createRental = async (req, res) => {
-    console.log("Inside the create rental");
-    try {
-      console.log("Inside the try block");
-      console.log("Request body keys:", Object.keys(req.body));
+// Create a new rental property listing
+// The actual controller function
+exports.createRental = async (req, res) => {
+  console.log("Inside the create rental");
+  try {
+    console.log("Inside the try block");
+    console.log("Request body keys:", Object.keys(req.body));
 
-      // When receiving multipart/form-data, we need to handle req.body.rentalData
-      let rentalData;
+    // When receiving multipart/form-data, we need to handle req.body.rentalData
+    let rentalData;
 
-      if (req.body.rentalData) {
-        // Parse the JSON string from the form field
-        try {
-          rentalData = JSON.parse(req.body.rentalData);
-          console.log("Successfully parsed rentalData");
-        } catch (e) {
-          console.error("Failed to parse rentalData:", e);
-          return res.status(400).json({
-            success: false,
-            message: 'Invalid rental data format'
-          });
-        }
-      } else {
-        // Fallback to using the whole body (not likely to work with multipart/form-data)
-        rentalData = req.body;
-        console.log("Using entire request body as rental data");
-      }
-
-      // Check if user exists
-      if (!req.user) {
-        return res.status(401).json({
-          success: false,
-          message: 'Authentication required'
-        });
-      }
-
-      // Add the current user as owner
-      rentalData.listedBy = req.user._id;
-      console.log("Added user ID:", req.user._id);
-
-      // Add image URLs from Cloudinary (from the uploadImages middleware)
-      if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
-        console.log(`Adding ${req.cloudinaryImages.length} Cloudinary image URLs`);
-        rentalData.images = req.cloudinaryImages;
-      } else {
-        console.log("No Cloudinary images found");
-        rentalData.images = [];
-      }
-
-      // Create new rental property
-      console.log("Creating new rental");
-      const newRental = new RentalProperty(rentalData);
-      const savedRental = await newRental.save();
-      console.log("Rental saved with ID:", savedRental._id);
-
-      // Add this listing to the user's listingsCreated array
-      await User.findByIdAndUpdate(req.user._id, {
-        $push: { listingsCreated: savedRental._id }
-      });
-
-      res.status(201).json({
-        success: true,
-        data: savedRental
-      });
-    } catch (error) {
-      console.error('Error creating rental:', error);
-
-      if (error.name === 'ValidationError') {
-        const messages = Object.values(error.errors).map(val => val.message);
+    if (req.body.rentalData) {
+      // Parse the JSON string from the form field
+      try {
+        rentalData = JSON.parse(req.body.rentalData);
+        console.log("Successfully parsed rentalData");
+      } catch (e) {
+        console.error("Failed to parse rentalData:", e);
         return res.status(400).json({
           success: false,
-          message: 'Validation Error',
-          errors: messages
+          message: 'Invalid rental data format'
         });
       }
+    } else {
+      // Fallback to using the whole body (not likely to work with multipart/form-data)
+      rentalData = req.body;
+      console.log("Using entire request body as rental data");
+    }
 
-      res.status(500).json({
+    // Check if user exists
+    if (!req.user) {
+      return res.status(401).json({
         success: false,
-        message: 'Server Error',
-        error: error.message
+        message: 'Authentication required'
       });
     }
-  };
+
+    // Add the current user as owner
+    rentalData.listedBy = req.user._id;
+    console.log("Added user ID:", req.user._id);
+
+    // Add image URLs from Cloudinary (from the uploadImages middleware)
+    if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
+      console.log(`Adding ${req.cloudinaryImages.length} Cloudinary image URLs`);
+      rentalData.images = req.cloudinaryImages;
+    } else {
+      console.log("No Cloudinary images found");
+      rentalData.images = [];
+    }
+
+    // Create new rental property
+    console.log("Creating new rental");
+    const newRental = new RentalProperty(rentalData);
+    const savedRental = await newRental.save();
+    console.log("Rental saved with ID:", savedRental._id);
+
+    // Add this listing to the user's listingsCreated array
+    await User.findByIdAndUpdate(req.user._id, {
+      $push: { listingsCreated: savedRental._id }
+    });
+
+    res.status(201).json({
+      success: true,
+      data: savedRental
+    });
+  } catch (error) {
+    console.error('Error creating rental:', error);
+
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation Error',
+        errors: messages
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
 
 
-  exports.editRental = async (req, res) => {
+exports.editRental = async (req, res) => {
   console.log("Inside the edit rental controller");
 
   try {
@@ -226,10 +226,8 @@
   }
 };
 
-
-
-  // Get all rental properties with filtering
-  // Get all rental properties with filtering
+// Get all rental properties with filtering
+// Get all rental properties with filtering
 exports.getRentals = async (req, res) => {
   try {
     // Build query based on request parameters
@@ -314,128 +312,178 @@ exports.getRentals = async (req, res) => {
   }
 };
 
-  // Get single rental property by ID
-  exports.getRentalById = async (req, res) => {
-    try {
-      const rental = await RentalProperty.findById(req.params.id)
-        .populate('listedBy', 'fullName email profilePicture');
+// Get single rental property by ID
+exports.getRentalById = async (req, res) => {
+  try {
+    const rental = await RentalProperty.findById(req.params.id)
+      .populate('listedBy', 'fullName email profilePicture');
 
-      if (!rental) {
-        return res.status(404).json({
-          success: false,
-          message: 'Rental property not found'
-        });
-      }
-
-      res.status(200).json({
-        success: true,
-        data: rental
-      });
-    } catch (error) {
-      if (error.kind === 'ObjectId') {
-        return res.status(404).json({
-          success: false,
-          message: 'Invalid ID format'
-        });
-      }
-
-      res.status(500).json({
+    if (!rental) {
+      return res.status(404).json({
         success: false,
-        message: 'Server Error',
-        error: error.message
+        message: 'Rental property not found'
       });
     }
-  };
 
-  // Delete a rental property
-  exports.deleteRental = async (req, res) => {
-    try {
-      const rental = await RentalProperty.findById(req.params.id);
-
-      if (!rental) {
-        return res.status(404).json({
-          success: false,
-          message: 'Rental property not found'
-        });
-      }
-
-      // Check if user is the property owner
-      if (rental.listedBy.toString() !== req.user.id && req.user.role !== 'admin') {
-        return res.status(403).json({
-          success: false,
-          message: 'Not authorized to delete this listing'
-        });
-      }
-
-      // Remove from database
-      await rental.deleteOne();
-
-      // Remove from user's listings
-      await User.findByIdAndUpdate(rental.listedBy, {
-        $pull: { listingsCreated: rental._id }
-      });
-
-      res.status(200).json({
-        success: true,
-        message: 'Rental property deleted successfully',
-        data: {}
-      });
-    } catch (error) {
-      if (error.kind === 'ObjectId') {
-        return res.status(404).json({
-          success: false,
-          message: 'Invalid ID format'
-        });
-      }
-
-      res.status(500).json({
+    res.status(200).json({
+      success: true,
+      data: rental
+    });
+  } catch (error) {
+    if (error.kind === 'ObjectId') {
+      return res.status(404).json({
         success: false,
-        message: 'Server Error',
-        error: error.message
+        message: 'Invalid ID format'
       });
     }
-  };
 
-  // Get listings by current user
-  exports.getMyListings = async (req, res) => {
-    try {
-      const rentals = await RentalProperty.find({ listedBy: req.user.id })
-        .sort({ createdAt: -1 });
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
 
-      res.status(200).json({
-        success: true,
-        count: rentals.length,
-        data: rentals
-      });
-    } catch (error) {
-      res.status(500).json({
+// Delete a rental property
+exports.deleteRental = async (req, res) => {
+  try {
+    const rental = await RentalProperty.findById(req.params.id);
+
+    if (!rental) {
+      return res.status(404).json({
         success: false,
-        message: 'Server Error',
-        error: error.message
+        message: 'Rental property not found'
       });
     }
-  };
 
-  // Get listings by property type (for direct API access)
-  exports.getRentalsByPropertyType = async (req, res) => {
-    try {
-      const propertyType = req.params.propertyType;
-
-      // Execute query
-      const rentals = await RentalProperty.find({ propertyType })
-        .populate('listedBy', 'fullName email profilePicture')
-        .sort({ createdAt: -1 });
-
-      res.status(200).json({
-        success: true,
-        count: rentals.length,
-        data: rentals
-      });
-    } catch (error) {
-      res.status(500).json({
+    // Check if user is the property owner
+    if (rental.listedBy.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({
         success: false,
-        message: 'Server Error',
-        error: error.message
+        message: 'Not authorized to delete this listing'
       });
     }
-  };
+
+    // Remove from database
+    await rental.deleteOne();
+
+    // Remove from user's listings
+    await User.findByIdAndUpdate(rental.listedBy, {
+      $pull: { listingsCreated: rental._id }
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Rental property deleted successfully',
+      data: {}
+    });
+  } catch (error) {
+    if (error.kind === 'ObjectId') {
+      return res.status(404).json({
+        success: false,
+        message: 'Invalid ID format'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
+
+// Get listings by current user
+exports.getMyListings = async (req, res) => {
+  try {
+    const rentals = await RentalProperty.find({ listedBy: req.user.id })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: rentals.length,
+      data: rentals
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
+
+// Get listings by property type (for direct API access)
+exports.getRentalsByPropertyType = async (req, res) => {
+  try {
+    const propertyType = req.params.propertyType;
+
+    // Execute query
+    const rentals = await RentalProperty.find({ propertyType })
+      .populate('listedBy', 'fullName email profilePicture')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: rentals.length,
+      data: rentals
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};
+
+
+exports.markRented = async (req, res) => {
+  try {
+
+    const rental = await RentalProperty.findOne({
+      _id: req.body.id,
+      listedBy: req.user.id
+    });
+
+    const { rented } = req.body;
+
+    if (!rental) {
+      return res.status(404).json({
+        success: false,
+        message: 'Rental property not found'
+      });
+    }
+
+    // Check if user is the property owner
+    if (rental.listedBy.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to mark this listing as rented'
+      });
+    }
+
+    rental.isRented = rented;
+    await rental.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Rental property marked successfully',
+      data: rental
+    });
+  } catch (error) {
+    if (error.kind === 'ObjectId') {
+      return res.status(404).json({
+        success: false,
+        message: 'Invalid ID format'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: error.message
+    });
+  }
+};

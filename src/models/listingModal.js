@@ -100,6 +100,10 @@ const rentalPropertySchema = new Schema({
     type: String,
     trim: true
   }],
+  isRented: {
+    type: Boolean,
+    default: false
+  },
   // Metadata fields
   createdAt: {
     type: Date,
