@@ -485,7 +485,14 @@ export default function Navbar() {
 
           {/* 2) Search Bar + filter icon */}
           {pathname === "/create-listing-steps" && (
-            <h1 className="text-sm self-center text-white font-medium">Listing</h1>
+            <div className="flex justify-center">
+              <div className="mr-4 h-[16px] w-[16px] rounded-full bg-[#0A84FF]" />
+              <div
+                onClick={() => router.push("/home")}
+                className={`cursor-pointer text-[13px] ${knewave.className}`}
+              >
+                Findmyrentals
+              </div></div>
           )}
           {pathname === "/messages" && (
             <h1 className="text-sm self-center text-white font-medium">Message</h1>
@@ -512,7 +519,7 @@ export default function Navbar() {
                 placeholder={selectedLocation || getSearchPlaceholder()}
                 className="ml-3 flex-1 text-[14px] placeholder:text-white text-white font-light tracking-[-0.3px] bg-transparent border-none outline-none"
                 style={{
-                  
+
                 }}
               />
               {(searchValue || isInputFocused) && (
@@ -700,7 +707,7 @@ export default function Navbar() {
                   {/* Popular locations - show when not searching or when no recent searches */}
                   {!searchValue && (
                     <>
-                      
+
                     </>
                   )}
 

@@ -4,7 +4,7 @@ import CustomStepper from './Stepper'
 const CreateListingStepper = ({steps, activeStep, handleBackButton, propertyType} : {steps: string[], activeStep: number, handleBackButton: () => void , propertyType:string}) => {
     
     return (
-        <div className="bg-[#1c1c1c] flex flex-col md:items-center pt-2 md:p-0 space-y-5">
+        <div className="bg-[#1c1c1c] flex flex-col items-center pt-2 md:p-0 space-y-5">
             
             {/* Stepper */}
             <CustomStepper steps={steps} activeStep={activeStep} />
