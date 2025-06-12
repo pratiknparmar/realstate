@@ -1,6 +1,8 @@
 // components/PropertyDescription.tsx
+"use client";
 import React from 'react';
 import toast from 'react-hot-toast';
+import { useRef,useEffect } from 'react';
 
 interface PropertyDescriptionProps {
   descriptionPoints: string[];
@@ -26,6 +28,9 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
   setActiveStep
 }) => {
   // Handle continue with validation
+
+  const descRef = useRef<HTMLInputElement>(null);
+
   const handleContinue = () => {
     const hasDescription = descriptionPoints.some(point => point.trim() !== '');
     const hasWalkingDistance = walkingDistancePoints.some(point => point.trim() !== '');
@@ -52,6 +57,12 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
     setActiveStep(6);
   };
 
+  useEffect(() => {
+    if (descRef.current) {
+      descRef.current.focus();
+    }
+  }, []);
+
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
       <div className="p-6 max-w-md mx-auto w-full flex flex-col space-y-6">
@@ -68,6 +79,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                   type="text"
                   placeholder={`Description point ${index + 1}`}
                   value={point}
+                  ref={index === 0 ? descRef : null} 
                   onChange={(e) => handleDescriptionChange(index, e.target.value)}
                   className="
                     w-full
@@ -106,6 +118,28 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                     ×
                   </button>
                 )}
+                <button
+                  onClick={handleAddDescriptionPoint}
+                  className={`
+              px-4
+              bg-blue-500
+              text-white
+              rounded-full
+              w-20
+              py-2
+              flex flex-row
+              items-center justify-center
+              text-sm
+              hover:bg-blue-600
+              transition
+              font-semibold
+              absolute left-[110%] bottom-[2px]
+              ${index === descriptionPoints.length - 1 ? 'md:block hidden' : 'hidden'}
+            `}
+                  title="Add description point"
+                >
+                  Add &nbsp; &#43;
+                </button>
               </div>
             );
           })}
@@ -125,19 +159,21 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               hover:bg-blue-600
               transition
               font-semibold
+              md:hidden
             "
             title="Add description point"
           >
             Add &nbsp; &#43;
           </button>
-        </div>  
+        </div>
 
         {/* 2) Walking Distance */}
         <div className="flex flex-col space-y-4">
           <label className="text-sm font-medium text-[#2C3C4E]">Walking Distance to:</label>
 
-          {walkingDistancePoints.map((point, index) => {
+          {(walkingDistancePoints.length > 0 ? walkingDistancePoints : ['']).map((point, index) => {
             const showRemove = walkingDistancePoints.length > 1;
+            console.log(walkingDistancePoints.length)
             return (
               <div key={index} className="relative group">
                 <input
@@ -181,10 +217,32 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                     ×
                   </button>
                 )}
+                <button
+                  onClick={handleAddWalkingDistancePoint}
+                  className={`
+              px-4
+              bg-blue-500
+              text-white
+              rounded-full
+              w-20
+              py-2
+              flex flex-row
+              items-center justify-center
+              text-sm
+              hover:bg-blue-600
+              transition
+              font-semibold
+              absolute left-[110%] bottom-[2px]
+              ${index === walkingDistancePoints.length - 1 ? 'md:block hidden' : 'hidden'}
+            `}
+                  title="Add walking distance point"
+                >
+                  Add &nbsp; &#43;
+                </button>
               </div>
             );
           })}
-          
+
           <button
             onClick={handleAddWalkingDistancePoint}
             className="
@@ -200,6 +258,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               transition
               w-20
               font-semibold
+              md:hidden
             "
             title="Add walking distance point"
           >
@@ -207,7 +266,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
           </button>
         </div>
 
-       
+
         <button
           onClick={handleContinue}
           className="

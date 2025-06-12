@@ -50,7 +50,7 @@ export default function ManageListingPage() {
           className="p-2 md:px-6 md:py-2 rounded-full hover:bg-gray-800/50 transition bg-[#353537] text-md font-normal"
         >
           <Image src={'/icons/backbuttonn.svg'} alt="back" height={32} width={32} className='md:hidden' />
-          {/* <p className=' text-white'>Back</p> */}
+          <p className=' text-white hidden md:block'>Back</p>
         </button>
         <button
           onClick={() => router.push('/create-listing')}

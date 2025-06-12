@@ -128,11 +128,13 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   startDate,
   setStartDate,
   leaseDuration,
-  setLeaseDuration
+  setLeaseDuration,
 }) => {
   const [month, setMonth] = useState('01');
   const [day, setDay] = useState('01');
   const [year, setYear] = useState('2025');
+  const [dayOption, setdayOption] = useState<{ value: string; label: string }[]>([])
+  const priceInputRef = useRef<HTMLInputElement>(null);
 
   // Helper function to check if date is in the past
   const isPastDate = (selectedMonth: string, selectedDay: string, selectedYear: string) => {
@@ -175,16 +177,19 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
       // Set to today's date or tomorrow to avoid past date
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowMonth = (tomorrow.getMonth() + 1).toString().padStart(2, '0');
-      const tomorrowDay = tomorrow.getDate().toString().padStart(2, '0');
+      const tomorrowMonth = (tomorrow.getMonth() + 2).toString().padStart(2, '0');
+      // const tomorrowDay = tomorrow.getDate().toString().padStart(2, '0');
       const tomorrowYear = tomorrow.getFullYear().toString();
 
       setMonth(tomorrowMonth);
-      setDay(tomorrowDay);
+      setDay('01');
       setYear(tomorrowYear);
-      handleDateChange(tomorrowMonth, tomorrowDay, tomorrowYear);
+      handleDateChange(tomorrowMonth, '01', tomorrowYear);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    priceInputRef.current?.focus();
+
   }, []);
 
   // Month options
@@ -204,15 +209,26 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   ];
 
   // Day options
-  const dayOptions = Array.from({ length: 31 }, (_, i) => {
+
+useEffect(() => {
+  if (!month || !year) return; // guard against undefined/null
+
+  const monthLength = new Date(parseInt(year, 10), parseInt(month, 10), 0).getDate();
+
+  const dayOptions = Array.from({ length: monthLength }, (_, i) => {
     const num = i + 1;
     const value = num < 10 ? `0${num}` : `${num}`;
     return { value, label: value };
   });
 
+  // You probably want to set this to some state
+  setdayOption(dayOptions);
+
+}, [month, year]);
+
   // Year options (current year and future years)
   const currentYear = new Date().getFullYear();
-  const yearOptions = Array.from({ length: 7 }, (_, i) => {
+  const yearOptions = Array.from({ length: 2 }, (_, i) => {
     const yearValue = (currentYear + i).toString();
     return { value: yearValue, label: yearValue };
   });
@@ -238,7 +254,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   const handleContinue = () => {
     if (!monthlyPrice || monthlyPrice === '0') {
       // showToastMessage('');
-       toast("Please enter a valid monthly price.", {
+      toast("Please enter a valid monthly price.", {
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center text-center justify-center flex">
             <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -282,7 +298,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-     
+
       <div className="p-6 max-w-md mx-auto w-full h-full flex flex-col space-y-4">
         {/* Monthly price */}
         <div className="flex flex-col space-y-3">
@@ -293,6 +309,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
             type="text"
             placeholder="$2000"
             value={monthlyPrice}
+            ref={priceInputRef}
             onChange={(e) => setMonthlyPrice(e.target.value.replace(/\D/g, ''))}
             className="
               w-full
@@ -326,7 +343,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
             />
 
             <CustomDropdown
-              options={dayOptions}
+              options={dayOption}
               value={day}
               onChange={(value) => {
                 setDay(value);
