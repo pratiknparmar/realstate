@@ -291,7 +291,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
           {/* Amenities grid */}
           <div className="flex flex-wrap gap-2">
             {[...availableAmenities]
-              .sort((a, b) => a.title.length - b.title.length) // shorter titles first
+              .sort((a, b) => a.title.length - b.title.length)
               .map((amenity) => {
                 const isSelected = selectedAmenities.includes(amenity.title);
                 return (
@@ -311,7 +311,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
                       src={amenity.icon}
                       width={16}
                       height={16}
-                      className={isSelected ? "invert brightness-200" : ""}
+                      className={isSelected ? "invert brightness-0" : ""}
                     />
                     <span>{amenity.title}</span>
                   </button>
