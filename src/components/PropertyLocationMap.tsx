@@ -2,29 +2,74 @@
 
 import { useEffect, useState } from "react"
 import GoogleMapReact from 'google-map-react';
+import PropertyCardCarousel from "./PropertyCard";
 
-type Props = {
-    location: string
-}
-
-type MarkerProps = {
-    lat: number;
-    lng: number;
+type PropertyType = {
+  images: string[];
+  address: string;
+  price: number;
+  date: Date;
+  propertyId: string;
+  initialIsWishlisted?: boolean;
 };
 
-const Marker = ({ lat, lng }: MarkerProps) => {
-    return <div style={{ color: 'red', fontSize: '2rem' }}>📍</div>;
-}
+type Props = {
+  property: PropertyType;
+};
 
-export const PropertyLocationMap = ({ location }:Props) => {
+type MarkerProps = {
+  lat: number;
+  lng: number;
+  onClick: () => void;
+  property: PropertyType;
+  showCarousel: boolean;
+};
 
-      const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+const Marker = ({ onClick, property, showCarousel }: MarkerProps) => {
+  const { images, address, price, date, propertyId } = property;
+  return (
+    <div
+      onClick={onClick}
+      style={{ cursor: 'pointer', fontSize: '2rem',position: 'relative' }}
+    >
+      {showCarousel && (
+        <div className=" w-[20rem] h-auto -bottom-2  absolute left-10 z-10">
+          <PropertyCardCarousel
+            propertyId={propertyId}
+            key={propertyId}
+            images={images && images.length > 0
+              ? images
+              : ["https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg"]}
+            address={address || "No address provided"}
+            price={price || 0}
+            date={date ? new Date(date) : new Date()}
+            onClick={() => {}}
+          />
+        </div>
+      )}
+      📍
+    </div>
+  );
+};
 
-      useEffect(() => {
+export const PropertyLocationMap = ({ property }: Props) => {
+  const {
+    images,
+    address,
+    price,
+    date,
+    propertyId,
+    initialIsWishlisted,
+  } = property;
+
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [showCarousel, setShowCarousel] = useState(false);
+
+  useEffect(() => {
     const fetchCoordinates = async () => {
       const res = await fetch(
         `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-          location
+          address
         )}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
       );
       const data = await res.json();
@@ -37,7 +82,7 @@ export const PropertyLocationMap = ({ location }:Props) => {
     };
 
     fetchCoordinates();
-  }, [location]);
+  }, [address]);
 
   if (!coords) return <div>Loading map...</div>;
 
@@ -49,9 +94,15 @@ export const PropertyLocationMap = ({ location }:Props) => {
         defaultZoom={12}
         center={coords}
       >
-        <Marker lat={coords.lat} lng={coords.lng} />
+        {/* Marker */}
+        <Marker
+          lat={coords.lat}
+          lng={coords.lng}
+          onClick={() => setShowCarousel(!showCarousel)}
+          property={property}
+          showCarousel={showCarousel}
+        />
       </GoogleMapReact>
     </div>
   );
-
-}
+};

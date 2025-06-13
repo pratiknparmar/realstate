@@ -362,7 +362,7 @@ export default function ShowListing() {
                         {/* Image container */}
                         <div className="flex space-x-4 md:w-full md:justify-center">
                             {/* Left (Large Image) */}
-                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
+                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[50rem]  rounded-r-3xl'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
                                 {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
@@ -565,7 +565,15 @@ export default function ShowListing() {
                         {/* <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-6 w-6 bg-blue-500 rounded-full" />
                         </div> */}
-                        <PropertyLocationMap location={property.location} />
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location,
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
+                        />
                     </div>
                 </div>
             </div>

@@ -19,6 +19,7 @@ const inter = Inter({
 
 // Property type definition for pending listing
 interface PropertyType {
+    _id: string;
     propertyType: string;
     monthlyPrice: number;
     location: string;
@@ -514,7 +515,15 @@ export default function ReviewListing() {
                         {/* <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-6 w-6 bg-blue-500 rounded-full" />
                         </div> */}
-                        <PropertyLocationMap location={property.location} />
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location,
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
+                        />
                     </div>
                 </div>
             </div>
