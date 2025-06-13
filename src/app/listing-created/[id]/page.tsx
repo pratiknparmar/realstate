@@ -6,6 +6,7 @@ import Navbar from '@/components/NavBar';
 import OnBoardingPopup from '@/components/OnboardingPopup';
 import SignUpModal from '@/components/RegisterPopup';
 import SuccessCardCarousel from '@/components/SuccessCardCarousel';
+import { PropertyLocationMap } from '@/components/PropertyLocationMap';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
@@ -311,9 +312,9 @@ export default function ReviewListing() {
                     <div className="flex flex-col items-center space-x-6 space-y-3">
                         {/* Image container */}
                         <div className="flex space-x-4">
-                            {/* Left (large) image */}
-                            <div className="w-96 h-[17rem] md:w-[18rem] bg-gray-300 rounded-l-3xl relative overflow-hidden">
-                                {property.images && property.images.length > 0 ? (
+                            {/* Left (Large Image) */}
+                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
+                                {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
                                         alt={`Property at ${property.location}`}
@@ -321,27 +322,62 @@ export default function ReviewListing() {
                                         className="object-cover"
                                     />
                                 ) : (
-                                    <span className="text-black text-sm flex items-center justify-center h-full">No Image Available</span>
+                                    <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
                                 )}
                             </div>
 
-                            {/* Right (4 smaller images, 2x2) */}
-                            <div className="flex flex-wrap w-[26rem] gap-4">
-                                {[1, 2, 3, 4].map((index) => (
-                                    <div key={index} className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''}`}>
-                                        {property.images && property.images.length > index ? (
+                            {/* Right Side Images */}
+                            {property.images.length > 1 && property.images.length < 5 && (
+                                // Grid layout for 2–4 images
+                                <div
+                                    className={`grid gap-2 w-[21rem] h-[17rem] ${property.images.length - 1 === 1
+                                        ? 'grid-cols-1 grid-rows-1'
+                                        : property.images.length - 1 === 2
+                                            ? 'grid-cols-1 grid-rows-2'
+                                            : 'grid-cols-2 grid-rows-2'
+                                        }`}
+                                >
+                                    {property.images.slice(1).map((img, index) => (
+                                        <div
+                                            key={index}
+                                            className={`relative bg-gray-300 overflow-hidden rounded ${property.images.length === 4 && index === 2 ? 'col-span-2' : ''
+                                                }`}
+                                        >
                                             <Image
-                                                src={property.images[index]}
-                                                alt={`Property at ${property.location}`}
+                                                src={img}
+                                                alt={`Property image ${index + 2}`}
                                                 fill
                                                 className="object-cover"
                                             />
-                                        ) : (
-                                            <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
+                                        </div>
+                                    ))}
+
+                                </div>
+                            )}
+
+                            {property.images.length === 5 && (
+                                // Flex layout for 5 images (1 large + 4 small)
+                                <div className="flex flex-wrap w-[26rem] gap-4">
+                                    {[1, 2, 3, 4].map((index) => (
+                                        <div
+                                            key={index}
+                                            className={`w-48 h-32 bg-gray-300 relative overflow-hidden ${index % 2 === 0 ? 'rounded-r-3xl' : ''
+                                                }`}
+                                        >
+                                            {property.images[index] ? (
+                                                <Image
+                                                    src={property.images[index]}
+                                                    alt={`Property at ${property.location}`}
+                                                    fill
+                                                    className="object-cover"
+                                                />
+                                            ) : (
+                                                <span className="text-black text-sm flex items-center justify-center h-full">No Image</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Info container */}
@@ -475,9 +511,10 @@ export default function ReviewListing() {
                     {/* Map placeholder */}
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
                         {/* Marker (centered) */}
-                        <div className="absolute inset-0 flex items-center justify-center">
+                        {/* <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-6 w-6 bg-blue-500 rounded-full" />
-                        </div>
+                        </div> */}
+                        <PropertyLocationMap location={property.location} />
                     </div>
                 </div>
             </div>

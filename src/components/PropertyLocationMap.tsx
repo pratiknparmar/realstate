@@ -13,7 +13,7 @@ type MarkerProps = {
 };
 
 const Marker = ({ lat, lng }: MarkerProps) => {
-    return <div style={{ color: 'red', fontSize: '24px' }}>📍</div>;
+    return <div style={{ color: 'red', fontSize: '2rem' }}>📍</div>;
 }
 
 export const PropertyLocationMap = ({ location }:Props) => {
@@ -42,11 +42,12 @@ export const PropertyLocationMap = ({ location }:Props) => {
   if (!coords) return <div>Loading map...</div>;
 
   return (
-    <div style={{ height: '400px', width: '100%' }}>
+    <div style={{ height: '100%', width: '100%' }}>
       <GoogleMapReact
         bootstrapURLKeys={{ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY! }}
         defaultCenter={coords}
         defaultZoom={12}
+        center={coords}
       >
         <Marker lat={coords.lat} lng={coords.lng} />
       </GoogleMapReact>
