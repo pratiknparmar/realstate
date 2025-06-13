@@ -7,6 +7,7 @@ import OfferChips from '@/components/OfferChips';
 import OnBoardingPopup from '@/components/OnboardingPopup';
 import SignUpModal from '@/components/RegisterPopup';
 import ShowListingCardReview from '@/components/ShowListingCardReview';
+import { PropertyLocationMap } from '@/components/PropertyLocationMap';
 import { openPopup } from '@/redux/slices/showPopups';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
@@ -600,9 +601,15 @@ export default function ShowListing() {
                     {/* Map placeholder */}
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
                         {/* Marker (centered) */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="h-6 w-6 bg-blue-500 rounded-full" />
-                        </div>
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location,
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
+                        />
                     </div>
                 </div>
             </div>
@@ -701,12 +708,14 @@ export default function ShowListing() {
                     <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30  bg-gray-200 flex items-center justify-center">
-                        <Image
-                            src={"/icons/mapimg.png"}
-                            alt="map"
-                            height={1000}
-                            width={1000}
-                            className="w-full"
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location,
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
                         />
                     </div>
 
