@@ -6,37 +6,47 @@ import Navbar from '@/components/NavBar';
 import OfferChips from '@/components/OfferChips';
 import OnBoardingPopup from '@/components/OnboardingPopup';
 import SignUpModal from '@/components/RegisterPopup';
-import ShowListingCardReview from '@/components/ShowListingCardReview';
+import ShowListingCard from '@/components/ShowListingCard';
+import SimilarPropertyListing from '@/components/SimilarPropertyListing';
+import { PropertyLocationMap } from '@/components/PropertyLocationMap';
+import { openPopup } from '@/redux/slices/showPopups';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 
 const inter = Inter({
     subsets: ['latin'],
 })
 
-// Property type definition for pending listing
+// Property type definition
 interface PropertyType {
+    _id: string;
+    images: string[];
     propertyType: string;
     monthlyPrice: number;
-    _id: string;
     location: string;
     nearestIntersection?: string;
     numberOfBedrooms: number;
     numberOfBathrooms: number;
     coupleFriendly: boolean;
-    isBeingEdited: boolean;
     amenities: string[];
     description: string[];
     startDate: string;
     leaseDuration: string;
     walkingDistanceTo?: string[];
-    images: string[];
+    listedBy: {
+        _id: string;
+        fullName: string;
+        email: string;
+        profilePicture?: string;
+    };
+    createdAt: string;
 }
 
-// Fallback data in case localStorage data fails
+// Fallback data in case API fails
 const fallbackData = {
     demoImages: [
         "https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg",
@@ -62,204 +72,259 @@ const fallbackData = {
     leaseDuration: "12 months"
 };
 
-export default function ReviewListing() {
+export default function ShowListing() {
+    const params = useParams();
+    const propertyId = params?.id as string;
     const dispatch = useDispatch();
-    console.log(dispatch)
     const router = useRouter();
 
     const [property, setProperty] = useState<PropertyType | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [submitting, setSubmitting] = useState(false);
-    const [userInfo, setUserInfo] = useState({ _id: '', fullName: '', profilePicture: '', createdAt: new Date().toISOString() });
-    console.log(userInfo)
+    const [sendMessage, setSendMessage] = useState<string>("Hello, is this available?");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [similarProperties, setSimilarProperties] = useState<any[]>([]);
+    const [chatExists, setChatExists] = useState<boolean>(false);
+    const [isListingOwner, setIsListingOwner] = useState<boolean>(false);
 
 
-    // Check if there's a temporary listing in localStorage and redirect if not
+    // Fetch property data based on ID
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const tempListing = localStorage.getItem('pendingListing');
-            if (!tempListing) {
-                router.push('/home');
-            }
-        }
-    }, [router]);
+        const fetchPropertyData = async () => {
+            if (!propertyId) return;
 
-    // Load property data from localStorage on component mount
-    useEffect(() => {
-        // Load user info from localStorage
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
+            setLoading(true);
             try {
-                const user = JSON.parse(userStr);
-                setUserInfo(user);
-            } catch (e) {
-                console.error('Error parsing user info:', e);
-            }
-        }
+                // Fetch property details
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/${propertyId}`);
 
-        // Load listing data from localStorage
-        try {
-            const savedData = localStorage.getItem('pendingListing');
-            if (!savedData) {
-                setError('No listing data found');
-                setLoading(false);
-                return;
-            }
-
-            const parsedData = JSON.parse(savedData);
-            setProperty(parsedData);
-        } catch (err) {
-            console.error('Error loading listing data:', err);
-            setError('Failed to load listing data');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    // Handle publishing the listing (submitting to database)
-    const handlePublish = async () => {
-        if (!property) {
-            setError('No listing data available to publish');
-            return;
-        }
-
-        try {
-            setSubmitting(true);
-
-            // Get the token for authentication
-            const token = localStorage.getItem('token');
-            if (!token) {
-                alert('You must be logged in to publish a listing');
-                return;
-            }
-
-            // Create a FormData object for multipart form submission
-            const formData = new FormData();
-
-            // Add the rental data as JSON
-            formData.append('rentalData', JSON.stringify({
-                propertyType: property.propertyType,
-                monthlyPrice: property.monthlyPrice,
-                startDate: property.startDate,
-                leaseDuration: property.leaseDuration,
-                location: property.location,
-                nearestIntersection: property.nearestIntersection,
-                numberOfBedrooms: property.numberOfBedrooms,
-                numberOfBathrooms: property.numberOfBathrooms,
-                coupleFriendly: property.coupleFriendly,
-                amenities: property.amenities,
-                description: property.description,
-                walkingDistanceTo: property.walkingDistanceTo
-            }));
-
-            // Process and append each image
-            for (let i = 0; i < property.images.length; i++) {
-                const imageUrl = property.images[i];
-
-                try {
-                    // For blob URLs created with URL.createObjectURL
-                    if (imageUrl.startsWith('blob:')) {
-                        // Get the image data
-                        const response = await fetch(imageUrl);
-                        const blob = await response.blob();
-
-                        // Create a file name
-                        const fileName = `image-${Date.now()}-${i}.${blob.type.split('/')[1] || 'jpg'}`;
-
-                        // Create a File object from the blob
-                        const file = new File([blob], fileName, { type: blob.type });
-
-                        // Append to FormData with field name 'images'
-                        formData.append('images', file);
-                    } else if (imageUrl.startsWith('data:')) {
-                        // For data URLs, convert to blob first
-                        const response = await fetch(imageUrl);
-                        const blob = await response.blob();
-
-                        // Create a file name
-                        const fileName = `image-${Date.now()}-${i}.${blob.type.split('/')[1] || 'jpg'}`;
-
-                        // Create a File object from the blob
-                        const file = new File([blob], fileName, { type: blob.type });
-
-                        // Append to FormData with field name 'images'
-                        formData.append('images', file);
-                    } else if (!imageUrl.includes('cloudinary.com')) {
-                        console.warn('Image URL format not supported:', imageUrl);
-                    }
-                } catch (error) {
-                    console.error(`Error processing image ${i}:`, error);
-                    // Continue with other images instead of failing the whole upload
-                }
-            }
-
-            // Submit to API to create the listing
-
-            if (property.isBeingEdited) {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/${property._id}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: formData
-                });
                 if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(`API request failed (${response.status}): ${errorText}`);
+                    throw new Error(`Failed to fetch property data: ${response.statusText}`);
                 }
 
-                const result = await response.json();
-                console.log("Response from backend:", result);
+                const data = await response.json();
 
-                if (result.success && result.data._id) {
-                    // Clear the pending listing from localStorage
-                    localStorage.removeItem('pendingListing');
+                if (data.success && data.data) {
+                    setProperty(data.data);
 
-                    // Redirect to the show listing page with the newly created listing
-                    router.push(`/listing-created/${result.data._id}`);
+                    // After getting property, fetch similar properties
+                    fetchSimilarProperties(data.data.propertyType);
+
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                        const isValidToken = await checkTokenValidity(token);
+                        if (isValidToken && data.data.listedBy._id) {
+                            // Get current user details to check ownership
+                            try {
+                                const userResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`, {
+                                    headers: {
+                                        'Authorization': `Bearer ${token}`
+                                    }
+                                });
+
+                                if (userResponse.ok) {
+                                    const userData = await userResponse.json();
+                                    // Check if current user is the listing owner
+                                    // Note the structure matches your getCurrentUser function
+                                    const currentUserId = userData.user?._id;
+                                    const isOwner = currentUserId === data.data.listedBy._id;
+
+                                    setIsListingOwner(isOwner);
+
+                                    // Only check for existing chat if not the owner
+                                    if (!isOwner) {
+                                        await checkExistingChat(token, data.data.listedBy._id);
+                                    }
+                                }
+                            } catch (userError) {
+                                console.error('Error fetching user details:', userError);
+                            }
+                        }
+                    }
                 } else {
-                    throw new Error(result.message || 'Unknown error');
+                    throw new Error(data.message || 'Failed to load property details');
                 }
-                return
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            } catch (err: any) {
+                console.error('Error loading property:', err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
             }
+        };
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                body: formData
-            });
+        fetchPropertyData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [propertyId]);
 
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(`API request failed (${response.status}): ${errorText}`);
+    // Fetch similar properties
+    const fetchSimilarProperties = async (propertyType: string) => {
+        try {
+            const encodedType = encodeURIComponent(propertyType);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/rentals/type/${encodedType}?limit=2`);
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.data) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const filteredProperties = data.data.filter((p: any) => p._id !== propertyId);
+                    setSimilarProperties(filteredProperties.slice(0, 2)); // Take only 2
+                }
             }
-
-            const result = await response.json();
-            console.log("Response from backend:", result);
-
-            if (result.success && result.data._id) {
-                // Clear the pending listing from localStorage
-                localStorage.removeItem('pendingListing');
-
-                // Redirect to the show listing page with the newly created listing
-                router.push(`/listing-created/${result.data._id}`);
-            } else {
-                throw new Error(result.message || 'Unknown error');
-            }
-        } catch (error) {
-            console.error('Error publishing listing:', error);
-            alert(`Error: ${error instanceof Error ? error.message : 'Something went wrong'}`);
-        } finally {
-            setSubmitting(false);
+        } catch (err) {
+            console.error('Error fetching similar properties:', err);
         }
     };
 
-    // Handle going back to edit
-    const handleCancel = () => {
-        router.push('/create-listing');
+
+    // Add this function to check if a chat already exists
+    const checkExistingChat = async (token: string, receiverId: string) => {
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/chats`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch chats: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            if (data.success && data.data) {
+                // Check if any chat exists with this property owner for this property
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const existingChat = data.data.find((chat: any) => {
+                    return (
+                        chat.rentalProperty &&
+                        chat.rentalProperty._id === propertyId &&
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        chat.otherUsers.some((user: any) => user._id === receiverId)
+                    );
+                });
+
+                setChatExists(!!existingChat);
+                return !!existingChat;
+            }
+            return false;
+        } catch (error) {
+            console.error('Error checking existing chat:', error);
+            return false;
+        }
+    };
+
+
+    // Check token validity
+    const checkTokenValidity = async (token: string) => {
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                // Token is invalid, clear it from localStorage
+                localStorage.removeItem('token');
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            console.error('Error validating token:', error);
+            return false;
+        }
+    };
+
+    // Handle send message button click
+    // Handle send message button click
+    const handleSendMessage = async () => {
+        // Check for token in localStorage
+        let token;
+
+        // Need to use this approach for Next.js client components to avoid hydration issues
+        if (typeof window !== 'undefined') {
+            token = localStorage.getItem('token');
+        }
+
+        if (!token) {
+            // No token found, show onboarding popup
+            console.log("Token not found in localStorage");
+            dispatch(openPopup('onboarding'));
+            return;
+        }
+
+        // Validate the token
+        const isValidToken = await checkTokenValidity(token);
+
+        if (!isValidToken) {
+            // Token is invalid, show onboarding popup
+            dispatch(openPopup('onboarding'));
+            return;
+        }
+
+
+        // Check if chat already exists first
+        const receiverId = property?.listedBy._id;
+        const chatAlreadyExists = await checkExistingChat(token, receiverId!);
+
+        // If chat already exists, update state and return
+        if (chatAlreadyExists) {
+            setChatExists(true);
+            return;
+        }
+
+        // Token is valid, proceed with sending the message
+        try {
+            // Get the property owner's ID (the person who listed the property)
+            const receiverId = property?.listedBy._id
+
+            // Create a new chat or send to existing chat
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/chats`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    receiverId: receiverId,
+                    initialMessage: sendMessage,
+                    rentalPropertyId: propertyId
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to send message: ${response.statusText}`);
+            }
+
+            toast("Message Sent Successfully", {
+                icon: (
+                    <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">
+                        <img alt='tick' src="/icons/tick.svg" />
+                    </div>
+                ),
+                duration: 3000,
+                position: "bottom-right",
+                style: {
+                    background: "rgba(31,31,33,1)",
+                    color: "#fff",
+                }
+            });
+            const data = await response.json();
+            console.log(data)
+            setChatExists(true); // Set chatExists to true after sending the message
+
+            // Clear the message input
+            setSendMessage('');
+
+            // Optionally redirect to messages page
+            // router.push('/messages');
+        } catch (error) {
+            console.error('Error sending message:', error);
+            alert('Failed to send message. Please try again.');
+        }
     };
 
     // Show loading state
@@ -278,7 +343,7 @@ export default function ReviewListing() {
                 <h1 className="text-xl font-bold mb-2">Error Loading Property</h1>
                 <p>{error || 'Property not found'}</p>
                 <button
-                    onClick={() => router.push('/create-listing')}
+                    onClick={() => window.history.back()}
                     className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
                 >
                     Go Back
@@ -341,27 +406,21 @@ export default function ReviewListing() {
     };
 
     const availableFrom = formatDate(property.startDate);
-    const listedOn = formatDate(new Date().toISOString());
-    console.log('Listed on:', listedOn);
+    const listedOn = formatDate(property.createdAt);
 
     return (
         <div className={`${inter.className}`}>
             {/* Desktop View */}
+
             <div className="hidden md:block">
                 <Navbar />
                 <div className="bg-[#1F1F21] p-10 text-white">
-                    {/* Page Title */}
-                    <div className="text-center mb-8 md:hidden">
-                        <h1 className="text-2xl font-bold">Review Your Listing</h1>
-                        <p className="text-gray-300">Verify all details before publishing</p>
-                    </div>
-
                     {/* Outer row */}
-                    <div className="flex flex-col items-center md:justify-center space-x-6 space-y-3">
+                    <div className="flex flex-col items-center space-x-6 space-y-3">
                         {/* Image container */}
                         <div className="flex space-x-4">
                             {/* Left (Large Image) */}
-                            <div className={` ${property.images.length > 0 ? 'w-[45rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden`}>
+                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
                                 {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
@@ -428,23 +487,14 @@ export default function ReviewListing() {
                             )}
                         </div>
 
-
-
                         {/* Info container */}
-                        <div className="w-[57%] md:w-[44rem] md:flex justify-between mt-3 md:pr-5">
-                            <div className="flex md:w-full flex-col space-y-2 gap-2">
+                        <div className="w-[57%] mt-3 md:w-full md:px-60">
+                            <div className="flex flex-col space-y-2 md:space-y-4">
                                 {/* Name & Price row */}
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-lg font-semibold">
                                         {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
-                                    <button
-                                        className="bg-blue-500 text-white w-1/3 px-4 py-2 rounded-3xl md:block hidden"
-                                        onClick={handlePublish}
-                                        disabled={submitting}
-                                    >
-                                        {submitting ? "Publishing..." : "Publish"}
-                                    </button>
                                 </div>
 
                                 {/* Availability */}
@@ -474,7 +524,7 @@ export default function ReviewListing() {
                     </div>
                 </div>
 
-                <div className="flex mt-10 flex-row items-center max-sm:justify-around md:px-60 w-full p-4">
+                <div className="flex mt-10 flex-row items-center justify-around w-full p-4">
                     {/* Left side: "Description" and "Walking distance to" */}
                     <div className="space-y-8">
                         {/* Description */}
@@ -508,32 +558,60 @@ export default function ReviewListing() {
                         </div>
                     </div>
 
-                    {/* Right side: Action buttons */}
-                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4 md:hidden">
-                        <h3 className="font-semibold text-lg">Ready to publish?</h3>
-                        <p className="text-sm text-gray-600">Your listing will be visible to thousands of people looking for a place to live.</p>
+                    {/* Right side: Message-sending card */}
+                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4">
+                        {/* 1) Message label + textarea */}
+                        <div className="flex flex-col mt-6 space-y-2">
+                            <label htmlFor="message" className="text-sm font-semibold">
+                                Send message To {property.listedBy.fullName}
+                            </label>
+                            <textarea
+                                id="message"
+                                className="border resize-none h-16 rounded bg-[#FFFFFF] p-2 w-full"
+                                placeholder="Hello, is this available?"
+                                value={sendMessage}
 
-                        {/* Publish button */}
+                                onChange={(e) => setSendMessage(e.target.value)}
+                            />
+                        </div>
+
+                        {/* 2) Send button */}
                         <button
-                            className="bg-blue-500 text-white px-4 py-2 rounded-2xl w-full"
-                            onClick={handlePublish}
-                            disabled={submitting}
+                            className="bg-blue-500 text-white px-4 py-2 rounded-full"
+                            onClick={handleSendMessage}
                         >
-                            {submitting ? "Publishing..." : "Publish Listing"}
+                            Send
                         </button>
 
-                        {/* Edit button */}
-                        <button
-                            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-2xl w-full"
-                            onClick={handleCancel}
-                        >
-                            Edit Listing
-                        </button>
+                        {/* 3) "Hosted by" snippet */}
+                        <div className="flex items-center pb-5 space-x-3 text-[#2C3C4E]">
+                            {/* Avatar Placeholder */}
+                            {property.listedBy.profilePicture ? (
+                                <Image
+                                    src={property.listedBy.profilePicture}
+                                    alt={property.listedBy.fullName}
+                                    width={40}
+                                    height={40}
+                                    className="rounded-full h-10 w-10 object-cover"
+                                />
+                            ) : (
+                                <div className="h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <span>{property.listedBy.fullName.charAt(0)}</span>
+                                </div>
+                            )}
+                            {/* Text Section */}
+                            <div className="space-y-2 flex flex-col">
+                                <div className="text-sm font-semibold">
+                                    Hosted by : <span className="font-bold">{property.listedBy.fullName}</span>
+                                </div>
+                                <div className="text-xs">Listed on {listedOn}</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div className="p-6 flex px-60 flex-col space-y-6">
-                    <hr className="text-[#E3E2E0] font-bold" />
+                    <hr className="text-[#E3E2E0] font-bold border-gray-400" />
                     {/* Heading */}
                     <h2 className="text-lg font-semibold">What this places offers:</h2>
 
@@ -555,7 +633,7 @@ export default function ReviewListing() {
                         ))}
                     </div>
 
-                    {/* <hr className="border-gray-400" /> */}
+                    <hr className="border-gray-400" />
 
                     {/* Location heading */}
                     <h2 className="text-lg font-semibold">Location:</h2>
@@ -563,38 +641,44 @@ export default function ReviewListing() {
                     {/* Map placeholder */}
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
                         {/* Marker (centered) */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="h-6 w-6 bg-blue-500 rounded-full" />
-                        </div>
+                        {/* <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-6 w-6 bg-blue-500 rounded-full" />
+            </div> */}
+                        <PropertyLocationMap location={property.location} />
+                    </div>
+                </div>
+
+                <div className="px-80 mt-10 flex-col mb-10 ">
+                    <h2 className="text-xl font-bold mb-6">Similar Listings</h2>
+                    <div className="flex justify-between">
+                        {similarProperties.length > 0 ? (
+                            similarProperties.map((similarProperty) => (
+                                <SimilarPropertyListing
+                                    propertyId={similarProperty._id}
+                                    key={similarProperty._id}
+                                    images={similarProperty.images || fallbackData.demoImages}
+                                    location={similarProperty.location}
+                                    price={`$${similarProperty.monthlyPrice}/month`}
+                                    date={formatDate(similarProperty.startDate)}
+
+                                />
+                            ))
+                        ) : (
+                            <p>No similar listings found</p>
+                        )}
                     </div>
                 </div>
             </div>
 
+
+
+
             {/* Mobile View */}
             <div className={`${inter.className} bg-[#1F1F21] block md:hidden`}>
                 {/* Show Card Listing */}
-                <div className='w-full bg-[#1F1F21] flex flex-col'>
-                    {/* Header with back button and title */}
-                    <div className='flex items-center justify-between p-4 pb-6'>
-                        <div onClick={() => {
-                            localStorage.removeItem("pendingListing")
-                            router.push('/create-listing-steps')
-                        }} className='w-7 h-7 flex items-center justify-center'>
-                            <Image alt="Favourite" src="/icons/backbuttonn.svg" className="text-black" width={32} height={32} />
-                        </div>
-                        <h2 className={`text-white font-medium text-sm ${inter.className}`}>Listing</h2>
-                        <div className='w-8 h-8'></div> {/* Spacer for centering */}
-                    </div>
-
-                    {/* Main content */}
-                    <div className='px-4 flex-1 space-y-1 pb-5'>
-                        <h1 className='text-white font-medium text-xl'>Review your listing.</h1>
-                        <p className='text-white text-sm'>You have successfully created the listing!</p>
-                    </div>
-                </div>
-
                 <div className="bg-[#F4F4F4]">
-                    <ShowListingCardReview
+                    <ShowListingCard
+                        propertyId={property._id}
                         images={property.images && property.images.length > 0
                             ? property.images
                             : fallbackData.demoImages}
@@ -679,7 +763,7 @@ export default function ReviewListing() {
                     </div>
                 </div>
 
-                <div className="px-4 pb-24 border-none space-y-6 z-10 bg-white">
+                <div className="px-4 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
                     <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
                     {/* Map Placeholder */}
@@ -692,23 +776,129 @@ export default function ReviewListing() {
                             className="w-full"
                         />
                     </div>
+                    <hr className="my-4" />
+                    {/* Hosted By Section */}
+                    <div className="flex items-center space-x-3 text-[#2C3C4E]">
+                        {/* Avatar Placeholder */}
+                        {property.listedBy.profilePicture ? (
+                            <Image
+                                src={property.listedBy.profilePicture}
+                                alt={property.listedBy.fullName}
+                                width={40}
+                                height={40}
+                                className="rounded-full h-10 w-10 object-cover"
+                            />
+                        ) : (
+                            <div className="h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
+                                <span>{property.listedBy.fullName.charAt(0)}</span>
+                            </div>
+                        )}
+                        {/* Text Section */}
+                        <div className="flex flex-col">
+                            <div className="text-sm font-semibold">
+                                Hosted by : <span className="font-bold">{property.listedBy.fullName}</span>
+                            </div>
+                            <div className="text-xs">Listed on {listedOn}</div>
+                        </div>
+                    </div>
+                    <hr className="my-4" />
+
+                    {/* Similar Listings Title */}
+                    <div className="text-sm font-semibold text-center text-[#2C3C4E]">
+                        Similar Listings
+                    </div>
+
+                    {/* Similar Listings Row */}
+                    <div className="flex overflow-x-auto space-x-4 w-full">
+                        {similarProperties.length > 0 ? (
+                            similarProperties.map((similarProperty) => (
+                                <div
+                                    key={similarProperty._id}
+                                    className="flex-shrink-0 flex flex-row w-80 h-24 border rounded-md bg-white"
+                                    onClick={() => window.location.href = `/show-listing/${similarProperty._id}`}
+                                >
+                                    {/* Left side: Image */}
+                                    <div className="w-1/2 h-full bg-gray-200 relative">
+                                        {similarProperty.images && similarProperty.images.length > 0 ? (
+                                            <Image
+                                                src={similarProperty.images[0]}
+                                                alt="similar listing"
+                                                fill
+                                                className="object-cover rounded-md"
+                                            />
+                                        ) : (
+                                            <Image
+                                                src={"/icons/similarlisting.png"}
+                                                alt="similar listing"
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        )}
+                                    </div>
+                                    {/* Right side: Address, Price, Date */}
+                                    <div className="w-1/2 flex flex-col bg-[#F4F4F4] justify-center p-2">
+                                        <div className="text-sm font-medium mb-1 text-[#2C3C4E] truncate">
+                                            {similarProperty.location}
+                                        </div>
+                                        <div className="text-sm text-[#2C3C4E] font-semibold">${similarProperty.monthlyPrice}</div>
+                                        <div className="flex items-center mt-2 space-x-1 text-sm text-gray-500">
+                                            <Image src={'/icons/calender.svg'} alt='calendar' height={12} width={12} />
+                                            <div className="text-[#2C3C4E] font-normal text-xs">
+                                                {new Date(similarProperty.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} / {similarProperty.leaseDuration}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="text-center w-full py-4 text-gray-500">No similar listings found</div>
+                        )}
+                    </div>
+                    <br />
                 </div>
 
-                {/* Fixed action bar at bottom */}
-                <div className="bg-black flex items-center justify-between py-5 z-20 fixed bottom-0 left-0 right-0 px-4">
+                {!isListingOwner && (<div className={`bg-black flex justify-center flex-col py-5 z-20 sticky ${chatExists ? 'text-center' : 'text-start'} bottom-0 px-4`}>
+                    <div className="text-sm font-normal text-white mb-3">
+                        {chatExists ? (
+                            <span>You&apos;ve already contacted <span className='text-sm font-semibold'>{property.listedBy.fullName}</span></span>
+                        ) : (
+                            <span className=''>Send message to <span className='text-sm font-semibold'>{property.listedBy.fullName}</span></span>
+                        )}
+                    </div>
+                    <div className="flex space-x-4">
+                        {!chatExists && (
+                            <input
+                                className="flex-1 text-sm font-semibold flex items-center bg-white text-[#2C3C4E] px-4 py-3 rounded-md"
+                                value={sendMessage}
+                                onChange={(e) => setSendMessage(e.target.value)}
+                                placeholder='Hello, is this available?'
+                            />
+                        )}
+                        <button
+                            className={`text-white px-5 py-3 rounded-3xl ${chatExists
+                                ? "bg-[#0A84FF] w-full"
+                                : "bg-[#0A84FF]"}`}
+                            onClick={() => {
+                                if (chatExists) {
+                                    // Redirect to messages page when chat exists
+                                    router.push("/messages");
+                                } else {
+                                    // Send message when chat doesn't exist
+                                    handleSendMessage();
+                                }
+                            }}
+                        >
+                            {chatExists ? "Message Sent" : "Send"}
+                        </button>
+                    </div>
+                </div>)}
 
-                    <button
-                        className="bg-blue-600 text-white px-4 py-3 items-center rounded-3xl w-full"
-                        onClick={handlePublish}
-                        disabled={submitting}
-                    >
-                        {submitting ? "Publishing..." : "Publish"}
-                    </button>
-                </div>
+                {/* Mobile Bottom Navigation */}
 
                 <SignUpModal />
                 <ForgotPasswordModal />
                 <LoginModal />
+
                 <OnBoardingPopup />
             </div>
         </div>

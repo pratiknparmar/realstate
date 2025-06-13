@@ -7,6 +7,7 @@ import OfferChips from '@/components/OfferChips';
 import OnBoardingPopup from '@/components/OnboardingPopup';
 import SignUpModal from '@/components/RegisterPopup';
 import ShowListingCardReview from '@/components/ShowListingCardReview';
+import { PropertyLocationMap } from '@/components/PropertyLocationMap';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -62,7 +63,7 @@ const fallbackData = {
     leaseDuration: "12 months"
 };
 
-export default function ReviewListing() {
+export default function ShowListing() {
     const dispatch = useDispatch();
     console.log(dispatch)
     const router = useRouter();
@@ -351,17 +352,17 @@ export default function ReviewListing() {
                 <Navbar />
                 <div className="bg-[#1F1F21] p-10 text-white">
                     {/* Page Title */}
-                    <div className="text-center mb-8 md:hidden">
+                    <div className="text-center mb-8">
                         <h1 className="text-2xl font-bold">Review Your Listing</h1>
                         <p className="text-gray-300">Verify all details before publishing</p>
                     </div>
 
                     {/* Outer row */}
-                    <div className="flex flex-col items-center md:justify-center space-x-6 space-y-3">
+                    <div className="flex flex-col items-center space-x-6 space-y-3 md:w-full">
                         {/* Image container */}
-                        <div className="flex space-x-4">
+                        <div className="flex space-x-4 md:w-full md:justify-center">
                             {/* Left (Large Image) */}
-                            <div className={` ${property.images.length > 0 ? 'w-[45rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl rounded-r-3xl relative overflow-hidden`}>
+                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[23rem]'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
                                 {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
@@ -428,22 +429,20 @@ export default function ReviewListing() {
                             )}
                         </div>
 
-
-
                         {/* Info container */}
-                        <div className="w-[57%] md:w-[44rem] md:flex justify-between mt-3 md:pr-5">
-                            <div className="flex md:w-full flex-col space-y-2 gap-2">
+                        <div className="w-[57%] mt-3 md:w-full md:px-[5rem] lg:px-[13rem]">
+                            <div className="flex flex-col space-y-4">
                                 {/* Name & Price row */}
-                                <div className="flex items-center justify-between">
+                                <div className="flex md:w-full items-center justify-between">
                                     <h2 className="text-lg font-semibold">
                                         {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
                                     <button
-                                        className="bg-blue-500 text-white w-1/3 px-4 py-2 rounded-3xl md:block hidden"
+                                        className="bg-blue-500 text-white px-4 py-2 rounded-2xl w-[15rem]"
                                         onClick={handlePublish}
                                         disabled={submitting}
                                     >
-                                        {submitting ? "Publishing..." : "Publish"}
+                                        {submitting ? "Publishing..." : "Publish Listing"}
                                     </button>
                                 </div>
 
@@ -474,7 +473,7 @@ export default function ReviewListing() {
                     </div>
                 </div>
 
-                <div className="flex mt-10 flex-row items-center max-sm:justify-around md:px-60 w-full p-4">
+                <div className="flex mt-10 flex-row md:px-40 lg:px-60 px-60 md:items-start md:justify-start items-center justify-around w-full p-4">
                     {/* Left side: "Description" and "Walking distance to" */}
                     <div className="space-y-8">
                         {/* Description */}
@@ -509,7 +508,7 @@ export default function ReviewListing() {
                     </div>
 
                     {/* Right side: Action buttons */}
-                    <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4 md:hidden">
+                    <div className="md:hidden flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4">
                         <h3 className="font-semibold text-lg">Ready to publish?</h3>
                         <p className="text-sm text-gray-600">Your listing will be visible to thousands of people looking for a place to live.</p>
 
@@ -532,7 +531,7 @@ export default function ReviewListing() {
                     </div>
                 </div>
 
-                <div className="p-6 flex px-60 flex-col space-y-6">
+                <div className="p-6 flex md:px-40 lg:px-60 px-60 flex-col space-y-6">
                     <hr className="text-[#E3E2E0] font-bold" />
                     {/* Heading */}
                     <h2 className="text-lg font-semibold">What this places offers:</h2>
@@ -563,9 +562,10 @@ export default function ReviewListing() {
                     {/* Map placeholder */}
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
                         {/* Marker (centered) */}
-                        <div className="absolute inset-0 flex items-center justify-center">
+                        {/* <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-6 w-6 bg-blue-500 rounded-full" />
-                        </div>
+                        </div> */}
+                        <PropertyLocationMap location={property.location} />
                     </div>
                 </div>
             </div>
