@@ -87,7 +87,7 @@ export const PropertyLocationMap = ({ property }: Props) => {
   if (!coords) return <div>Loading map...</div>;
 
   return (
-    <div style={{ height: '100%', width: '100%' }}>
+    <div className=" w-full h-[300px] md:h-full md:w-full">
       <GoogleMapReact
         bootstrapURLKeys={{ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY! }}
         defaultCenter={coords}

@@ -692,12 +692,14 @@ export default function ShowListing() {
                     <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
-                        <Image
-                            src={"/icons/mapimg.png"}
-                            alt="map"
-                            height={1000}
-                            width={1000}
-                            className="w-full"
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location,
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
                         />
                     </div>
                 </div>
