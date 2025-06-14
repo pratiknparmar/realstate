@@ -362,7 +362,7 @@ export default function ShowListing() {
                         {/* Image container */}
                         <div className="flex space-x-4 md:w-full md:justify-center">
                             {/* Left (Large Image) */}
-                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'w-[50rem]  rounded-r-3xl'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
+                            <div className={` ${property.images.length > 1 ? 'xl:w-[40rem] md:w-[20rem]' : 'xl:w-[55rem] md:w-[44rem] lg:w-[43rem] rounded-r-3xl'} h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}>
                                 {property.images?.[0] ? (
                                     <Image
                                         src={property.images[0]}
@@ -430,7 +430,8 @@ export default function ShowListing() {
                         </div>
 
                         {/* Info container */}
-                        <div className="w-[57%] mt-3 md:w-full md:px-[5rem] lg:px-[13rem]">
+                        <div className={`w-[57%] mt-3 md:w-full md:px-[5rem] lg:px-[9rem] xl:px-[15rem] ${property.images.length > 1 ? '2xl:px-[15rem]' : '2xl:px-[18rem]'}`}>
+
                             <div className="flex flex-col space-y-4">
                                 {/* Name & Price row */}
                                 <div className="flex md:w-full items-center justify-between">
