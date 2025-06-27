@@ -54,12 +54,7 @@ const Marker = ({ onClick, property, showCarousel }: MarkerProps) => {
 
 export const PropertyLocationMap = ({ property }: Props) => {
   const {
-    images,
-    address,
-    price,
-    date,
-    propertyId,
-    initialIsWishlisted,
+    address
   } = property;
 
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
