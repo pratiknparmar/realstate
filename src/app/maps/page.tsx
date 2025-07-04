@@ -1,3 +1,4 @@
+// src/app/page.tsx
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
@@ -12,6 +13,7 @@ import TabsBar from "@/components/TabsBar";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import Image from "next/image";
+import { DrawerProvider, useDrawer } from "@/context/DrawerContext";
 
 interface PropertyType {
   _id: string;
@@ -39,40 +41,31 @@ type CategoryType =
   | "sharing"
   | "basement";
 
-const Page = () => {
+const PageContent = () => {
   const [propertyCoords, setPropertyCoords] = useState<
     { property: PropertyType; lat: number; lng: number }[]
   >([]);
-
-  const [isExpanded, setIsExpanded] = useState(true); // Start expanded
+  const [isExpanded, setIsExpanded] = useState(true);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [, setLocationError] = useState<string | null>(null);
+  const { dragDownAndClose } = useDrawer();
 
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const dispatch = useDispatch();
 
   const selectedCategory = useSelector(
     (state: RootState) => state.category.selectedCategory
   ) as CategoryType;
-  const properties = useSelector(
-    (state: RootState) => state.category.properties
-  );
-  const shouldRefetch = useSelector(
-    (state: RootState) => state.category.shouldRefetch
-  );
-  const { selectedLocation } = useSelector(
-    (state: RootState) => state.location
-  );
+  const properties = useSelector((state: RootState) => state.category.properties);
+  const shouldRefetch = useSelector((state: RootState) => state.category.shouldRefetch);
+  const { selectedLocation } = useSelector((state: RootState) => state.location);
 
-  const screenHeight =
-    typeof window !== "undefined" ? window.innerHeight : 800;
+  const screenHeight = typeof window !== "undefined" ? window.innerHeight : 800;
   const collapsedY = screenHeight - COLLAPSED_HEIGHT;
-  const expandedY = screenHeight * 0.3;
+  const expandedY = screenHeight * 0.35;
 
-  const y = useMotionValue(expandedY); // Start expanded
+  const y = useMotionValue(expandedY);
   const ySpring = useSpring(y, { stiffness: 400, damping: 40 });
 
   const categoryToPropertyTypeMap: Record<CategoryType, string[]> = {
@@ -82,7 +75,7 @@ const Page = () => {
     sharing: ["Shared Room in House", "Shared Room in Apartment"],
     basement: ["Basement"],
   };
-
+  
   useEffect(() => {
     if (!initialLoadComplete) {
       // @ts-expect-error: Redux thunk typing not inferred for dispatch
@@ -100,30 +93,13 @@ const Page = () => {
     }
   }, [dispatch, selectedCategory, shouldRefetch, selectedLocation, initialLoadComplete]);
 
-  useEffect(() => {
-    if (selectedLocation) {
-      fetchPropertiesByLocationAndCategory();
-    } else {
-      setLocationError(null);
-    }
-  }, [selectedLocation]);
-
-  useEffect(() => {
-    if (selectedLocation) {
-      fetchPropertiesByLocationAndCategory();
-    }
-  }, [selectedCategory]);
-
   const fetchPropertiesByLocationAndCategory = async () => {
     if (!selectedLocation) return;
     setLocationError(null);
 
     try {
       const propertyTypes = categoryToPropertyTypeMap[selectedCategory] || [];
-
-      const params: Record<string, string> = {
-        location: selectedLocation,
-      };
+      const params: Record<string, string> = { location: selectedLocation };
 
       if (propertyTypes.length > 0) {
         propertyTypes.forEach((type, index) => {
@@ -131,22 +107,17 @@ const Page = () => {
         });
       }
 
-      const response = await axios.get(`${API_BASE_URL}/api/rentals`, {
-        params,
-      });
+      const response = await axios.get(`${API_BASE_URL}/api/rentals`, { params });
 
-      if (response.data && response.data.success) {
+      if (response.data?.success) {
         const filteredResults = response.data.data.filter(
-          (property: PropertyType) =>
-            propertyTypes.includes(property.propertyType)
+          (property: PropertyType) => propertyTypes.includes(property.propertyType)
         );
         if (filteredResults.length === 0) {
           setLocationError(null);
         }
       } else {
-        setLocationError(
-          response.data?.message || "Failed to fetch properties"
-        );
+        setLocationError(response.data?.message || "Failed to fetch properties");
       }
     } catch {
       setLocationError(null);
@@ -206,6 +177,14 @@ const Page = () => {
     return () => node.removeEventListener("scroll", handleScroll);
   }, [isExpanded]);
 
+  useEffect(() => {
+    if (dragDownAndClose) {
+      y.set(collapsedY);
+      setIsExpanded(false);
+    }
+    console.log(dragDownAndClose)
+  }, [dragDownAndClose, collapsedY, y]);
+  
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <header className="fixed z-20 w-full">
@@ -213,23 +192,22 @@ const Page = () => {
         <TabsBar />
       </header>
 
-      {/* Map */}
       <div className="absolute top-0 left-0 w-full h-full z-0">
         {propertyCoords.length > 0 && (
           <PropertyLocationMapMobile propertiesWithCoords={propertyCoords} />
         )}
       </div>
 
-      {/* Draggable Drawer */}
-      <motion.div
+      { dragDownAndClose === false && <motion.div
         className="absolute left-0 right-0 bg-white rounded-t-2xl shadow-lg z-10"
         style={{ y: ySpring }}
         drag="y"
         dragConstraints={{ top: expandedY, bottom: collapsedY }}
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
+        initial={false}
+        transition={{ duration: 0.25 }}
       >
-        {/* Header */}
         <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
           <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
             {properties.length} Rentals
@@ -252,7 +230,6 @@ const Page = () => {
           )}
         </div>
 
-        {/* Scrollable content */}
         <div
           ref={drawerRef}
           className={`w-full h-[calc(100vh-60px)] px-4 pt-2 transition-all duration-200 ${
@@ -270,20 +247,27 @@ const Page = () => {
                 address={property.location}
                 price={property.monthlyPrice}
                 date={new Date(property.startDate)}
-                onClick={() => {}}
+                onClick={() => { }}
               />
             ))}
           </div>
         </div>
-      </motion.div>
+      </motion.div>}
 
-      {/* Bottom Tabs only when collapsed */}
       {!isExpanded && (
         <div className="fixed bottom-0 left-0 w-full z-20">
           <MobileBottomTabs />
         </div>
       )}
     </div>
+  );
+};
+
+const Page = () => {
+  return (
+    <DrawerProvider>
+      <PageContent />
+    </DrawerProvider>
   );
 };
 

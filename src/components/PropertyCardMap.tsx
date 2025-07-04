@@ -1,3 +1,6 @@
+// src/components/PropertyCardMap.tsx
+"use client";
+
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -5,6 +8,7 @@ import api from "@/lib/axios";
 import { toast } from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { openPopup } from "@/redux/slices/showPopups";
+import { useDrawer } from "@/context/DrawerContext";
 
 interface PropertyCardCarouselMapProps {
     onClick?: () => void;
@@ -14,31 +18,28 @@ interface PropertyCardCarouselMapProps {
     date: Date;
     propertyId: string;
     initialIsWishlisted?: boolean;
-    setClose: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export default function PropertyCardCarouselMap({
-    onClick,
     images,
     address,
     price,
     date,
     propertyId,
     initialIsWishlisted = false,
-    setClose
 }: PropertyCardCarouselMapProps) {
     const dispatch = useDispatch();
     const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
     const [current, setCurrent] = useState(0);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [count, setCount] = useState(0);
+    const [, setCount] = useState(0);
     const [isClient, setIsClient] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
     const [isLoading, setIsLoading] = useState(false);
+    const { setDragDownAndClose , dragDownAndClose } = useDrawer();
+    const { setClose, close } = useDrawer()
 
     useEffect(() => {
-        setIsClient(true); // Ensure it only renders on the client
-
+        setIsClient(true);
         if (!carouselApi) return;
 
         setCount(carouselApi.scrollSnapList().length);
@@ -51,7 +52,7 @@ export default function PropertyCardCarouselMap({
 
     const handleAddWishlist = async (e: React.MouseEvent) => {
         e.preventDefault();
-        e.stopPropagation(); // Prevent triggering parent onClick
+        e.stopPropagation();
 
         if (localStorage.getItem('token') === null) {
             toast("Please login to use the wishlist feature", {
@@ -67,8 +68,6 @@ export default function PropertyCardCarouselMap({
                     color: "#fff",
                 }
             });
-
-            // Open the onboarding popup
             dispatch(openPopup('onboarding'));
             return;
         }
@@ -78,19 +77,15 @@ export default function PropertyCardCarouselMap({
 
         try {
             if (isWishlisted) {
-                // Remove from wishlist
                 const response = await api.delete(
                     `${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist/${propertyId}`
                 );
 
                 if (response.status === 401) {
-                    // Simple toast for unauthorized access
                     toast("Please login to use the wishlist feature", {
                         icon: '👋',
                         duration: 3000,
                     });
-
-                    // Open the onboarding popup
                     dispatch(openPopup('onboarding'));
                     return;
                 }
@@ -102,7 +97,6 @@ export default function PropertyCardCarouselMap({
                     toast.error(response.data.message || "Failed to remove from wishlist");
                 }
             } else {
-                // Add to wishlist
                 const response = await api.post(
                     `${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`,
                     { propertyId }
@@ -115,19 +109,15 @@ export default function PropertyCardCarouselMap({
                     toast.error(response.data.message || "Failed to add to wishlist");
                 }
             }
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
+        } 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        catch (error: any) {
             console.error("Error toggling wishlist:", error);
-
-            // Check for 401 errors in the catch block
-            if (error.response && error.response.status === 401) {
-                // Simple toast for unauthorized access
+            if (error.response?.status === 401) {
                 toast("Please login to use the wishlist feature", {
                     icon: '👋',
                     duration: 3000,
                 });
-
-                // Open the onboarding popup
                 dispatch(openPopup('onboarding'));
             } else {
                 toast.error(error.response?.data?.message || "An error occurred");
@@ -137,14 +127,19 @@ export default function PropertyCardCarouselMap({
         }
     };
 
-    if (!isClient) return null; // Prevent SSR mismatch
+    useEffect(() => {
+        if (close) {
+            setDragDownAndClose(false);
+        }
+    }, [close, setDragDownAndClose]);
+
+    if (!isClient) return null;
 
     return (
         <div
-            onClick={onClick}
+            onClick={(e) => e.stopPropagation()}
             className="relative cursor-pointer w-full max-w-[20rem] sm:max-w-sm rounded-2xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white"
         >
-            {/* Carousel */}
             <Carousel setApi={setCarouselApi} className="relative w-full">
                 <CarouselContent>
                     {images.map((src, idx) => (
@@ -164,13 +159,12 @@ export default function PropertyCardCarouselMap({
                         <span
                             key={idx}
                             className={`h-1 w-1.5 rounded-full transition-all duration-300 
-          ${current === idx + 1 ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
+                                ${current === idx + 1 ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
                         />
                     ))}
                 </div>
             </Carousel>
 
-            {/* Property Info */}
             <div className="py-4 px-3 sm:py-5 sm:px-4">
                 <div className="flex justify-between items-center">
                     <h2 className="font-medium text-[#2C3C4E] text-xs sm:text-sm">{address}</h2>
@@ -192,7 +186,6 @@ export default function PropertyCardCarouselMap({
                     })}
                 </p>
 
-                {/* Wishlist Button */}
                 <button
                     onClick={handleAddWishlist}
                     disabled={isLoading}
@@ -220,9 +213,12 @@ export default function PropertyCardCarouselMap({
                     )}
                 </button>
 
-                {/* Close Button */}
                 <button
-                    onClick={() => setClose(true)}
+                    onClick={() => {
+                       
+                        setClose(!close);
+                        setDragDownAndClose(!dragDownAndClose);
+                    }}
                     disabled={isLoading}
                     className={`absolute top-3 left-3 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 bg-white p-1 rounded-full shadow-md transition-transform ${isLoading ? "opacity-70" : ""
                         } active:scale-95`}
@@ -236,6 +232,5 @@ export default function PropertyCardCarouselMap({
                 </button>
             </div>
         </div>
-
     );
 }
