@@ -2,8 +2,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { PropertyLocationMapMobile } from "@/components/PropertyLocationMapMobile";
-import MobileBottomTabs from "@/components/MobileBottomTabs";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { RootState } from "@/redux/store/store";
 import { fetchPropertiesByCategory } from "@/redux/slices/categorySlice";
@@ -32,8 +32,6 @@ interface PropertyType {
   price: number;
 }
 
-const COLLAPSED_HEIGHT = 120;
-
 type CategoryType =
   | "privateRoom"
   | "apartments"
@@ -45,11 +43,15 @@ const PageContent = () => {
   const [propertyCoords, setPropertyCoords] = useState<
     { property: PropertyType; lat: number; lng: number }[]
   >([]);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [, setLocationError] = useState<string | null>(null);
   const { dragDownAndClose } = useDrawer();
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const [headerHeight, setHeaderHeight] = useState<number>(0);
+  const router = useRouter()
+
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const dispatch = useDispatch();
@@ -62,10 +64,12 @@ const PageContent = () => {
   const { selectedLocation } = useSelector((state: RootState) => state.location);
 
   const screenHeight = typeof window !== "undefined" ? window.innerHeight : 800;
+  const COLLAPSED_HEIGHT = 80;
   const collapsedY = screenHeight - COLLAPSED_HEIGHT;
-  const expandedY = screenHeight * 0.35;
+  const expandedY = headerHeight; // dynamic height
 
-  const y = useMotionValue(expandedY);
+
+  const y = useMotionValue(collapsedY);
   const ySpring = useSpring(y, { stiffness: 400, damping: 40 });
 
   const categoryToPropertyTypeMap: Record<CategoryType, string[]> = {
@@ -75,7 +79,14 @@ const PageContent = () => {
     sharing: ["Shared Room in House", "Shared Room in Apartment"],
     basement: ["Basement"],
   };
-  
+
+  useEffect(() => {
+    if (headerRef.current) {
+      setHeaderHeight(headerRef.current.offsetHeight);
+    }
+  }, []);
+
+
   useEffect(() => {
     if (!initialLoadComplete) {
       // @ts-expect-error: Redux thunk typing not inferred for dispatch
@@ -184,10 +195,10 @@ const PageContent = () => {
     }
     console.log(dragDownAndClose)
   }, [dragDownAndClose, collapsedY, y]);
-  
+
   return (
     <div className="relative h-screen w-full overflow-hidden">
-      <header className="fixed z-20 w-full">
+      <header className="fixed z-20 w-full" ref={headerRef} >
         <Navbar />
         <TabsBar />
       </header>
@@ -198,7 +209,7 @@ const PageContent = () => {
         )}
       </div>
 
-      { dragDownAndClose === false && <motion.div
+      {dragDownAndClose === false && <motion.div
         className="absolute left-0 right-0 bg-white rounded-t-2xl shadow-lg z-10"
         style={{ y: ySpring }}
         drag="y"
@@ -212,11 +223,9 @@ const PageContent = () => {
           <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
             {properties.length} Rentals
           </div>
-          {isExpanded && (
             <button
               onClick={() => {
-                y.set(collapsedY);
-                setIsExpanded(false);
+                router.push("/home")
               }}
               className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full shadow-md transition-transform"
             >
@@ -227,16 +236,14 @@ const PageContent = () => {
                 height={20}
               />
             </button>
-          )}
         </div>
 
         <div
           ref={drawerRef}
-          className={`w-full h-[calc(100vh-60px)] px-4 pt-2 transition-all duration-200 ${
-            isExpanded
-              ? "overflow-y-scroll pointer-events-auto"
-              : "overflow-hidden pointer-events-none"
-          }`}
+          className={`w-full h-[calc(100vh-60px)] px-4 pt-2 transition-all duration-200 ${isExpanded
+            ? "overflow-y-scroll pointer-events-auto"
+            : "overflow-hidden pointer-events-none"
+            }`}
         >
           <div className="space-y-4 pb-24">
             {properties.map((property) => (
@@ -253,12 +260,6 @@ const PageContent = () => {
           </div>
         </div>
       </motion.div>}
-
-      {!isExpanded && (
-        <div className="fixed bottom-0 left-0 w-full z-20">
-          <MobileBottomTabs />
-        </div>
-      )}
     </div>
   );
 };

@@ -35,8 +35,7 @@ export default function PropertyCardCarouselMap({
     const [isClient, setIsClient] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
     const [isLoading, setIsLoading] = useState(false);
-    const { setDragDownAndClose , dragDownAndClose } = useDrawer();
-    const { setClose, close } = useDrawer()
+    const { setDragDownAndClose , dragDownAndClose,setClose, close } = useDrawer();
 
     useEffect(() => {
         setIsClient(true);

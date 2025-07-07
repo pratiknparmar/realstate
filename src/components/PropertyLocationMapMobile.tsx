@@ -3,7 +3,7 @@
 
 import GoogleMapReact from 'google-map-react';
 import PropertyCardCarouselMap from './PropertyCardMap';
-import { useRef, useState } from 'react';
+import { useRef, useState,useEffect } from 'react';
 import Image from 'next/image';
 import { useDrawer } from '@/context/DrawerContext';
 
@@ -21,31 +21,6 @@ type MarkerProps = {
   onClick: () => void;
 };
 
-const Marker = ({ property, show, onClick }: MarkerProps) => {
-
-  const { close } = useDrawer();
-
-  return (
-    <div onClick={onClick} style={{ cursor: 'pointer', fontSize: '2rem', position: 'relative' }}>
-      {!close && (
-        <div className="absolute left-24 z-10 w-[20rem] h-auto">
-          <PropertyCardCarouselMap
-            propertyId={property._id}
-            images={property.images}
-            address={property.location}
-            price={property.monthlyPrice}
-            date={new Date(property.startDate)}
-            onClick={() => { }}
-          />
-        </div>
-      )}
-      <div className={`h-9 min-w-fit ${show ? 'bg-[#1F1F21]' : 'bg-[#0A84FF]'} text-sm text-white flex items-center justify-center rounded-md px-4 whitespace-nowrap`}>
-        $ {property.monthlyPrice}
-      </div>
-    </div>
-  );
-};
-
 type Props = {
   propertiesWithCoords: {
     property: PropertyType;
@@ -57,8 +32,12 @@ type Props = {
 export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
-  const { dragDownAndClose, setDragDownAndClose } = useDrawer();
-  const { close, setClose } = useDrawer()
+  const { dragDownAndClose, setDragDownAndClose,close, setClose  } = useDrawer();
+
+  useEffect(() => {
+    setClose(false)
+  }, [activeId,setClose])
+  
 
   const center = propertiesWithCoords.length > 0
     ? { lat: propertiesWithCoords[0].lat, lng: propertiesWithCoords[0].lng }
@@ -116,6 +95,32 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
       map.panTo(newCenter);
     }
   };
+  
+  const Marker = ({ property, show, onClick }: MarkerProps) => {
+
+    console.log(close,activeId)
+
+    return (
+      <div onClick={onClick} style={{ cursor: 'pointer', fontSize: '2rem', position: 'relative' }}>
+        
+        {activeId === property._id && !close && (
+          <div className="absolute left-24 z-10 w-[20rem] h-auto">
+            <PropertyCardCarouselMap
+              propertyId={property._id}
+              images={property.images}
+              address={property.location}
+              price={property.monthlyPrice}
+              date={new Date(property.startDate)}
+              onClick={() => { }}
+            />
+          </div>
+        )}
+        <div className={`h-9 min-w-fit ${show ? 'bg-[#1F1F21]' : 'bg-[#0A84FF]'} text-sm text-white flex items-center justify-center rounded-md px-4 whitespace-nowrap`}>
+          $ {property.monthlyPrice}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="relative w-full h-full">
@@ -140,10 +145,10 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
               property={property}
               show={activeId === property._id && !close}
               onClick={() => {
-                const isActive = activeId === property._id;
+                console.log("active", activeId)
 
-                setActiveId(isActive ? null : property._id);
                 setClose(!close);
+                setActiveId(property._id);
                 setDragDownAndClose(!dragDownAndClose);
 
                 if (mapRef.current) {
