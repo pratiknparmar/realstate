@@ -341,7 +341,7 @@ export default function Home() {
                         top: isMobileView && contentDocked ? `${dockPosition}px` : 0,
                         height: isMobileView && contentDocked ? `calc(100% + ${-dockedTopPosition}px)` : '100%',
                         // Only apply transition on mobile
-                        transition: isMobileView ? 'all 0.5s cubic-bezier(0.22, 1, 0.36, 1)' : 'none'
+                        transition: isMobileView ? 'all 1s cubic-bezier(0.22, 1, 0.36, 1)' : 'none'
                     }}
                     className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col overflow-hidden
                         ${contentDocked ? 'z-20 rounded-t-3xl' : 'rounded-t-3xl'}`}

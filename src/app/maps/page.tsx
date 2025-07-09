@@ -85,6 +85,7 @@ const PageContent = () => {
       setHeaderHeight(headerRef.current.offsetHeight);
     }
   }, []);
+  
 
 
   useEffect(() => {
@@ -254,7 +255,7 @@ const PageContent = () => {
                 address={property.location}
                 price={property.monthlyPrice}
                 date={new Date(property.startDate)}
-                onClick={() => { }}
+                onClick={() => router.push(`/show-listing/${property._id}`)}
               />
             ))}
           </div>
