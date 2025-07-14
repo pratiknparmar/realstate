@@ -189,7 +189,7 @@ export default function PropertyCardCarouselMap({
                 <button
                     onClick={handleAddWishlist}
                     disabled={isLoading}
-                    className={`absolute top-3 right-3 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 bg-white p-1 rounded-full shadow-md transition-transform ${isLoading ? "opacity-70" : ""
+                    className={`absolute z-50 top-3 right-3 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 bg-white p-1 rounded-full shadow-md transition-transform ${isLoading ? "opacity-70" : ""
                         } active:scale-95`}
                 >
                     {isWishlisted ? (
