@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState } from 'react';
 
 type DrawerContextType = {
   dragDownAndClose: boolean;
-  setDragDownAndClose: (val: boolean) => void;
+  setDragDownAndClose: React.Dispatch<React.SetStateAction<boolean>>;
   close: boolean;
-  setClose: (val: boolean) => void;
+  setClose: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const DrawerContext = createContext<DrawerContextType | undefined>(undefined);

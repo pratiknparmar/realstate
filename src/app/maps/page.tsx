@@ -85,7 +85,7 @@ const PageContent = () => {
       setHeaderHeight(headerRef.current.offsetHeight);
     }
   }, []);
-  
+
 
 
   useEffect(() => {
@@ -197,6 +197,16 @@ const PageContent = () => {
     console.log(dragDownAndClose)
   }, [dragDownAndClose, collapsedY, y]);
 
+  useEffect(() => {
+    if (isExpanded) {
+      const timeout = setTimeout(() => {
+        router.push("/home");
+      }, 3000);
+
+      return () => clearTimeout(timeout); // cleanup if unmounted or isExpanded changes
+    }
+  }, [isExpanded, router]);
+
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <header className="fixed z-20 w-full" ref={headerRef} >
@@ -222,21 +232,23 @@ const PageContent = () => {
       >
         <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
           <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
-            {properties.length} Rentals
+            <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
+              {properties.length} {selectedCategory}{properties.length > 1 && !selectedCategory.endsWith('s') ? 's' : ''}
+            </div>
           </div>
-            <button
-              onClick={() => {
-                router.push("/home")
-              }}
-              className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full shadow-md transition-transform"
-            >
-              <Image
-                alt="Close"
-                src="/icons/fi-rr-cross-small.svg"
-                width={20}
-                height={20}
-              />
-            </button>
+          <button
+            onClick={() => {
+              router.push("/home")
+            }}
+            className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full shadow-md transition-transform"
+          >
+            <Image
+              alt="Close"
+              src="/icons/fi-rr-cross-small.svg"
+              width={20}
+              height={20}
+            />
+          </button>
         </div>
 
         <div

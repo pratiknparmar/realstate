@@ -21,6 +21,7 @@ interface PropertyCardCarouselMapProps {
 }
 
 export default function PropertyCardCarouselMap({
+    onClick,
     images,
     address,
     price,
@@ -35,7 +36,7 @@ export default function PropertyCardCarouselMap({
     const [isClient, setIsClient] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
     const [isLoading, setIsLoading] = useState(false);
-    const { setDragDownAndClose , dragDownAndClose,setClose, close } = useDrawer();
+    const { setDragDownAndClose, dragDownAndClose, setClose, close } = useDrawer();
 
     useEffect(() => {
         setIsClient(true);
@@ -108,7 +109,7 @@ export default function PropertyCardCarouselMap({
                     toast.error(response.data.message || "Failed to add to wishlist");
                 }
             }
-        } 
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         catch (error: any) {
             console.error("Error toggling wishlist:", error);
@@ -136,8 +137,8 @@ export default function PropertyCardCarouselMap({
 
     return (
         <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative cursor-pointer w-full max-w-[20rem] sm:max-w-sm rounded-2xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white"
+            onClick={onClick}
+            className="relative z-10 cursor-pointer w-full max-w-[20rem] sm:max-w-sm rounded-2xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white"
         >
             <Carousel setApi={setCarouselApi} className="relative w-full">
                 <CarouselContent>
@@ -213,13 +214,13 @@ export default function PropertyCardCarouselMap({
                 </button>
 
                 <button
-                    onClick={() => {
-                       
+                    onClick={(e) => {
+                        e.stopPropagation();
                         setClose(!close);
                         setDragDownAndClose(!dragDownAndClose);
                     }}
                     disabled={isLoading}
-                    className={`absolute top-3 left-3 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 bg-white p-1 rounded-full shadow-md transition-transform ${isLoading ? "opacity-70" : ""
+                    className={`absolute z-50 top-3 left-3 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 bg-white p-1 rounded-full shadow-md transition-transform ${isLoading ? "opacity-70" : ""
                         } active:scale-95`}
                 >
                     <Image

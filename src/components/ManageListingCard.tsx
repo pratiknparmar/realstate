@@ -1,7 +1,8 @@
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import api from '@/lib/axios'
+import api from '@/lib/axios';
+import DeleteListingModal from './DeleteListingModal'; // ✅ Adjust path as needed
 
 interface ManageLIstingCardProps {
     onEditListing?: () => void;
@@ -27,34 +28,56 @@ export default function ManageLIstingCard({
 }: ManageLIstingCardProps) {
     const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
     const [current, setCurrent] = useState(0);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [count, setCount] = useState(0);
+    const [, setCount] = useState(0);
     const [isClient, setIsClient] = useState(false);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [isLoading, setIsLoading] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false); // ✅ modal state
 
     const markAsRented = async (propertyId: string) => {
         try {
-            const res = await api.put('/api/rentals/user/editListing', {
+            await api.put('/api/rentals/user/editListing', {
                 id: propertyId,
-                rented: true
+                rented: true,
             });
-            console.log(res)
         } catch (error) {
             console.error("Error marking as rented:", error);
         }
     };
 
-    const handleRentedChange = async (propertyId:string) => {
+    const markAsAvailable = async (propertyId: string) => {
+        try {
+            await api.put('/api/rentals/user/editListing', {
+                id: propertyId,
+                rented: false,
+            });
+        } catch (error) {
+            console.error("Error marking as available:", error);
+        }
+    };
+
+    const handleRentedChange = async (propertyId: string) => {
         await markAsRented(propertyId || '');
-        onRentedChange()
-    }
+        onRentedChange();
+    };
+
+    const handleAvailableChange = async (propertyId: string) => {
+        await markAsAvailable(propertyId || '');
+        onRentedChange();
+    };
+
+    const handleDeleteListing = async () => {
+        if (!propertyId) return;
+        try {
+            await api.delete(`/api/rentals/${propertyId}`);
+            setIsDeleteModalOpen(false);
+            onRentedChange();
+        } catch (error) {
+            console.error("Failed to delete listing:", error);
+        }
+    };
 
     useEffect(() => {
-        setIsClient(true); // Ensure it only renders on the client
-
+        setIsClient(true);
         if (!carouselApi) return;
-
         setCount(carouselApi.scrollSnapList().length);
         setCurrent(carouselApi.selectedScrollSnap() + 1);
 
@@ -63,69 +86,105 @@ export default function ManageLIstingCard({
         });
     }, [carouselApi]);
 
-    if (!isClient) return null; // Prevent SSR mismatch
+    if (!isClient) return null;
 
     return (
-        <div className={`relative cursor-pointer max-w-sm rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white ${isRented && 'hidden'}`}>
-            <Carousel setApi={setCarouselApi} className="relative w-full">
-                <CarouselContent>
-                    {images.map((src, idx) => (
-                        <CarouselItem key={idx} className="h-[16rem] w-[21.875rem]">
-                            <Image
-                                src={src}
-                                alt={`Slide ${idx}`}
-                                width={350}
-                                height={266}
-                                className="w-full h-full object-cover"
-                            />
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                {/* Dots Indicator */}
-                <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
-                    {images.map((_, idx) => (
-                        <span
-                            key={idx}
-                            className={`h-1 w-1.5 rounded-full transition-all duration-300 
-                            ${current === idx + 1 ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
-                        />
-                    ))}
-                </div>
-            </Carousel>
+        <>
+            <div className="relative cursor-pointer max-w-sm rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white">
+                {/* Carousel */}
+                <Carousel setApi={setCarouselApi} className="relative w-full">
+                    <CarouselContent>
+                        {images.map((src, idx) => (
+                            <CarouselItem key={idx} className="h-[16rem] w-[21.875rem]">
+                                <Image
+                                    src={src}
+                                    alt={`Slide ${idx}`}
+                                    width={350}
+                                    height={266}
+                                    className="w-full h-full object-cover"
+                                />
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
 
-            {/* Property Info */}
-            <div className="py-5 px-4">
-                <div className="flex justify-between items-center">
-                    <h2 className="font-medium text-[#2C3C4E] text-sm">{address}</h2>
-                    <p className="font-medium text-[#2C3C4E] text-sm">
-                        ${price}<span className="font-light text-xs">/month</span>
+                    {/* Dots */}
+                    <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
+                        {images.map((_, idx) => (
+                            <span
+                                key={idx}
+                                className={`h-1 w-1.5 rounded-full transition-all duration-300 
+                  ${current === idx + 1 ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
+                            />
+                        ))}
+                    </div>
+                </Carousel>
+
+                {/* Info */}
+                <div className="py-5 px-4">
+                    <div className="flex justify-between items-center">
+                        <h2 className="font-medium text-[#2C3C4E] text-sm">{address}</h2>
+                        <p className="font-medium text-[#2C3C4E] text-sm">
+                            ${price}<span className="font-light text-xs">/month</span>
+                        </p>
+                    </div>
+                    <p className="mt-1 text-[0.75rem] text-[#2C3C4E] flex flex-row items-center">
+                        <Image
+                            src={'/icons/calender.svg'}
+                            alt="calender"
+                            height={12}
+                            width={12}
+                            className="mr-2"
+                        />
+                        {new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                     </p>
                 </div>
-                <p className="mt-1 text-[0.75rem] text-[#2C3C4E] flex flex-row items-center">
+
+                {/* Delete Button */}
+                <button
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    className={`absolute top-4 right-4 flex items-center justify-center h-7 w-7 bg-white p-1.5 rounded-full shadow-md transition-transform active:scale-95`}
+                >
                     <Image
-                        src={'/icons/calender.svg'}
-                        alt="calender"
-                        height={12}
-                        width={12}
-                        className="mr-2"
+                        alt="Delete Property"
+                        src="/icons/fi-sr-trash.svg"
+                        width={20}
+                        height={20}
                     />
-                    {new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
-                </p>
+                </button>
+
+                {/* Footer Buttons */}
+                <div className="flex flex-row space-x-2 pb-4 px-4">
+                    {
+                        !isRented ? (
+                            <button
+                                onClick={() => propertyId && handleRentedChange(propertyId)}
+                                className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
+                                Mark as rented
+                            </button>
+                        ) : (
+                            <button
+                                className="py-2 w-full px-6 bg-[#2C3C4E] border text-[#E3E2E0] text-sm font-normal rounded-full"
+                                onClick={() => propertyId && handleAvailableChange(propertyId)}
+                            >
+                                Mark as available
+                            </button>
+                        )
+                    }
+
+                    <button
+                        onClick={onEditListing}
+                        className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
+                        Edit Listing
+                    </button>
+                </div>
             </div>
 
-
-            <div className="flex flex-row space-x-2 pb-4 px-4">
-                <button
-                    onClick={() => propertyId && handleRentedChange(propertyId)}
-                    className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
-                    Mark as rented
-                </button>
-                <button
-                    onClick={onEditListing}
-                    className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
-                    Edit Listing
-                </button>
-            </div>
-        </div>
+            {/* Delete Confirmation Modal */}
+            <DeleteListingModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteListing}
+            />
+        </>
     );
 }

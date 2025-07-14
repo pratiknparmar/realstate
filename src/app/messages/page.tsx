@@ -88,6 +88,10 @@ export default function ChatList() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isProfileComplete, setIsProfileComplete] = useState<boolean>(true);
 
+  type ChatFilter = "all" | "starred" | "unread";
+
+const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
+
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -249,71 +253,57 @@ export default function ChatList() {
   }, []);
   // Fetch chats function
   // Fetch chats function
-  const fetchChats = async (retryCount = 0) => {
-    if (!currentUserId) return;
+const fetchChats = async (retryCount = 0) => {
+  if (!currentUserId) return;
 
-    try {
-      setLoading(true);
-      console.log(`[${new Date().toISOString()}] Fetching chats for user: ${currentUserId}`);
+  try {
+    setLoading(true);
 
-      // Only include filter params if filters have been applied
-      let url = '/api/chats';
-      const params = new URLSearchParams();
+    let url = '/api/chats';
+    const params = new URLSearchParams();
 
-      if (isFilterApplied) {
-        if (gender !== 'any') {
-          params.append('gender', gender);
-        }
-
-        if (languages.length > 0) {
-          params.append('languages', languages.join(','));
-        }
-
-        if (sortBy) {
-          params.append('sortBy', sortBy);
-        }
-
-        if (params.toString()) {
-          url += `?${params.toString()}`;
-        }
-      }
-
-      const response = await api.get(url, {
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache',
-          'Expires': '0'
-        }
-      });
-
-      console.log(`[${new Date().toISOString()}] Chats received: ${response.data.data.length}`);
-
-      if (response.data.success) {
-        // Update the chats state
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const updatedChats = response.data.data.map((chat: any) => {
-          return {
-            ...chat,
-            starred: chat.isStarred || false
-          };
-        });
-        setChats(updatedChats);
-
-        // Update the result count in Redux
-        dispatch(setResultsCount(response.data.data.length));
-      }
-    } catch (error) {
-      console.error(`[${new Date().toISOString()}] Error fetching chats:`, error);
-
-      // Retry logic
-      if (retryCount < 3) {
-        console.log(`Retrying fetchChats (${retryCount + 1}/3)...`);
-        setTimeout(() => fetchChats(retryCount + 1), 2000);
-      }
-    } finally {
-      setLoading(false);
+    if (isFilterApplied) {
+      if (gender !== 'any') params.append('gender', gender);
+      if (languages.length > 0) params.append('languages', languages.join(','));
+      if (sortBy) params.append('sortBy', sortBy);
+      if (params.toString()) url += `?${params.toString()}`;
     }
-  };
+
+    const response = await api.get(url, {
+      headers: {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      },
+    });
+
+    if (response.data.success) {
+      let updatedChats: Chat[] = response.data.data.map((chat: Chat) => ({
+        ...chat,
+        starred: chat.isStarred || false,
+      }));
+
+      // Apply client-side filter
+      if (chatFilter === "starred") {
+        updatedChats = updatedChats.filter(chat => chat.starred);
+      } else if (chatFilter === "unread") {
+        updatedChats = updatedChats.filter(chat => chat.unreadCount > 0);
+      }
+
+      setChats(updatedChats);
+      dispatch(setResultsCount(updatedChats.length));
+    }
+  } catch (error) {
+    console.error("Error fetching chats:", error);
+    if (retryCount < 3) {
+      setTimeout(() => fetchChats(retryCount + 1), 2000);
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
 
 
@@ -327,22 +317,21 @@ export default function ChatList() {
 
   // Polling mechanism for chats
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!currentUserId) return;
+useEffect(() => {
+  if (!currentUserId) return;
 
-    // Initial fetch
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    fetchChats();
+  fetchChats();
 
-    // Set up polling every 15 seconds
-    const interval = setInterval(() => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+  const interval = setInterval(() => {
+    if (chatFilter === "all") {
       fetchChats();
-    }, 15000);
+    }
+  }, 15000);
 
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUserId, isFilterApplied, gender, languages, sortBy]);
+  return () => clearInterval(interval);
+}, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter]);
+
+
 
   // Fetch messages when selecting a chat
   const handleChatClick = async (chat: Chat) => {
@@ -429,6 +418,14 @@ export default function ChatList() {
       console.error('Error toggling star status:', error);
     }
   };
+
+const handleStarChats = () => {
+  setChatFilter(prev => prev === "starred" ? "all" : "starred");
+};
+
+const handleUnreadChats = () => {
+  setChatFilter(prev => prev === "unread" ? "all" : "unread");
+};
 
   const handleSendMessage = async () => {
     if ((!messageInput.trim() && !imageFile) || !selectedChat) return;
@@ -776,9 +773,9 @@ export default function ChatList() {
               // CHAT LIST VIEW
               <div className="flex flex-col h-screen">
                 {/* Fixed Header */}
-                <header className="flex-none">
-                  <MessagesNavbar />
-                </header>
+                {<header className="flex-none">
+                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} />
+                </header>}
 
                 {/* Chat List - Scrollable Area */}
                 <div className="flex-1 overflow-y-auto bg-white mt-5 rounded-t-3xl">

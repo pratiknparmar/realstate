@@ -1,6 +1,8 @@
 "use client";
 
 import { Menu as MenuIcon } from "lucide-react";
+import { useEffect } from "react";
+import api from "@/lib/axios";
 import { Inter, Knewave } from "next/font/google";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,7 +19,12 @@ const inter = Inter({
 });
 const knewave = Knewave({ weight: "400", subsets: ["latin"] });
 
-export default function MessagesNavbar() {
+interface MessagesNavbarProps{
+  handleStarChats?: () => void;
+  handleUnreadChats?:()=>void;
+}
+
+export default function MessagesNavbar( {handleStarChats,handleUnreadChats}: MessagesNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -57,6 +64,25 @@ export default function MessagesNavbar() {
     setShowLogoutModal(false);
   };
 
+  const [listingLength, setListingsLength] = useState(0);
+  const [, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        const response = await api.get('/api/rentals/user/mylistings');
+        console.log(response);
+        setListingsLength(response.data.data.length || 0);
+      } catch (error) {
+        console.error('Failed to fetch listings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, []);
+
   return (
     <nav className={`sticky w-full top-0 z-10 bg-[#1c1c1c] text-white ${inter.className}`}>
       {/* MOBILE VIEW (remains unchanged) */}
@@ -78,26 +104,45 @@ export default function MessagesNavbar() {
               className="ml-3 flex-1 border-none outline-none bg-transparent text-[14px] text-white font-light tracking-[-0.3px] placeholder:text-white"
             />
           </div>
-          <div className="relative flex-shrink-0">
-            <button
-              onClick={() => setShowMobileFilterModal(true)}
-              className={`h-11 w-11 rounded-full flex items-center justify-center relative ${compositeCount > 0 ? "bg-[#0A84FF]" : "bg-[#353537]"
-                }`}
-            >
-              <Image
-                src="/icons/mobileslider.svg"
-                alt="Slider Icon"
-                width={15}
-                height={12}
-              />
-              {compositeCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {compositeCount}
-                </span>
-              )}
-            </button>
-          </div>
+          {listingLength > 0 &&
+            <div className={`relative flex-shrink-0`}>
+              <button
+                onClick={() => setShowMobileFilterModal(true)}
+                className={`h-11 w-11 rounded-full flex items-center justify-center relative ${compositeCount > 0 ? "bg-[#0A84FF]" : "bg-[#353537]"
+                  }`}
+              >
+                <Image
+                  src="/icons/mobileslider.svg"
+                  alt="Slider Icon"
+                  width={15}
+                  height={12}
+                />
+                {compositeCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {compositeCount}
+                  </span>
+                )}
+              </button>
+            </div>}
         </div>
+        {listingLength > 0 ? <div className="flex items-center space-x-5">
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all">
+            Renter
+          </button>
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all">
+            Landlord
+          </button>
+        </div> : <div className="flex items-center space-x-5">
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          onClick={()=>handleStarChats?.()}
+          >
+            Star messages
+          </button>
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          onClick={()=>handleUnreadChats?.()}>
+            Unread
+          </button>
+        </div>}
       </div>
 
       <LanguageFilterModal
