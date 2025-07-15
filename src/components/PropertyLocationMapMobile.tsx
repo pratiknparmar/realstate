@@ -30,6 +30,36 @@ type Props = {
   }[];
 };
 
+const airbnbMapStyle = [
+  {
+    featureType: "poi",
+    elementType: "labels.text",
+    stylers: [{ visibility: "on" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "geometry",
+    stylers: [{ color: "#c5e1a5" }],
+  },
+  {
+    featureType: "administrative.locality",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#333333" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry",
+    stylers: [{ color: "#f5f5f5" }],
+  },
+  {
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#b3e5fc" }],
+  },
+];
+
+
+
 export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
@@ -156,6 +186,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
           fullscreenControl: true,
           zoomControl: true,
           gestureHandling: 'greedy',
+          styles: airbnbMapStyle
         }}
         onGoogleApiLoaded={handleMapLoad}
         yesIWantToUseGoogleMapApiInternals
@@ -168,7 +199,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
               show={activeId === property._id && !close}
               onClick={() => {
                 setClose(prev => !prev);
-                setActiveId( property._id);
+                setActiveId(property._id);
                 setDragDownAndClose(prev => !prev);
 
                 if (mapRef.current) {

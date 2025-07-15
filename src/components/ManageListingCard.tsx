@@ -158,12 +158,12 @@ export default function ManageLIstingCard({
                         !isRented ? (
                             <button
                                 onClick={() => propertyId && handleRentedChange(propertyId)}
-                                className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
+                                className="py-2 w-full px-2 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
                                 Mark as rented
                             </button>
                         ) : (
                             <button
-                                className="py-2 w-full px-6 bg-[#2C3C4E] border text-[#E3E2E0] text-sm font-normal rounded-full"
+                                className="py-2 w-full px-2 bg-[#2C3C4E] border text-[#E3E2E0] text-sm font-normal rounded-full"
                                 onClick={() => propertyId && handleAvailableChange(propertyId)}
                             >
                                 Mark as available
@@ -174,7 +174,7 @@ export default function ManageLIstingCard({
                     <button
                         onClick={onEditListing}
                         className="py-2 w-full px-6 border-[#E3E2E0] border text-[#2C3C4E] text-sm font-normal rounded-full">
-                        Edit Listing
+                        Edit listing
                     </button>
                 </div>
             </div>
