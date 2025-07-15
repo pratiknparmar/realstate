@@ -365,7 +365,6 @@ export default function ChatList() {
         );
 
         // Scroll to the bottom after messages load
-        setTimeout(scrollToBottom, 100);
       }
     } catch (error) {
       console.error("Error fetching chat details:", error);
@@ -392,7 +391,12 @@ export default function ChatList() {
 
   // Scroll to bottom when messages change
   useEffect(() => {
-    scrollToBottom();
+    // Slight delay to allow DOM and images to render
+    const timeout = setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+
+    return () => clearTimeout(timeout);
   }, [messages]);
 
   const handleBackClick = () => {
@@ -659,71 +663,65 @@ export default function ChatList() {
                 {/* Messages Area - ONLY THIS PART SCROLLS */}
                 <div className="flex-1 overflow-y-auto rounded-t-3xl bg-white">
                   <div className="p-5 flex flex-col">
-                    {loading ? (
-                      <div className="flex items-center justify-center p-4">
-                        <p>Loading messages...</p>
-                      </div>
-                    ) : (
-                      <>
-                        {messages.map((message) => (
+                    <>
+                      {messages.map((message) => (
+                        <div
+                          key={message._id}
+                          className={`mb-3 ${message.sender._id === currentUserId ? "self-end text-right ml-auto" : "self-start text-left mr-auto"}`}
+                        >
                           <div
-                            key={message._id}
-                            className={`mb-3 ${message.sender._id === currentUserId ? "self-end text-right ml-auto" : "self-start text-left mr-auto"}`}
+                            className={`max-w-64 p-3 ${message.sender._id === currentUserId
+                              ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
+                              : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
+                              }`}
                           >
-                            <div
-                              className={`max-w-64 p-3 ${message.sender._id === currentUserId
-                                ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
-                                : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
-                                }`}
+                            <p
+                              className={`${message.sender._id === currentUserId
+                                ? 'text-white font-medium'
+                                : 'text-[#2C3C4E] font-normal'
+                                } font-inter text-sm leading-relaxed max-w-64 max-w-64 break-words overflow-wrap`}
                             >
-                              <p
-                                className={`${message.sender._id === currentUserId
-                                  ? 'text-white font-medium'
-                                  : 'text-[#2C3C4E] font-normal'
-                                  } font-inter text-sm leading-relaxed max-w-64 max-w-64 break-words overflow-wrap`}
-                              >
-                                {message.content}
-                              </p>
-                              {message.image && (
-                                <Image
-                                  src={message.image}
-                                  alt="Attachment"
-                                  width={200}
-                                  height={150}
-                                  className="mt-2 rounded-md"
-                                />
-                              )}
-                            </div>
-                            <span
-                              className="text-xs"
-                              style={{
-                                fontSize: "12px",
-                                color: "rgba(44, 60, 78, 0.80)",
-                                fontFamily: "Inter",
-                                fontWeight: 400,
-                                lineHeight: "194%",
-                                display: "block",
-                              }}
-                            >
-                              {new Date(message.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </span>
+                              {message.content}
+                            </p>
+                            {message.image && (
+                              <Image
+                                src={message.image}
+                                alt="Attachment"
+                                width={200}
+                                height={150}
+                                className="mt-2 rounded-md"
+                              />
+                            )}
                           </div>
-                        ))}
+                          <span
+                            className="text-xs"
+                            style={{
+                              fontSize: "12px",
+                              color: "rgba(44, 60, 78, 0.80)",
+                              fontFamily: "Inter",
+                              fontWeight: 400,
+                              lineHeight: "194%",
+                              display: "block",
+                            }}
+                          >
+                            {new Date(message.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      ))}
 
-                        {imagePreview && (
-                          <div className="w-full max-w-xs mx-auto my-4 relative">
-                            <div className="relative">
-                              <Image src={imagePreview} alt="Selected image" width={300} height={200} className="rounded-lg w-full h-auto" />
-                              <button onClick={handleRemoveImage} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black bg-opacity-60 text-white flex items-center justify-center">
-                                ×
-                              </button>
-                            </div>
+                      {imagePreview && (
+                        <div className="w-full max-w-xs mx-auto my-4 relative">
+                          <div className="relative">
+                            <Image src={imagePreview} alt="Selected image" width={300} height={200} className="rounded-lg w-full h-auto" />
+                            <button onClick={handleRemoveImage} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black bg-opacity-60 text-white flex items-center justify-center">
+                              ×
+                            </button>
                           </div>
-                        )}
+                        </div>
+                      )}
 
-                        <div ref={messagesEndRef} />
-                      </>
-                    )}
+                      <div ref={messagesEndRef} />
+                    </>
                   </div>
                 </div>
 
@@ -790,7 +788,7 @@ export default function ChatList() {
               <div className="flex flex-col h-screen">
                 {/* Fixed Header */}
                 {<header className="flex-none">
-                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats}/>
+                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} />
                 </header>}
 
                 {/* Chat List - Scrollable Area */}
