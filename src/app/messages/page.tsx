@@ -89,8 +89,10 @@ export default function ChatList() {
   const [isProfileComplete, setIsProfileComplete] = useState<boolean>(true);
 
   type ChatFilter = "all" | "starred" | "unread";
+  type RoleFilter = "all" | "landlord" | "renter";
 
-const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
+  const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
 
   useEffect(() => {
@@ -253,55 +255,61 @@ const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
   }, []);
   // Fetch chats function
   // Fetch chats function
-const fetchChats = async (retryCount = 0) => {
-  if (!currentUserId) return;
+  const fetchChats = async (retryCount = 0) => {
+    if (!currentUserId) return;
 
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    let url = '/api/chats';
-    const params = new URLSearchParams();
+      let url = '/api/chats';
+      const params = new URLSearchParams();
 
-    if (isFilterApplied) {
-      if (gender !== 'any') params.append('gender', gender);
-      if (languages.length > 0) params.append('languages', languages.join(','));
-      if (sortBy) params.append('sortBy', sortBy);
-      if (params.toString()) url += `?${params.toString()}`;
-    }
-
-    const response = await api.get(url, {
-      headers: {
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-      },
-    });
-
-    if (response.data.success) {
-      let updatedChats: Chat[] = response.data.data.map((chat: Chat) => ({
-        ...chat,
-        starred: chat.isStarred || false,
-      }));
-
-      // Apply client-side filter
-      if (chatFilter === "starred") {
-        updatedChats = updatedChats.filter(chat => chat.starred);
-      } else if (chatFilter === "unread") {
-        updatedChats = updatedChats.filter(chat => chat.unreadCount > 0);
+      if (isFilterApplied) {
+        if (gender !== 'any') params.append('gender', gender);
+        if (languages.length > 0) params.append('languages', languages.join(','));
+        if (sortBy) params.append('sortBy', sortBy);
+        if (params.toString()) url += `?${params.toString()}`;
       }
 
-      setChats(updatedChats);
-      dispatch(setResultsCount(updatedChats.length));
+      const response = await api.get(url, {
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      });
+
+      if (response.data.success) {
+        let updatedChats: Chat[] = response.data.data.map((chat: Chat) => ({
+          ...chat,
+          starred: chat.isStarred || false,
+        }));
+
+        // Apply client-side filter
+        if (chatFilter === "starred") {
+          updatedChats = updatedChats.filter(chat => chat.starred);
+        } else if (chatFilter === "unread") {
+          updatedChats = updatedChats.filter(chat => chat.unreadCount > 0);
+        }
+        if (roleFilter === "landlord") {
+          updatedChats = updatedChats.filter(chat => chat.rentalProperty?.listedBy._id === currentUserId);
+        } else if (roleFilter === "renter") {
+          updatedChats = updatedChats.filter(chat => chat.rentalProperty?.listedBy._id !== currentUserId);
+        }
+
+
+        setChats(updatedChats);
+        dispatch(setResultsCount(updatedChats.length));
+      }
+    } catch (error) {
+      console.error("Error fetching chats:", error);
+      if (retryCount < 3) {
+        setTimeout(() => fetchChats(retryCount + 1), 2000);
+      }
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    console.error("Error fetching chats:", error);
-    if (retryCount < 3) {
-      setTimeout(() => fetchChats(retryCount + 1), 2000);
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
 
 
@@ -317,19 +325,19 @@ const fetchChats = async (retryCount = 0) => {
 
   // Polling mechanism for chats
   // eslint-disable-next-line react-hooks/exhaustive-deps
-useEffect(() => {
-  if (!currentUserId) return;
+  useEffect(() => {
+    if (!currentUserId) return;
 
-  fetchChats();
+    fetchChats();
 
-  const interval = setInterval(() => {
-    if (chatFilter === "all") {
-      fetchChats();
-    }
-  }, 15000);
+    const interval = setInterval(() => {
+      if (chatFilter === "all") {
+        fetchChats();
+      }
+    }, 15000);
 
-  return () => clearInterval(interval);
-}, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter]);
+    return () => clearInterval(interval);
+  }, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter]);
 
 
 
@@ -419,13 +427,21 @@ useEffect(() => {
     }
   };
 
-const handleStarChats = () => {
-  setChatFilter(prev => prev === "starred" ? "all" : "starred");
-};
+  const handleStarChats = () => {
+    setChatFilter(prev => prev === "starred" ? "all" : "starred");
+  };
 
-const handleUnreadChats = () => {
-  setChatFilter(prev => prev === "unread" ? "all" : "unread");
-};
+  const handleUnreadChats = () => {
+    setChatFilter(prev => prev === "unread" ? "all" : "unread");
+  };
+  const handleRenterChats = () => {
+    console.log("renter")
+    setRoleFilter(prev => prev === "renter" ? "all" : "renter");
+  };
+  const handleLandlordChats = () => {
+    console.log("lord")
+    setRoleFilter(prev => prev === "landlord" ? "all" : "landlord");
+  };
 
   const handleSendMessage = async () => {
     if ((!messageInput.trim() && !imageFile) || !selectedChat) return;
@@ -588,7 +604,7 @@ const handleUnreadChats = () => {
           )}
 
           {/* Mobile View */}
-          <div className="md:hidden flex flex-col h-screen bg-[#1c1c1c]">
+          <div className="md:hidden flex flex-col bg-[#1c1c1c]" style={{ height: "100dvh" }}>
             {selectedChat ? (
               // CHAT CONVERSATION VIEW - FIXED LAYOUT
               <div className="flex flex-col h-screen">
@@ -774,7 +790,7 @@ const handleUnreadChats = () => {
               <div className="flex flex-col h-screen">
                 {/* Fixed Header */}
                 {<header className="flex-none">
-                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} />
+                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats}/>
                 </header>}
 
                 {/* Chat List - Scrollable Area */}

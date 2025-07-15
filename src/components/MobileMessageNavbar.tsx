@@ -19,12 +19,14 @@ const inter = Inter({
 });
 const knewave = Knewave({ weight: "400", subsets: ["latin"] });
 
-interface MessagesNavbarProps{
+interface MessagesNavbarProps {
   handleStarChats?: () => void;
-  handleUnreadChats?:()=>void;
+  handleUnreadChats?: () => void;
+  handleRenterChats?: () => void;
+  handleLandlordChats?: () => void;
 }
 
-export default function MessagesNavbar( {handleStarChats,handleUnreadChats}: MessagesNavbarProps) {
+export default function MessagesNavbar({ handleStarChats, handleUnreadChats, handleRenterChats, handleLandlordChats }: MessagesNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -126,20 +128,22 @@ export default function MessagesNavbar( {handleStarChats,handleUnreadChats}: Mes
             </div>}
         </div>
         {listingLength > 0 ? <div className="flex items-center space-x-5">
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all">
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+            onClick={() => handleRenterChats?.()}>
             Renter
           </button>
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all">
+          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+            onClick={() => handleLandlordChats?.()}>
             Landlord
           </button>
         </div> : <div className="flex items-center space-x-5">
           <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
-          onClick={()=>handleStarChats?.()}
+            onClick={() => handleStarChats?.()}
           >
             Star messages
           </button>
           <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
-          onClick={()=>handleUnreadChats?.()}>
+            onClick={() => handleUnreadChats?.()}>
             Unread
           </button>
         </div>}
