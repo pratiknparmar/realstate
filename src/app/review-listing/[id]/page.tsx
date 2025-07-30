@@ -503,20 +503,18 @@ export default function ShowListing() {
                         </div>
 
                         {/* Walking distance to */}
-                        <div>
+                        {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 && <div>
                             <h2 className="font-semibold text-lg mb-2">
                                 Walking distance to:
                             </h2>
                             <ul className="list-disc list-inside space-y-1">
-                                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
+                                {
                                     property.walkingDistanceTo.map((item, idx) => (
                                         <li key={idx}>{item}</li>
                                     ))
-                                ) : (
-                                    <li>No information available</li>
-                                )}
+                                }
                             </ul>
-                        </div>
+                        </div>}
                     </div>
 
                     {/* Right side: Message-sending card */}
@@ -677,7 +675,7 @@ export default function ShowListing() {
                         </div>
 
                         {/* Walking Distance */}
-                        <div className="mt-4">
+                        {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 && <div className="mt-4">
                             <h3 className="text-base mt-5 mb-4 font-semibold">Walking distance to:</h3>
                             <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
                                 {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
@@ -688,7 +686,7 @@ export default function ShowListing() {
                                     <li>No information available</li>
                                 )}
                             </ul>
-                        </div>
+                        </div>}
                         <hr className="mt-5 mb-4 w-[90vw]" />
 
                         <div className="bg-white p-2 rounded-md w-full max-w-md">

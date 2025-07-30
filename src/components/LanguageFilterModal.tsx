@@ -98,7 +98,7 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
                       onClick={() => handleSetGender(genderOption.toLowerCase())}
                       className={`border rounded-full px-6 py-2 text-sm transition flex-1 ${
                         gender === genderOption.toLowerCase()
-                          ? "bg-white border-gray-300 text-gray-700 font-medium"
+                          ? "bg-blue-500 border-gray-300 text-white font-medium"
                           : "border-gray-200 text-gray-500"
                       }`}
                     >
@@ -139,7 +139,7 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
                   onClick={() => handleSetSortBy("star")}
                   className={`border rounded-full px-6 py-2 text-sm transition ${
                     sortBy === "star"
-                      ? "bg-white border-gray-300 text-gray-700 font-medium"
+                      ? "bg-blue-500 border-gray-300 text-white font-medium"
                       : "border-gray-200 text-gray-500"
                   }`}
                 >

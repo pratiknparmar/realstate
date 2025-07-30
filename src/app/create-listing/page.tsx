@@ -99,9 +99,9 @@ export default function CreateListing() {
                         <div className="h-8 w-8" />
                     </div>
                     {/* Heading text */}
-                    <div className="mt-6 text-4xl font-semibold w-full">
-                        It&apos;s easy to publish
-                        <br />
+                    <div className="mt-6 text-3xl font-semibold w-full">
+                        It&apos;s easy to <br />
+                         publish
                         your listing.
                     </div>
                 </div>

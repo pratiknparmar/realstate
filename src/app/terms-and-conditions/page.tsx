@@ -1,163 +1,145 @@
 import React from 'react';
 
-const TermsPage = () => {
+export default function TermsAndConditions() {
   return (
-    <div className="max-w-4xl mx-auto p-6 text-gray-800 leading-relaxed space-y-6">
-      <header className="text-center mb-8">
-        <h1 className="text-4xl font-extrabold">Find My Rentals</h1>
-        <h2 className="text-2xl font-bold mt-2">Terms and Conditions</h2>
-      </header>
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto px-6">
+        <div className="bg-white rounded-lg shadow-sm p-8">
+          <h1 className="text-4xl font-bold mb-8 text-center">Find My Rentals</h1>
+          
+          <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center border-b-2 border-gray-200 pb-4">TERMS AND CONDITIONS</h2>
+      
+          <div className="prose max-w-none mb-8">
+            <p className="text-lg text-gray-700 leading-relaxed mb-4">These Terms and Conditions of Use ("Terms") constitute a legally binding agreement between you ("you", "your", or "User") and Find My Rentals ("Company", "we", "us", or "our"), a corporation incorporated and existing under the laws of Canada, with respect to your use of the website, mobile application, platform, and associated services (collectively, the "Platform").</p>
+            
+            <p className="text-lg text-gray-700 leading-relaxed">By accessing or using the Platform, you acknowledge that you have read, understood, and agreed to be bound by these Terms, together with our Privacy Policy. If you do not agree to these Terms, you must refrain from accessing or using the Platform.</p>
+          </div>
 
-      <p>
-        These Terms and Conditions of Use (“Terms”) constitute a legally binding agreement between you ("you", "your", or "User") and Find My Rentals ("Company", "we", "us", or "our"), a corporation incorporated and existing under the laws of Canada, with respect to your use of the website, mobile application, platform, and associated services (collectively, the “Platform”).
-      </p>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">PLATFORM OVERVIEW</h3>
+            <p className="text-gray-700 leading-relaxed">The Platform functions as an online marketplace and intermediary service, facilitating the listing of residential rental properties and the connection of individuals seeking shared accommodation in Canada. The Company does not own, manage, lease, or broker any of the properties listed, nor does it act as an agent for any user.</p>
+          </section>
 
-      <p>
-        By accessing or using the Platform, you acknowledge that you have read, understood, and agreed to be bound by these Terms, together with our Privacy Policy. If you do not agree to these Terms, you must refrain from accessing or using the Platform.
-      </p>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">ELIGIBILITY</h3>
+            <p className="text-gray-700 leading-relaxed">Use of the Platform is permitted only to individuals who are at least the age of majority in their province or territory of residence. By accessing the Platform, you represent and warrant that you are legally eligible to contract under applicable law. If you are under the age of majority, you may only use the Platform under the supervision and consent of a parent or legal guardian.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">1. Platform Overview</h3>
-        <p>
-          The Platform functions as an online marketplace and intermediary service, facilitating the listing of residential rental properties and the connection of individuals seeking shared accommodation in Canada. The Company does not own, manage, lease, or broker any of the properties listed, nor does it act as an agent for any user.
-        </p>
-      </section>
-
-      <section>
-        <h3 className="text-xl font-semibold">2. Eligibility</h3>
-        <p>
-          Use of the Platform is permitted only to individuals who are at least the age of majority in their province or territory of residence. By accessing the Platform, you represent and warrant that you are legally eligible to contract under applicable law. If you are under the age of majority, you may only use the Platform under the supervision and consent of a parent or legal guardian.
-        </p>
-      </section>
-
-      <section>
-        <h3 className="text-xl font-semibold">3. User Accounts</h3>
-        <ul className="list-disc list-inside space-y-1">
-          <li><strong>Registration:</strong> You must register for an account with accurate and current information.</li>
-          <li><strong>Security:</strong> You are responsible for maintaining your account security.</li>
-          <li><strong>Restrictions:</strong> You agree not to:
-            <ul className="list-disc list-inside ml-6">
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">USER ACCOUNTS</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">Registration: To access certain features of the Platform, you must register for an account and provide accurate, complete, and current information. You agree to update such information promptly in the event of any changes.</p>
+            <p className="text-gray-700 leading-relaxed mb-3">Security: You are solely responsible for maintaining the confidentiality and security of your login credentials and for all activities conducted through your account.</p>
+            <p className="text-gray-700 leading-relaxed mb-3">Restrictions: You agree not to:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
               <li>Register more than one account per individual;</li>
               <li>Impersonate another person or entity;</li>
-              <li>Use the Platform for unlawful, misleading, or harmful purposes.</li>
+              <li>Use the Platform for any unlawful, misleading, fraudulent, or harmful purpose.</li>
             </ul>
-          </li>
-        </ul>
-      </section>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">4. User Categories</h3>
-        <p>The Platform facilitates interaction among:</p>
-        <ul className="list-disc list-inside ml-4">
-          <li>General Users</li>
-          <li>Listers (Landlords, property managers)</li>
-          <li>Roommate Seekers</li>
-        </ul>
-        <p>We do not verify or endorse user conduct or claims.</p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">USER CATEGORIES</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">The Platform facilitates access and interaction among the following categories of users:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4 mb-4">
+              <li>General Users: Individuals searching for rental properties or shared accommodations;</li>
+              <li>Listers: Landlords, property owners, or property managers posting property listings;</li>
+              <li>Roommate Seekers: Individuals searching for flatmates or co-tenants.</li>
+            </ul>
+            <p className="text-gray-700 leading-relaxed">We do not verify, endorse, or assume responsibility for the conduct, legitimacy, or representations made by any user, including property owners or renters.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">5. Acceptable Use</h3>
-        <p>You agree not to:</p>
-        <ul className="list-disc list-inside ml-4">
-          <li>Submit false or misleading information</li>
-          <li>Post defamatory, obscene, or unlawful material</li>
-          <li>Engage in spamming or phishing</li>
-          <li>Upload malicious code or viruses</li>
-        </ul>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">ACCEPTABLE USE</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">You agree to use the Platform solely in accordance with applicable municipal, provincial, and federal laws, including the residential tenancy legislation in your province or territory of residence and comparable statutes in other provinces or territories. Without limiting the foregoing, you agree that you will not:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+              <li>Submit false, deceptive, or misleading information;</li>
+              <li>Post or transmit defamatory, obscene, discriminatory, or unlawful material;</li>
+              <li>Engage in spamming, phishing, or any unauthorized data collection;</li>
+              <li>Introduce malicious code, viruses, or other harmful material to the Platform.</li>
+            </ul>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">6. User Content and Listings</h3>
-        <ul className="list-disc list-inside space-y-1">
-          <li><strong>Responsibility:</strong> You are solely responsible for all content you upload.</li>
-          <li><strong>License:</strong> You grant us a license to use your content for platform operation.</li>
-          <li><strong>Monitoring:</strong> We may remove content that violates these Terms.</li>
-        </ul>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">USER CONTENT AND LISTINGS</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">Responsibility: All content, including photographs, property descriptions, location information, and any other materials uploaded by you ("User Content"), remains your sole responsibility.</p>
+            <p className="text-gray-700 leading-relaxed mb-3">License: By submitting User Content, you grant the Company a worldwide, non-exclusive, royalty-free, irrevocable license to use, display, reproduce, distribute, and adapt the content for the purposes of operating, promoting, and improving the Platform.</p>
+            <p className="text-gray-700 leading-relaxed">Monitoring: We reserve the right, but not the obligation, to review, edit, or remove any User Content that we, in our sole discretion, deem to be in violation of these Terms or applicable law.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">7. No Agency or Brokerage Relationship</h3>
-        <p>
-          The Company does not act as a real estate broker or agent. All due diligence is the user's responsibility.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">NO AGENCY OR BROKERAGE RELATIONSHIP</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">The Company does not act as a real estate broker, leasing agent, or property manager. The Platform serves solely as a medium through which users may interact. We do not guarantee the validity, legality, or enforceability of any lease, nor do we verify the ownership or condition of listed properties.</p>
+            <p className="text-gray-700 leading-relaxed">All due diligence with respect to any property listing, roommate arrangement, or lease agreement is the responsibility of the respective users.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">8. Payment Services</h3>
-        <p>Payments may be handled by third-party processors. We are not liable for:</p>
-        <ul className="list-disc list-inside ml-4">
-          <li>Transaction failures or processor fees</li>
-          <li>User errors in payment info</li>
-          <li>Disputes between users</li>
-        </ul>
-        <p>Use is subject to processor terms and Canadian financial laws.</p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">PAYMENT SERVICES</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">Where the Platform facilitates payments for listing services, deposits, rent, or other transactions, such payments may be processed by third-party payment processors. The Company disclaims all liability for:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4 mb-4">
+              <li>Transactional failures, chargebacks, or fees imposed by payment processors;</li>
+              <li>Errors arising from incorrect user-entered payment information;</li>
+              <li>Disputes between users regarding financial transactions.</li>
+            </ul>
+            <p className="text-gray-700 leading-relaxed">Use of the payment services is subject to the respective processor's terms and applicable Canadian consumer protection and anti-money laundering laws.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">9. Privacy</h3>
-        <p>
-          Your data is handled in accordance with the Personal Information Protection and Electronic Documents Act (PIPEDA) and our Privacy Policy.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">PRIVACY</h3>
+            <p className="text-gray-700 leading-relaxed">We are committed to protecting your personal information in accordance with the Personal Information Protection and Electronic Documents Act (PIPEDA) and any applicable provincial privacy laws. Please refer to our Privacy Policy for more information on data collection, use, storage, and disclosure.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">10. Limitation of Liability</h3>
-        <p>
-          To the fullest extent permitted by law, we are not liable for:
-        </p>
-        <ul className="list-disc list-inside ml-4">
-          <li>Direct or indirect damages from platform use</li>
-          <li>Conduct or content of other users</li>
-          <li>Rental or lease outcomes</li>
-        </ul>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">LIMITATION OF LIABILITY</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">To the fullest extent permitted under applicable Canadian law, the Company shall not be liable for:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4 mb-4">
+              <li>Any direct, indirect, incidental, consequential, or punitive damages arising from your use of the Platform;</li>
+              <li>The conduct or content of any user;</li>
+              <li>The outcome of any rental, roommate, or lease arrangement.</li>
+            </ul>
+            <p className="text-gray-700 leading-relaxed">Use of the Platform is undertaken entirely at your own risk.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">11. Indemnity</h3>
-        <p>
-          You agree to indemnify the Company against claims arising from your use of the Platform, your content, or your violation of laws or these Terms.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">INDEMNITY</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">You agree to indemnify and hold harmless the Company, its affiliates, directors, officers, employees, and agents from any claims, liabilities, damages, losses, and expenses (including legal fees) arising out of or in connection with:</p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+              <li>Your use of the Platform;</li>
+              <li>Your breach of these Terms or applicable laws;</li>
+              <li>Your content or communications with other users.</li>
+            </ul>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">12. Termination</h3>
-        <p>
-          We may suspend or terminate your account at any time for violations of these Terms or harmful behavior.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">TERMINATION</h3>
+            <p className="text-gray-700 leading-relaxed">The Company reserves the right to suspend, restrict, or terminate your access to the Platform at any time, with or without notice, for conduct that we believe violates these Terms or is otherwise harmful to the Platform, our users, or third parties.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">13. Amendments</h3>
-        <p>
-          These Terms may be updated. Continued use after changes indicates acceptance.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">AMENDMENTS</h3>
+            <p className="text-gray-700 leading-relaxed">These Terms may be amended from time to time at our sole discretion. Updated versions will be posted on the Platform. Continued use of the Platform following such changes constitutes acceptance of the revised Terms.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">14. Governing Law and Jurisdiction</h3>
-        <p>
-          These Terms are governed by the laws of Ontario and Canada. Disputes will be handled in Ontario courts.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">GOVERNING LAW AND JURISDICTION</h3>
+            <p className="text-gray-700 leading-relaxed">These Terms shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable therein. Any disputes shall be subject to the exclusive jurisdiction of the courts located in Ontario, Canada.</p>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">15. Contact Information</h3>
-        <p>If you have questions, contact us at:</p>
-        <p>
-          Email: support@findmyrentals.ca<br />
-          Address: 123 Rental Lane, Toronto, Ontario, Canada
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">CONTACT INFORMATION</h3>
+            <p className="text-gray-700 leading-relaxed mb-3">If you have any questions or concerns regarding these Terms, please contact:</p>
+            <div className="bg-gray-50 p-4 rounded-lg border">
+              <p className="text-gray-700 font-medium">Find My Rentals</p>
+              <p className="text-gray-700">Email: </p>
+              <p className="text-gray-700">Address: , Canada</p>
+            </div>
+          </section>
 
-      <section>
-        <h3 className="text-xl font-semibold">16. Grievance Redressal</h3>
-        <p>
-          For complaints or abusive behavior, email us. We aim to respond within 10 business days.
-        </p>
-      </section>
+          <section className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">GRIEVANCE REDRESSAL</h3>
+            <p className="text-gray-700 leading-relaxed">We are committed to resolving user concerns in a timely and effective manner. For complaints or grievances regarding content, misuse, or abusive behavior, please contact us in writing at the email provided above. We will endeavor to respond within ten (10) business days.</p>
+          </section>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default TermsPage;
+}

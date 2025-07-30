@@ -163,7 +163,7 @@ export default function ManageLIstingCard({
                             </button>
                         ) : (
                             <button
-                                className="py-2 w-full px-2 bg-[#2C3C4E] border text-[#E3E2E0] text-sm font-normal rounded-full"
+                                className="py-2 w-full px-2 bg-black border text-[#E3E2E0] text-sm font-normal rounded-full"
                                 onClick={() => propertyId && handleAvailableChange(propertyId)}
                             >
                                 Mark as available

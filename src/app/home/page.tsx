@@ -35,10 +35,10 @@ export default function Home() {
     const router = useRouter();
     const dispatch = useDispatch();
 
-    const isAnyAuthPopupOpen = useSelector((state: RootState) => 
-    selectIsPopupOpen(state, 'onboarding') || 
-    selectIsPopupOpen(state, 'login') || 
-    selectIsPopupOpen(state, 'signup'));
+    const isAnyAuthPopupOpen = useSelector((state: RootState) =>
+        selectIsPopupOpen(state, 'onboarding') ||
+        selectIsPopupOpen(state, 'login') ||
+        selectIsPopupOpen(state, 'signup'));
 
     // State and ref for bottom bar visibility
     const [bottomBarVisible, setBottomBarVisible] = useState(true);
@@ -49,7 +49,7 @@ export default function Home() {
     // State to store navbar height
     const [navbarHeight, setNavbarHeight] = useState(0);
     console.log('Navbar height:', navbarHeight);
-    
+
     // Add state to track initial load
     const [initialLoadComplete, setInitialLoadComplete] = useState(false);
     // Add state to track if device is mobile
@@ -130,7 +130,7 @@ export default function Home() {
         const handleScroll = () => {
             // Only apply scroll effects on mobile
             if (!isMobileView) return;
-            
+
             const currentScrollY = scrollableContent.scrollTop;
 
             // Determine scroll direction
@@ -184,7 +184,7 @@ export default function Home() {
             setInitialLoadComplete(true);
         }
     }, [dispatch, selectedCategory, initialLoadComplete]);
-    
+
     // Fetch properties by category when category changes or when filters are applied
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
@@ -198,7 +198,7 @@ export default function Home() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dispatch, selectedCategory, shouldRefetch, selectedLocation, initialLoadComplete]);
-    
+
     // When location changes, fetch properties filtered by both location and category
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
@@ -211,7 +211,7 @@ export default function Home() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedLocation]);
-    
+
     // When category changes and we have a location filter, refetch properties
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,27 +222,27 @@ export default function Home() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedCategory]);
-    
+
     // Function to fetch properties by location AND category
     const fetchPropertiesByLocationAndCategory = async () => {
         if (!selectedLocation) return;
-        
+
         setIsLoadingLocationProperties(true);
         setLocationError(null);
-        
+
         try {
             // Get the property types for the selected category from our type-safe mapping
             const propertyTypes = categoryToPropertyTypeMap[selectedCategory] || [];
-            
+
             console.log(`Fetching properties for location: ${selectedLocation} and category: ${selectedCategory}`);
             console.log('Property types:', propertyTypes);
-            
+
             // Create params object with location
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const params: any = { 
-                location: selectedLocation 
+            const params: any = {
+                location: selectedLocation
             };
-            
+
             // CRITICAL: Always include property types for the current category
             // This ensures we only get properties of the correct type for this category
             if (propertyTypes.length > 0) {
@@ -252,27 +252,27 @@ export default function Home() {
                     params[`propertyType[${index}]`] = type;
                 });
             }
-            
+
             console.log('Request params:', params);
-            
+
             // Make API call to fetch properties by location AND category
             const response = await axios.get(`${API_BASE_URL}/api/rentals`, { params });
-            
+
             console.log('API Response for location + category:', response.data);
-            
+
             if (response.data && response.data.success) {
                 console.log(`Found ${response.data.count} properties in location: ${selectedLocation} for category: ${selectedCategory}`);
-                
+
                 // Additional safety check: Filter results to ensure they match the current category's property types
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const filteredResults = response.data.data.filter((property: any) => 
+                const filteredResults = response.data.data.filter((property: any) =>
                     propertyTypes.includes(property.propertyType)
                 );
-                
+
                 console.log(`After filtering: ${filteredResults.length} properties match the ${selectedCategory} category`);
-                
+
                 setPropertiesByLocation(filteredResults);
-                
+
                 // If no properties found, set a user-friendly message
                 if (filteredResults.length === 0) {
                     setLocationError(null);
@@ -283,7 +283,7 @@ export default function Home() {
             }
         } catch (error) {
             console.error('Error fetching properties by location and category:', error);
-            
+
             if (axios.isAxiosError(error)) {
                 if (error.response) {
                     console.error('Response status:', error.response.status);
@@ -301,10 +301,10 @@ export default function Home() {
             setIsLoadingLocationProperties(false);
         }
     };
-    
+
     // Get display name for selected category
     const getCategoryDisplayName = (category: CategoryType): string => {
-        switch(category) {
+        switch (category) {
             case 'privateRoom': return 'private rooms';
             case 'apartments': return 'apartments';
             case 'houses': return 'houses';
@@ -313,7 +313,7 @@ export default function Home() {
             default: return 'properties';
         }
     };
-    
+
     // Determine which properties to show - if location is selected, show location-filtered properties
     const displayProperties = selectedLocation ? propertiesByLocation : properties;
     const isLoading = selectedLocation ? isLoadingLocationProperties : status === 'loading';
@@ -337,59 +337,62 @@ export default function Home() {
                 <div
                     ref={whiteContainerRef}
                     style={{
-                        // Apply animation styles only for mobile
                         top: isMobileView && contentDocked ? `${dockPosition}px` : 0,
-                        height: isMobileView && contentDocked ? `calc(100% + ${-dockedTopPosition}px)` : '100%',
-                        // Only apply transition on mobile
-                        transition: isMobileView ? 'all 1s cubic-bezier(0.22, 1, 0.36, 1)' : 'none'
+                        height:
+                            isMobileView && contentDocked
+                                ? `calc(100dvh + ${-dockedTopPosition}px)` // Use 100dvh for better mobile behavior
+                                : '100dvh',
+                        transition: isMobileView ? 'all 1s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+                        overflow: 'hidden', // Important for scroll isolation
                     }}
-                    className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col overflow-hidden
-                        ${contentDocked ? 'z-20 rounded-t-3xl' : 'rounded-t-3xl'}`}
+                    className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col
+      ${contentDocked ? 'z-20' : ''}`}
                 >
                     {/* Scrollable content area */}
                     <div
                         ref={scrollableContentRef}
-                        className="flex-grow overflow-y-auto pb-16 box-border"
+                        className="flex-grow overflow-y-auto pb-16 box-border touch-auto"
+                        style={{
+                            maxHeight: '100%', // fallback
+                            WebkitOverflowScrolling: 'touch',
+                        }}
                     >
                         {isLoading ? (
-                            // Loading state
                             <div className="flex justify-center items-center p-12 h-full">
                                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
                             </div>
                         ) : (
                             <div className="max-w-7xl md:max-w-full mx-auto grid grid-cols-1 p-4 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:px-20 overflow-hidden">
                                 {displayProperties && displayProperties.length > 0 ? (
-                                    // Properties from API
-                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                     displayProperties.map((property: any, index: number) => (
                                         <PropertyCardCarousel
                                             propertyId={property._id}
                                             key={property._id || index}
-                                            images={property.images && property.images.length > 0
-                                                ? property.images
-                                                : ["https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg"]}
-                                            address={property.location || "No address provided"}
+                                            images={
+                                                property.images && property.images.length > 0
+                                                    ? property.images
+                                                    : ['https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg']
+                                            }
+                                            address={property.location || 'No address provided'}
                                             price={property.monthlyPrice || 0}
                                             date={property.startDate ? new Date(property.startDate) : new Date()}
                                             onClick={() => router.push(`/show-listing/${property._id}`)}
                                         />
                                     ))
                                 ) : displayError ? (
-                                    // No properties found with error message
                                     <div className="col-span-full text-center py-12">
                                         <p className="text-lg font-medium">
-                                            {selectedLocation ? 
-                                                `No ${getCategoryDisplayName(selectedCategory)} found in ${selectedLocation}` : 
-                                                "No properties found with these filters"}
+                                            {selectedLocation
+                                                ? `No ${getCategoryDisplayName(selectedCategory)} found in ${selectedLocation}`
+                                                : 'No properties found with these filters'}
                                         </p>
                                         <p className="text-gray-500">
-                                            {selectedLocation ?
-                                                "Try searching for a different location or changing the category" :
-                                                "Try adjusting your filters or selecting a different category"}
+                                            {selectedLocation
+                                                ? 'Try searching for a different location or changing the category'
+                                                : 'Try adjusting your filters or selecting a different category'}
                                         </p>
                                     </div>
                                 ) : (
-                                    // No properties found without error message
                                     <div className="col-span-full text-center py-12">
                                         <p className="text-lg font-medium">No properties found with these filters</p>
                                         <p className="text-gray-500">Try adjusting your filters or selecting a different category</p>
@@ -403,17 +406,17 @@ export default function Home() {
                 {/* Bottom tabs as overlay at the bottom of the screen */}
                 <div
                     style={{
-                        // Only apply transition on mobile
-                        transition: isMobileView ? 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' : 'none' 
+                        transition: isMobileView ? 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
                     }}
                     className={`fixed bottom-0 left-0 right-0 
-                        ${bottomBarVisible || !isMobileView ? 'translate-y-0 z-0' : 'translate-y-full md:translate-y-0'} 
-                        ${isFilterModalOpen ? 'hidden' : 'z-20'} 
-                        ${isAnyAuthPopupOpen ? '-z-50 hidden' : 'z-20'}`}
+      ${bottomBarVisible || !isMobileView ? 'translate-y-0 z-0' : 'translate-y-full md:translate-y-0'} 
+      ${isFilterModalOpen ? 'hidden' : 'z-20'} 
+      ${isAnyAuthPopupOpen ? '-z-50 hidden' : 'z-20'}`}
                 >
                     <MobileBottomTabs />
                 </div>
             </main>
+
         </div>
     );
 }

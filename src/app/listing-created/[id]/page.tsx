@@ -427,37 +427,39 @@ export default function ReviewListing() {
 
                 <div className="flex mt-10 flex-row items-center max-sm:justify-around md:px-60 w-full p-4">
                     {/* Left side: "Description" and "Walking distance to" */}
-                    <div className="space-y-8">
-                        {/* Description */}
-                        <div>
-                            <h2 className="font-semibold text-lg mb-2">Description:</h2>
-                            <ul className="list-disc list-inside space-y-1">
-                                {property.description && property.description.length > 0 ? (
-                                    property.description.map((desc, idx) => (
-                                        <li key={idx}>{desc}</li>
-                                    ))
-                                ) : (
-                                    <li>No description available</li>
-                                )}
-                            </ul>
-                        </div>
+                    {property.description && property.description.length > 0 &&
+                        <div className="space-y-8">
+                            {/* Description */}
+                            <div>
+                                <h2 className="font-semibold text-lg mb-2">Description:</h2>
+                                <ul className="list-disc list-inside space-y-1">
+                                    {property.description && property.description.length > 0 ? (
+                                        property.description.map((desc, idx) => (
+                                            <li key={idx}>{desc}</li>
+                                        ))
+                                    ) : (
+                                        <li>No description available</li>
+                                    )}
+                                </ul>
+                            </div>
 
-                        {/* Walking distance to */}
-                        <div>
-                            <h2 className="font-semibold text-lg mb-2">
-                                Walking distance to:
-                            </h2>
-                            <ul className="list-disc list-inside space-y-1">
-                                {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
-                                    property.walkingDistanceTo.map((item, idx) => (
-                                        <li key={idx}>{item}</li>
-                                    ))
-                                ) : (
-                                    <li>No information available</li>
-                                )}
-                            </ul>
+                            {/* Walking distance to */}
+                            <div>
+                                <h2 className="font-semibold text-lg mb-2">
+                                    Walking distance to:
+                                </h2>
+                                <ul className="list-disc list-inside space-y-1">
+                                    {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 ? (
+                                        property.walkingDistanceTo.map((item, idx) => (
+                                            <li key={idx}>{item}</li>
+                                        ))
+                                    ) : (
+                                        <li>No information available</li>
+                                    )}
+                                </ul>
+                            </div>
                         </div>
-                    </div>
+                    }
 
                     {/* Right side: Action buttons */}
                     <div className="flex flex-col items-start h-60 rounded-2xl w-80 p-5 justify-center bg-[#F4F4F4] space-y-4 md:hidden">
