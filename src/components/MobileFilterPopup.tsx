@@ -1,5 +1,5 @@
 "use client";
-
+import { useEffect , useState } from "react";
 import { applyFilters } from "@/redux/slices/categorySlice";
 import { AnimatePresence, motion } from "framer-motion";
 import { Inter } from "next/font/google";
@@ -28,6 +28,8 @@ interface MobileFilterModalProps {
 
 const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
+  const properties = useSelector((state: RootState) => state.category.properties);
+  const propertyLen = properties.length;
   const {
     selectedStayDuration,
     selectedFilters,
@@ -43,10 +45,15 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
     dispatch(toggleSelectedFilter(filterName));
   };
 
-  const handleClearFilter = () => {
-    dispatch(resetFilters());
-    dispatch(applyFilters())
-  };
+const handleClearFilter = () => {
+  dispatch(resetFilters());
+  dispatch(applyFilters());
+};
+
+useEffect(() => {
+  dispatch(applyFilters());
+}, [selectedStayDuration, selectedFilters, bedrooms, bathrooms, minValue, maxValue, selectedSort]);
+  
 
   return (
     <AnimatePresence>
@@ -92,7 +99,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                     <input
                       type="number"
                       placeholder="Min price"
-                   
+                      defaultValue={0}
                       value={minValue}
                       onChange={(e) => dispatch(setMinValue(e.target.value))}
                       className="w-full placeholder:text-[#2C3C4E] p-2 py-3.5 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
@@ -106,7 +113,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                     </span>
                     <input
                       type="number"
-                      placeholder="Max price"
+                      placeholder="Max Value"
                       value={maxValue}
                       onChange={(e) => dispatch(setMaxValue(e.target.value))}
                       className="w-full p-2  placeholder:text-[#2C3C4E] py-3.5 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
@@ -126,13 +133,13 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                 </label>
                 <div className="flex space-x-3">
                   <SearchDropdown
-                    options={["1 Bedroom", "2 Bedrooms"]}
+                    options={["1 Bedroom", "2 Bedrooms", "3 Bedrooms", "4 Bedrooms", "5 Bedrooms"]}
                     setValue={(val: string) => dispatch(setBedrooms(val))}
                     value={bedrooms}
                     placeholder="Bedrooms"
                   />
                   <SearchDropdown
-                    options={["1 Bathroom", "2 Bathrooms"]}
+                    options={["1 Bathroom", "2 Bathrooms", "3 Bathrooms", "4 Bathrooms", "5 Bathrooms"]}
                     setValue={(val: string) => dispatch(setBathrooms(val))}
                     value={bathrooms}
                     placeholder="Bathroom"
@@ -152,23 +159,23 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                 <div className="flex space-x-3 items-center">
                   <button
                     onClick={() => dispatch(setSelectedStayDuration("lt6"))}
-                    className={`border border-[#2D3D4E] rounded-full px-4 h-fit py-1.5 text-[14px] transition ${selectedStayDuration === "lt6"
+                    className={`border border-[#2D3D4E] rounded-full p-4 text-[14px] transition ${selectedStayDuration === "lt6"
                         ? "bg-[#0A84FF] text-white border-transparent"
                         : "border-[#E3E2E0] text-[#2C3C4E]"
                       }`}
 
                   >
-                    1 - 6 months
+                    Less than 6 months
                   </button>
                   <button
                     onClick={() => dispatch(setSelectedStayDuration("gt6"))}
-                    className={`border border-[#2D3D4E] rounded-full h-fit py-1.5 px-4 text-[14px] transition ${selectedStayDuration === "gt6"
+                    className={`border border-[#2D3D4E] rounded-full h-fit p-4 text-[14px] transition ${selectedStayDuration === "gt6"
                         ? "bg-[#0A84FF] text-white border-transparent"
                         : "border-[#E3E2E0] text-[#2C3C4E]"
                       } `}
 
                   >
-                    6+ months
+                    More than 6 months
                   </button>
                 </div>
               </div>
@@ -187,7 +194,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                     <button
                       key={filter}
                       onClick={() => handleToggleFilter(filter)}
-                      className={`border border-[#2D3D4E] rounded-full px-6 py-2 h-fit text-[14px] transition ${selectedFilters.includes(filter)
+                      className={`border border-[#2D3D4E] rounded-full px-6 py-4 h-fit text-[14px] transition ${selectedFilters.includes(filter)
                           ? "bg-[#0A84FF] text-white border-transparent"
                           : "border-[#E3E2E0] text-[#2C3C4E]"
                         }`}
@@ -210,7 +217,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                 </label>
                 <div className="flex flex-col space-y-3 mt-4">
                   {/* Price: low to high */}
-                  <label className="flex items-center justify-between flex-row-reverse cursor-pointer gap-3">
+                  <label className="flex items-center cursor-pointer gap-3">
                     <input
                       type="radio"
                       name="sort"
@@ -230,7 +237,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                   </label>
 
                   {/* Newest first */}
-                  <label className="flex items-center justify-between flex-row-reverse cursor-pointer gap-3">
+                  <label className="flex items-center cursor-pointer gap-3">
                     <input
                       type="radio"
                       name="sort"
@@ -249,7 +256,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                   </label>
 
                   {/* Most relevant */}
-                  <label className="flex items-center justify-between flex-row-reverse cursor-pointer gap-3">
+                  <label className="flex items-center cursor-pointer gap-3">
                     <input
                       type="radio"
                       name="sort"
@@ -288,7 +295,7 @@ const MobileFilterModal: React.FC<MobileFilterModalProps> = ({ isOpen, onClose }
                   onClose(); // Close the modal after applying filters
                 }}
               >
-                Show Rentals
+                View {propertyLen} rentals
               </button>
             </div>
           </motion.div>

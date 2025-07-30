@@ -36,6 +36,7 @@ export const PropertyLocationMap = ({ property }: Props) => {
   const { address } = property;
 
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [validLocation, setValidLocation] = useState(true);
 
   useEffect(() => {
     const fetchCoordinates = async () => {
@@ -48,15 +49,22 @@ export const PropertyLocationMap = ({ property }: Props) => {
       if (data.status === 'OK') {
         const { lat, lng } = data.results[0].geometry.location;
         setCoords({ lat, lng });
+
       } else {
+        setValidLocation(false)
         console.error('Geocoding failed:', data.status);
+
       }
     };
 
-    fetchCoordinates();
+    if (address && address.trim() !== "") {
+      fetchCoordinates();
+    } else {
+      setValidLocation(false);
+    }
   }, [address]);
 
-  if (!coords) return <div>Loading map...</div>;
+  if (!coords || !validLocation) return <li>No information available</li>;
 
   return (
     <div className="w-full h-[300px] md:h-full md:w-full">

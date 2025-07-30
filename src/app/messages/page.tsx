@@ -87,6 +87,9 @@ export default function ChatList() {
   const [hasSentFirstMessage, setHasSentFirstMessage] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isProfileComplete, setIsProfileComplete] = useState<boolean>(true);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
 
   type ChatFilter = "all" | "starred" | "unread";
   type RoleFilter = "all" | "landlord" | "renter";
@@ -259,18 +262,28 @@ export default function ChatList() {
     if (!currentUserId) return;
 
     try {
-      setLoading(true);
+      setLoading(true)
 
       let url = '/api/chats';
       const params = new URLSearchParams();
+      if (roleFilter === 'landlord' || roleFilter === 'renter') {
+        url = '/api/chats/role';
+        params.append('role', roleFilter);
+      }
 
+
+      // ✅ Append other optional filters
       if (isFilterApplied) {
         if (gender !== 'any') params.append('gender', gender);
         if (languages.length > 0) params.append('languages', languages.join(','));
         if (sortBy) params.append('sortBy', sortBy);
-        if (params.toString()) url += `?${params.toString()}`;
       }
 
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+
+      // 🔁 API Call
       const response = await api.get(url, {
         headers: {
           'Cache-Control': 'no-cache',
@@ -285,18 +298,12 @@ export default function ChatList() {
           starred: chat.isStarred || false,
         }));
 
-        // Apply client-side filter
+        // ✅ Apply client-side filters
         if (chatFilter === "starred") {
           updatedChats = updatedChats.filter(chat => chat.starred);
         } else if (chatFilter === "unread") {
           updatedChats = updatedChats.filter(chat => chat.unreadCount > 0);
         }
-        if (roleFilter === "landlord") {
-          updatedChats = updatedChats.filter(chat => chat.rentalProperty?.listedBy._id === currentUserId);
-        } else if (roleFilter === "renter") {
-          updatedChats = updatedChats.filter(chat => chat.rentalProperty?.listedBy._id !== currentUserId);
-        }
-
 
         setChats(updatedChats);
         dispatch(setResultsCount(updatedChats.length));
@@ -310,8 +317,6 @@ export default function ChatList() {
       setLoading(false);
     }
   };
-
-
 
 
 
@@ -331,13 +336,11 @@ export default function ChatList() {
     fetchChats();
 
     const interval = setInterval(() => {
-      if (chatFilter === "all") {
-        fetchChats();
-      }
+      fetchChats();
     }, 15000);
 
     return () => clearInterval(interval);
-  }, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter]);
+  }, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter, roleFilter]);
 
 
 
@@ -743,7 +746,7 @@ export default function ChatList() {
                       onClick={handleImageClick}
                       disabled={isUploading}
                     >
-                      <Image src="/icons/plusiconsend.svg" alt="add" height={120} width={120} className="w-4 h-4" />
+                      <Image src="/icons/plusicon.svg" alt="add" height={120} width={120} className="w-4 h-4 filter invert" />
                     </button>
                     <input
                       type="text"
@@ -788,7 +791,7 @@ export default function ChatList() {
               <div className="flex flex-col h-screen">
                 {/* Fixed Header */}
                 {<header className="flex-none">
-                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} />
+                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} chatFilter={chatFilter} roleFilter={roleFilter}  />
                 </header>}
 
                 {/* Chat List - Scrollable Area */}

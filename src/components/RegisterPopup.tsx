@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { closePopup, selectIsPopupOpen } from "@/redux/slices/showPopups";
 import { RootState } from "@/redux/store/store";
 import { AnimatePresence, motion } from "framer-motion";
+import toast from "react-hot-toast";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -35,14 +36,55 @@ const SignUpModal: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, { email: email, password: password, fullName: fullName })
-        console.log(response)
+        try {
+            const response = await api.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+                email,
+                password,
+                fullName,
+            });
+            if (response.data.success) {
+                toast("Account created successfully!", {
+                    icon: (
+                        <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full flex items-center justify-center">
+                            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    fillRule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clipRule="evenodd"
+                                />
+                            </svg>
+                        </div>
+                    ),
+                    duration: 3000,
+                    position: "top-center",
+                    style: {
+                        background: "rgba(31,31,33,1)",
+                        color: "#fff",
+                        padding: "12px 16px",
+                        borderRadius: "10px",
+                    },
+                });
 
-        if (response.data.success) {
-            dispatch(closePopup('signup'));
-            router.push(`/home?token=${response.data.token}`);
+                // 👇 Wait for the toast to finish showing before redirecting
+                setTimeout(() => {
+                    dispatch(closePopup("signup"));
+                    router.push(`/home?token=${response.data.token}`);
+                }, 3000); // match the toast duration
+            }
+
+        } catch (err: any) {
+            const message =
+                err?.response?.data?.error ||
+                err?.response?.data?.message ||
+                "Something went wrong.";
+
+            toast.error(message);
+            setError(message);
+            setTimeout(() => setError(""), 3000);
         }
     };
+
+
 
     const handleGoogleLogin = () => {
         console.log("Google login clicked");
@@ -233,13 +275,6 @@ const SignUpModal: React.FC = () => {
 
                             {/* Scrollable Content */}
                             <div className="h-full overflow-y-auto p-6 pt-14">
-                                {/* Error Message */}
-                                {error && (
-                                    <div className="mb-4 p-2 bg-red-100 text-red-700 rounded-md text-sm">
-                                        {error}
-                                    </div>
-                                )}
-
                                 {/* Form */}
                                 <form className="flex flex-col mb-10 space-y-4" onSubmit={handleSubmit}>
                                     <label

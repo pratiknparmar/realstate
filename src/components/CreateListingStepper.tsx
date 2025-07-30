@@ -25,7 +25,7 @@ const CreateListingStepper = ({steps, activeStep, handleBackButton, propertyType
                         
                     </div>
                     {activeStep === 3 ? (<div className='mt-2 text-sm font-normal md:hidden'>Enter the nearest intersection if you <br /> prefer not to share your exact address</div>) : ''}
-                    {activeStep === 3 ? (<div className='mt-2 text-sm font-normal'>Enter the nearest intersection if you prefer not to share your exact address</div>) : ''}
+                    {activeStep === 3 ? (<div className='mt-2 text-sm font-normal hidden md:block'>Enter the nearest intersection if you prefer not to share your exact address</div>) : ''}
                 </h1>
             </div>
         </div>

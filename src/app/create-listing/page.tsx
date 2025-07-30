@@ -66,8 +66,14 @@ const StepItem = ({
                     <span className="font-medium text-sm text-[#2C3C4E] ">{title}</span>
                     <p className="text-xs text-[#2C3C4E]">{description}</p>
                 </div>
-                <div className="w-16 h-16 bg-gray-200 flex items-center justify-center rounded-full">
-                    <Image src={imgSrc} alt={imgAlt} width={150} height={150} />
+                <div className="w-16 h-16 p-1 bg-gray-200 flex items-center justify-center rounded-full overflow-hidden">
+                    <Image
+                        src={imgSrc}
+                        alt={imgAlt}
+                        width={64}
+                        height={64}
+                        className="object-contain"
+                    />
                 </div>
             </div>
         </div>

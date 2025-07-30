@@ -20,13 +20,15 @@ const inter = Inter({
 const knewave = Knewave({ weight: "400", subsets: ["latin"] });
 
 interface MessagesNavbarProps {
+  roleFilter?:string;
+  chatFilter?:string;
   handleStarChats?: () => void;
   handleUnreadChats?: () => void;
   handleRenterChats?: () => void;
   handleLandlordChats?: () => void;
 }
 
-export default function MessagesNavbar({ handleStarChats, handleUnreadChats, handleRenterChats, handleLandlordChats }: MessagesNavbarProps) {
+export default function MessagesNavbar({ handleStarChats, handleUnreadChats, handleRenterChats, handleLandlordChats , chatFilter , roleFilter }: MessagesNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -128,21 +130,21 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
             </div>}
         </div>
         {listingLength > 0 ? <div className="flex items-center space-x-5">
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${roleFilter === 'renter' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleRenterChats?.()}>
             Renter
           </button>
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${roleFilter === 'landlord' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleLandlordChats?.()}>
             Landlord
           </button>
         </div> : <div className="flex items-center space-x-5">
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${chatFilter === 'starred' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleStarChats?.()}
           >
             Star messages
           </button>
-          <button className="bg-[#353537] text-white px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all"
+          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${chatFilter === 'unread' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white'}`}
             onClick={() => handleUnreadChats?.()}>
             Unread
           </button>

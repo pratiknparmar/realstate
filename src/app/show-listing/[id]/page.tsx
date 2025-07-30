@@ -765,24 +765,22 @@ export default function ShowListing() {
                                 What this places offers:
                             </h2>
                             {/* Chips Container */}
-                            <OfferChips features={amenitiesWithIcons} />
+                            {
+                                amenitiesWithIcons.length ? 
+                                    (<OfferChips features={amenitiesWithIcons} />)
+                                    :
+                                    (<h1><li>No information available</li></h1>)
+                            }
                         </div>
-                        <hr className="my-4" />
+                        {/* <hr className="my-4" /> */}
                     </div>
                 </div>
 
                 <div className="px-4 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
+                    <div className="text-sm font-semibold text-[#2C3C4E] py-2">Location</div>
                     {/* Map Placeholder */}
-                    <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
-                        {/* <Image
-                            src={"/icons/mapimg.png"}
-                            alt="map"
-                            height={1000}
-                            width={1000}
-                            className="w-full"
-                        /> */}
+                    <div className="w-full h-30">
                         <PropertyLocationMap
                             property={{
                                 ...property,

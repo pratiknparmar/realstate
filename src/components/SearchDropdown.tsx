@@ -37,9 +37,9 @@ export default function SearchDropdown({
   }, [value]);
 
   // Filter options based on the query.
-  const filteredOptions = options.filter((option) =>
-    option.toLowerCase().includes(query.toLowerCase())
-  );
+  // const filteredOptions = options.filter((option) =>
+  //   option.toLowerCase().includes(query.toLowerCase())
+  // );
 
   return (
     <div ref={containerRef} className="relative w-64">
@@ -59,8 +59,8 @@ export default function SearchDropdown({
       {isOpen && (
         <div className="absolute w-full mt-1 py-3 bg-white border rounded-md z-10">
           <ul className="max-h-40 overflow-y-auto">
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option) => (
+            {options.length > 0 ? (
+              options.map((option) => (
                 <li
                   key={option}
                   className="p-2 hover:bg-gray-200 cursor-pointer"

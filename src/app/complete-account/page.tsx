@@ -1,12 +1,15 @@
 "use client";
-
 import Navbar from "@/components/NavBar";
 import { Inter } from "next/font/google";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dispatch, SetStateAction } from "react";
+import toast from "react-hot-toast";
+import api from "@/lib/axios";
+import axios from "axios";
+import { useRef } from "react";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -21,8 +24,10 @@ interface FormElementsProps {
     selectedLanguages: string[];
     toggleLanguage: (lang: string) => void;
     languages: string[];
+    languageOptions: string[];
     isOpen: boolean;
     setIsOpen: Dispatch<SetStateAction<boolean>>;
+    handleSubmit: (e: React.FormEvent) => void;
 }
 
 // External FormElements Component
@@ -36,7 +41,10 @@ const FormElements = ({
     languages,
     isOpen,
     setIsOpen,
+    languageOptions,
+    handleSubmit
 }: FormElementsProps) => (
+
 
     <>
         {/* Gender Select */}
@@ -61,7 +69,7 @@ const FormElements = ({
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
-                    <option value="Prefer not to disclose">
+                    <option value="prefer-not-to-disclose">
                         Prefer not to disclose
                     </option>
                 </select>
@@ -74,7 +82,7 @@ const FormElements = ({
                 Select the languages that apply
             </label>
             <div className="flex flex-wrap w-full gap-2">
-                {languages.map((lang) => {
+                {languageOptions.map((lang) => {
                     const isSelected = selectedLanguages.includes(lang);
                     return (
                         <button
@@ -110,7 +118,7 @@ const FormElements = ({
         {/* Save Button */}
         <button
             type="button"
-            onClick={() => alert("Profile saved!")}
+            onClick={handleSubmit}
             className="w-2/4 bg-black text-white py-3 rounded-full font-medium hover:bg-gray-900 transition-colors"
         >
             Save
@@ -120,12 +128,130 @@ const FormElements = ({
 
 export default function CompleteProfile() {
     const router = useRouter();
-    const [gender, setGender] = useState("");
-    const [about, setAbout] = useState("");
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+    const [imgUrl, setImgUrl] = useState("")
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const [gender, setGender] = useState("other");
+    const [languages, setLanguages] = useState<string[]>([]);
+    const [about, setAbout] = useState("");
+    const [preview, setPreview] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(false);
 
-    const languages = [
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    // Fetch user details
+    useEffect(() => {
+        const getDetails = async () => {
+            setIsLoading(true);
+            try {
+                const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`);
+                console.log(`\n\n Response from the personal-details${response.data.user}`)
+                if (response.data.success) {
+                    // Initialize form data with user values
+                    setPreview(response.data.user.profilePicture)
+                    setAbout(response.data.user.aboutYou)
+                    setSelectedLanguages(response.data.user.languages)
+                    setGender(response.data.user.gender)
+                }
+            } catch (error) {
+                console.error('Error fetching user details:', error);
+                setError('Failed to load user details. Please try again.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        getDetails();
+    }, []);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+
+        try {
+            // Create a FormData object for sending both text fields and file
+            const formDataToSend = new FormData();
+
+            if(languages.length > 0){
+                languages.forEach((lang) => {
+                formDataToSend.append('languages', lang);
+            });
+            }
+
+            if(about){
+                formDataToSend.append('aboutYou',about)
+            }
+
+            if(gender){
+                formDataToSend.append('gender',gender)
+            }
+
+
+            // Add profile image if selected
+            if (imageFile) {
+                console.log(imageFile)
+                formDataToSend.append('profilePicture', imageFile);
+                console.log(`FormData to send : ${formDataToSend}`)
+            }
+
+            console.log(formDataToSend)
+
+            const response = await api.put(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/auth/update-profile`,
+                formDataToSend,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                }
+            );
+
+            if (response.data.success) {
+                // Show success toast
+                toast("Profile updated successfully!", {
+                    icon: (
+                        <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">
+                            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                        </div>
+                    ),
+                    duration: 3000,
+                    position: "bottom-right",
+                    style: {
+                        background: "rgba(31,31,33,1)",
+                        color: "#fff",
+                    }
+                });
+
+                // Clean up the object URL to avoid memory leaks
+                if (preview) {
+                    URL.revokeObjectURL(preview);
+                }
+                setImageFile(null);
+            } else {
+                setError(response.data.message || 'Failed to update profile');
+            }
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            setError(error.response?.data?.message || 'An error occurred while updating your profile');
+            console.error('Error updating profile:', error);
+        }
+    };
+
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file && file.type.startsWith("image/") && file.size <= 2 * 1024 * 1024) {
+            setImageFile(file);
+            setPreview(URL.createObjectURL(file));
+        } else {
+            toast.error("Invalid image (only images under 2MB allowed)");
+        }
+    };
+
+    const languageOptions = [
         "English",
         "French",
         "Hindi",
@@ -175,22 +301,45 @@ export default function CompleteProfile() {
                     <div className="mt-4 mb-3 flex flex-col items-center">
                         <h2 className="text-xl font-semibold">Complete your profile!</h2>
                         <p className="text-sm text-gray-400 mt-1">Stand out and Shine ✨</p>
+
+                        {/* Image Preview or Placeholder */}
                         <div className="w-20 h-20 rounded-full mt-4 relative flex items-center justify-center">
-                            <Image src={'/icons/personaldetailplaceholder.svg'} alt="placeholder" height={180} width={180} className="object-contain" />
+                            <Image
+                                src={preview || "/icons/personaldetailplaceholder.svg"}
+                                alt="profile"
+                                height={80}
+                                width={80}
+                                className="object-cover rounded-full"
+                            />
+
+                            {/* Add Image Button */}
                             <button
                                 type="button"
+                                onClick={() => fileInputRef.current?.click()}
                                 className="absolute right-0 bottom-0 bg-blue-500 text-white p-1 rounded-full"
                             >
                                 <Image src="/icons/plusicon.svg" alt="Add" width={16} height={16} />
                             </button>
                         </div>
+
+                        {/* Hidden File Input */}
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleImageChange}
+                        />
+
                         <button
                             type="button"
+                            onClick={() => fileInputRef.current?.click()}
                             className="mt-2 text-gray-400 text-sm"
                         >
                             Add your profile picture
                         </button>
                     </div>
+
                 </div>
 
                 <div className="bg-white flex-1 rounded-t-3xl px-4 pt-6">
@@ -200,10 +349,12 @@ export default function CompleteProfile() {
                         about={about}
                         setAbout={setAbout}
                         selectedLanguages={selectedLanguages}
-                        toggleLanguage={toggleLanguage}
                         languages={languages}
+                        toggleLanguage={toggleLanguage}
+                        languageOptions={languageOptions}
                         isOpen={isOpen}
                         setIsOpen={setIsOpen}
+                        handleSubmit={handleSubmit}
                     />
                 </div>
             </div>
@@ -251,11 +402,13 @@ export default function CompleteProfile() {
                             setGender={setGender}
                             about={about}
                             setAbout={setAbout}
+                            languageOptions={languageOptions}
                             selectedLanguages={selectedLanguages}
                             toggleLanguage={toggleLanguage}
                             languages={languages}
                             isOpen={isOpen}
                             setIsOpen={setIsOpen}
+                            handleSubmit={handleSubmit}
                         />
                     </div>
                 </div>
