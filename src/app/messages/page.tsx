@@ -87,8 +87,6 @@ export default function ChatList() {
   const [hasSentFirstMessage, setHasSentFirstMessage] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isProfileComplete, setIsProfileComplete] = useState<boolean>(true);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
 
   type ChatFilter = "all" | "starred" | "unread";

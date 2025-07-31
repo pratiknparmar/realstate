@@ -364,6 +364,7 @@ export default function Home() {
                         ) : (
                             <div className="max-w-7xl md:max-w-full mx-auto grid grid-cols-1 p-4 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:px-20 overflow-hidden">
                                 {displayProperties && displayProperties.length > 0 ? (
+                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                     displayProperties.map((property: any, index: number) => (
                                         <PropertyCardCarousel
                                             propertyId={property._id}

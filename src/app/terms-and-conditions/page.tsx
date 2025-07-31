@@ -6,12 +6,12 @@ export default function TermsAndConditions() {
       <div className="max-w-4xl mx-auto px-6">
         <div className="bg-white rounded-lg shadow-sm p-8">
           <h1 className="text-4xl font-bold mb-8 text-center">Find My Rentals</h1>
-          
+
           <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center border-b-2 border-gray-200 pb-4">TERMS AND CONDITIONS</h2>
-      
+
           <div className="prose max-w-none mb-8">
-            <p className="text-lg text-gray-700 leading-relaxed mb-4">These Terms and Conditions of Use ("Terms") constitute a legally binding agreement between you ("you", "your", or "User") and Find My Rentals ("Company", "we", "us", or "our"), a corporation incorporated and existing under the laws of Canada, with respect to your use of the website, mobile application, platform, and associated services (collectively, the "Platform").</p>
-            
+            <p className="text-lg text-gray-700 leading-relaxed mb-4">These Terms and Conditions of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;you&quot;, &quot;your&quot;, or &quot;User&quot;) and Find My Rentals (&quot;Company&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), a corporation incorporated and existing under the laws of Canada, with respect to your use of the website, mobile application, platform, and associated services (collectively, the &quot;Platform&quot;).</p>
+
             <p className="text-lg text-gray-700 leading-relaxed">By accessing or using the Platform, you acknowledge that you have read, understood, and agreed to be bound by these Terms, together with our Privacy Policy. If you do not agree to these Terms, you must refrain from accessing or using the Platform.</p>
           </div>
 
@@ -61,7 +61,7 @@ export default function TermsAndConditions() {
 
           <section className="mb-8">
             <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">USER CONTENT AND LISTINGS</h3>
-            <p className="text-gray-700 leading-relaxed mb-3">Responsibility: All content, including photographs, property descriptions, location information, and any other materials uploaded by you ("User Content"), remains your sole responsibility.</p>
+            <p className="text-gray-700 leading-relaxed mb-3">Responsibility: All content, including photographs, property descriptions, location information, and any other materials uploaded by you (&quot;User Content&quot;), remains your sole responsibility.</p>
             <p className="text-gray-700 leading-relaxed mb-3">License: By submitting User Content, you grant the Company a worldwide, non-exclusive, royalty-free, irrevocable license to use, display, reproduce, distribute, and adapt the content for the purposes of operating, promoting, and improving the Platform.</p>
             <p className="text-gray-700 leading-relaxed">Monitoring: We reserve the right, but not the obligation, to review, edit, or remove any User Content that we, in our sole discretion, deem to be in violation of these Terms or applicable law.</p>
           </section>
@@ -80,7 +80,7 @@ export default function TermsAndConditions() {
               <li>Errors arising from incorrect user-entered payment information;</li>
               <li>Disputes between users regarding financial transactions.</li>
             </ul>
-            <p className="text-gray-700 leading-relaxed">Use of the payment services is subject to the respective processor's terms and applicable Canadian consumer protection and anti-money laundering laws.</p>
+            <p className="text-gray-700 leading-relaxed">Use of the payment services is subject to the respective processor&apos;s terms and applicable Canadian consumer protection and anti-money laundering laws.</p>
           </section>
 
           <section className="mb-8">
@@ -121,7 +121,9 @@ export default function TermsAndConditions() {
 
           <section className="mb-8">
             <h3 className="text-2xl font-semibold text-gray-900 mb-4 border-l-4 border-blue-500 pl-4">GOVERNING LAW AND JURISDICTION</h3>
-            <p className="text-gray-700 leading-relaxed">These Terms shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable therein. Any disputes shall be subject to the exclusive jurisdiction of the courts located in Ontario, Canada.</p>
+            <p className="text-gray-700 leading-relaxed">
+              These Terms shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable therein. Any disputes shall be subject to the exclusive jurisdiction of the courts located in Ontario, Canada&apos;s.
+            </p>
           </section>
 
           <section className="mb-8">

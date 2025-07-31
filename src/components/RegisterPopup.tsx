@@ -72,7 +72,9 @@ const SignUpModal: React.FC = () => {
                 }, 3000); // match the toast duration
             }
 
-        } catch (err: any) {
+        } 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        catch (err: any) {
             const message =
                 err?.response?.data?.error ||
                 err?.response?.data?.message ||

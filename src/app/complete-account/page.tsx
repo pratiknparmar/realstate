@@ -8,7 +8,6 @@ import { useState, useEffect } from "react";
 import { Dispatch, SetStateAction } from "react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
-import axios from "axios";
 import { useRef } from "react";
 
 const inter = Inter({
@@ -38,7 +37,6 @@ const FormElements = ({
     setAbout,
     selectedLanguages,
     toggleLanguage,
-    languages,
     isOpen,
     setIsOpen,
     languageOptions,
@@ -129,16 +127,14 @@ const FormElements = ({
 export default function CompleteProfile() {
     const router = useRouter();
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
-    const [imgUrl, setImgUrl] = useState("")
     const [isOpen, setIsOpen] = useState<boolean>(false);
-    const [error, setError] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
+    const [, setError] = useState('');
+    const [, setIsLoading] = useState(true);
     const [gender, setGender] = useState("other");
-    const [languages, setLanguages] = useState<string[]>([]);
+    const [languages,] = useState<string[]>([]);
     const [about, setAbout] = useState("");
     const [preview, setPreview] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
-    const [loading, setLoading] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 

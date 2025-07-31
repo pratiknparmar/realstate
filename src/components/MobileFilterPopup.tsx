@@ -1,5 +1,5 @@
 "use client";
-import { useEffect , useState } from "react";
+import { useEffect  } from "react";
 import { applyFilters } from "@/redux/slices/categorySlice";
 import { AnimatePresence, motion } from "framer-motion";
 import { Inter } from "next/font/google";
