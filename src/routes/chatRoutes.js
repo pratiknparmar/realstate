@@ -10,6 +10,8 @@ router.use(authMiddleware);
 // Get all chats for current user
 router.get('/', chatController.getChats);
 
+router.get('/role', chatController.getChatsByRole);
+
 // Get unread message count for current user
 router.get('/unread-count', chatController.getUnreadCount);
 
@@ -27,5 +29,7 @@ router.put('/:id/read', chatController.markAsRead);
 
 // Star a message
 router.post('/:chatId/star', chatController.starChat);
+
+
 
 module.exports = router;

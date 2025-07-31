@@ -33,7 +33,7 @@ app.use(morgan('dev')); // Logging
 // CORS setup - Configure for your Next.js frontend
 app.use(
     cors({
-        origin: [process.env.FRONTEND_URL, 'http://localhost:3000'],
+        origin: [process.env.FRONTEND_URL, 'http://localhost:3000','http://192.168.29.29:3000'],
         credentials: true,
     })
 );
@@ -65,6 +65,6 @@ app.use('/api/locations', locationRoutes);
 
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT,'0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
 });

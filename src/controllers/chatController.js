@@ -482,6 +482,65 @@ exports.markAsRead = async (req, res) => {
     }
 };
 
+exports.getChatsByRole = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const role = req.query.role;
+
+        console.log("getChatsByRole called");
+        console.log("User ID:", userId);
+        console.log("Role from query:", role);
+
+        if (!role || !['renter', 'landlord'].includes(role)) {
+            return res.status(400).json({ success: false, message: 'Invalid or missing role' });
+        }
+
+        // Step 1: Get property IDs listed by the current user
+        const userProperties = await RentalProperty.find({ listedBy: userId }).select('_id');
+        const userPropertyIds = userProperties.map(p => p._id.toString());
+
+        console.log("User's listed property IDs:", userPropertyIds);
+
+        // Step 2: Get all chats where the user is a participant
+        const allChats = await Chat.find({ users: userId })
+            .populate({
+                path: 'users',
+                select: 'fullName profilePicture email gender languages'
+            })
+            .populate('rentalProperty', 'propertyType location images monthlyPrice')
+            .populate('lastMessage.sender', 'fullName')
+            .sort({ updatedAt: -1 });
+
+        console.log("Total chats where user is a participant:", allChats.length);
+
+        // Step 3: Filter based on role logic
+        const filteredChats = allChats.filter(chat => {
+            if (!chat.rentalProperty) return false; // skip chats without a rental property
+
+            const rentalPropertyId = chat.rentalProperty._id.toString();
+            const isUserListedProperty = userPropertyIds.includes(rentalPropertyId);
+
+            if (role === 'landlord') {
+                // landlord sees chats where the rental property is NOT listed by them
+                return !isUserListedProperty;
+            } else {
+                // renter sees chats where the rental property IS listed by them
+                return isUserListedProperty;
+            }
+        });
+
+        console.log("Filtered chats count:", filteredChats.length);
+
+        return res.status(200).json({ success: true, data: filteredChats });
+    } catch (err) {
+        console.error("Error in getChatsByRole:", err);
+        return res.status(500).json({ success: false, message: 'Server error' });
+    }
+};
+
+
+
+
 // Get unread message count for current user
 exports.getUnreadCount = async (req, res) => {
     try {
