@@ -130,21 +130,21 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
             </div>}
         </div>
         {listingLength > 0 ? <div className="flex items-center space-x-5">
-          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${roleFilter === 'renter' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
+          <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'renter' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleRenterChats?.()}>
             Renter
           </button>
-          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${roleFilter === 'landlord' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
+          <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'landlord' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleLandlordChats?.()}>
             Landlord
           </button>
         </div> : <div className="flex items-center space-x-5">
-          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${chatFilter === 'starred' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
+          <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'starred' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
             onClick={() => handleStarChats?.()}
           >
             Star messages
           </button>
-          <button className={`px-5 py-2 rounded-full font-normal hover:opacity-80 transition-all ${chatFilter === 'unread' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white'}`}
+          <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'unread' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white'}`}
             onClick={() => handleUnreadChats?.()}>
             Unread
           </button>

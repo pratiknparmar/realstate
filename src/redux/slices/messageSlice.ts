@@ -17,7 +17,7 @@ export interface CandidateFilterState {
 // Set the initial state based on your component's default values
 const initialState: CandidateFilterState = {
   gender: "any",
-  languages: ["English"],
+  languages: [""],
   sortBy: "",
   resultsCount: 27,
   isFilterApplied: false
@@ -60,7 +60,7 @@ export const candidateFilterSlice = createSlice({
     // Reset all filter values to their initial state
     resetFilters: (state) => {
       state.gender = "any";
-      state.languages = ["English"];
+      state.languages = [""];
       state.sortBy = "";
       state.isFilterApplied = false;
       // We might want to keep the resultsCount as is or reset it depending on your app's logic
