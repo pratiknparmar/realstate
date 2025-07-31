@@ -124,6 +124,7 @@ export default function CreateListing() {
                         <button onClick={() => { router.push('create-listing-steps') }} className="bg-black text-white w-full py-3 rounded-full font-semibold text-sm">
                             Get Started
                         </button>
+                        <div className=" h-12 md:hidden"></div>
                     </div>
                 </div>
             </div>

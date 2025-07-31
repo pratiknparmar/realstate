@@ -116,7 +116,18 @@ export default function Page() {
 
     // Step 2 state
     const [monthlyPrice, setMonthlyPrice] = useState("");
-    const [startDate, setStartDate] = useState("");
+
+    const getTomorrowDateString = () => {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const yyyy = tomorrow.getFullYear();
+        const mm = (tomorrow.getMonth() + 1).toString().padStart(2, '0');
+        const dd = tomorrow.getDate().toString().padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const [startDate, setStartDate] = useState(getTomorrowDateString());
+
     const [leaseDuration, setLeaseDuration] = useState("Month-To-Month / Flexible");
 
     // Step 3 state

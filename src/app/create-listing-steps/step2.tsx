@@ -130,9 +130,12 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   leaseDuration,
   setLeaseDuration,
 }) => {
-  const [month, setMonth] = useState('01');
-  const [day, setDay] = useState('01');
-  const [year, setYear] = useState('2025');
+
+  const [initialYear, initialMonth, initialDay] = startDate.split('-');
+
+  const [month, setMonth] = useState(initialMonth);
+  const [day, setDay] = useState(initialDay);
+  const [year, setYear] = useState(initialYear);
   const [dayOption, setdayOption] = useState<{ value: string; label: string }[]>([])
   const priceInputRef = useRef<HTMLInputElement>(null);
 
@@ -172,25 +175,25 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   };
 
   // Initialize date when component mounts
-  useEffect(() => {
-    if (!startDate) {
-      // Set to today's date or tomorrow to avoid past date
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowMonth = (tomorrow.getMonth() + 2).toString().padStart(2, '0');
-      // const tomorrowDay = tomorrow.getDate().toString().padStart(2, '0');
-      const tomorrowYear = tomorrow.getFullYear().toString();
+  // useEffect(() => {
+  //   if (!startDate) {
+  //     // Set to today's date or tomorrow to avoid past date
+  //     const tomorrow = new Date();
+  //     tomorrow.setDate(tomorrow.getDate() + 1);
+  //     const tomorrowMonth = (tomorrow.getMonth() + 1).toString().padStart(2, '0');
+  //     // const tomorrowDay = tomorrow.getDate().toString().padStart(2, '0');
+  //     const tomorrowYear = tomorrow.getFullYear().toString();
 
-      setMonth(tomorrowMonth);
-      setDay('01');
-      setYear(tomorrowYear);
-      handleDateChange(tomorrowMonth, '01', tomorrowYear);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  //     setMonth(tomorrowMonth);
+  //     setDay('01');
+  //     setYear(tomorrowYear);
+  //     handleDateChange(tomorrowMonth, '01', tomorrowYear);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
 
-    priceInputRef.current?.focus();
+  //   priceInputRef.current?.focus();
 
-  }, []);
+  // }, []);
 
   // Month options
   const monthOptions = [
@@ -210,21 +213,21 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 
   // Day options
 
-useEffect(() => {
-  if (!month || !year) return; // guard against undefined/null
+  useEffect(() => {
+    if (!month || !year) return; // guard against undefined/null
 
-  const monthLength = new Date(parseInt(year, 10), parseInt(month, 10), 0).getDate();
+    const monthLength = new Date(parseInt(year, 10), parseInt(month, 10), 0).getDate();
 
-  const dayOptions = Array.from({ length: monthLength }, (_, i) => {
-    const num = i + 1;
-    const value = num < 10 ? `0${num}` : `${num}`;
-    return { value, label: value };
-  });
+    const dayOptions = Array.from({ length: monthLength }, (_, i) => {
+      const num = i + 1;
+      const value = num < 10 ? `0${num}` : `${num}`;
+      return { value, label: value };
+    });
 
-  // You probably want to set this to some state
-  setdayOption(dayOptions);
+    // You probably want to set this to some state
+    setdayOption(dayOptions);
 
-}, [month, year]);
+  }, [month, year]);
 
   // Year options (current year and future years)
   const currentYear = new Date().getFullYear();

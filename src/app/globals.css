@@ -75,3 +75,10 @@
     touch-action: manipulation; /* helps prevent scroll lock */
   }
 }
+.scroll-container {
+  scroll-snap-type: y mandatory;
+}
+
+.card {
+  scroll-snap-align: start;
+}
