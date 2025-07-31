@@ -485,11 +485,7 @@ exports.markAsRead = async (req, res) => {
 exports.getChatsByRole = async (req, res) => {
     try {
         const userId = req.user.id;
-        const role = req.query.role;
-
-        console.log("getChatsByRole called");
-        console.log("User ID:", userId);
-        console.log("Role from query:", role);
+        const { role, gender, languages, sortBy } = req.query;
 
         if (!role || !['renter', 'landlord'].includes(role)) {
             return res.status(400).json({ success: false, message: 'Invalid or missing role' });
@@ -499,10 +495,8 @@ exports.getChatsByRole = async (req, res) => {
         const userProperties = await RentalProperty.find({ listedBy: userId }).select('_id');
         const userPropertyIds = userProperties.map(p => p._id.toString());
 
-        console.log("User's listed property IDs:", userPropertyIds);
-
         // Step 2: Get all chats where the user is a participant
-        const allChats = await Chat.find({ users: userId })
+        let chats = await Chat.find({ users: userId })
             .populate({
                 path: 'users',
                 select: 'fullName profilePicture email gender languages'
@@ -511,35 +505,77 @@ exports.getChatsByRole = async (req, res) => {
             .populate('lastMessage.sender', 'fullName')
             .sort({ updatedAt: -1 });
 
-        console.log("Total chats where user is a participant:", allChats.length);
-
         // Step 3: Filter based on role logic
-        const filteredChats = allChats.filter(chat => {
-            if (!chat.rentalProperty) return false; // skip chats without a rental property
-
-            const rentalPropertyId = chat.rentalProperty._id.toString();
-            const isUserListedProperty = userPropertyIds.includes(rentalPropertyId);
-
-            if (role === 'landlord') {
-                // landlord sees chats where the rental property is NOT listed by them
-                return !isUserListedProperty;
-            } else {
-                // renter sees chats where the rental property IS listed by them
-                return isUserListedProperty;
-            }
+        chats = chats.filter(chat => {
+            if (!chat.rentalProperty) return false;
+            const isUserListed = userPropertyIds.includes(chat.rentalProperty._id.toString());
+            return role === 'landlord' ? !isUserListed : isUserListed;
         });
 
-        console.log("Filtered chats count:", filteredChats.length);
+        // Step 4: Format results
+        let formattedChats = chats.map(chat => {
+            const unreadInfo = chat.unreadMessages.find(
+                um => um.user.toString() === userId.toString()
+            );
 
-        return res.status(200).json({ success: true, data: filteredChats });
+            const otherUsers = chat.users.filter(
+                user => user._id.toString() !== userId.toString()
+            );
+
+            const starredInfo = chat.starred.find(
+                star => star.user.toString() === userId.toString()
+            );
+            const isStarred = starredInfo ? starredInfo.isStarred : false;
+
+            return {
+                _id: chat._id,
+                users: chat.users,
+                otherUsers,
+                lastMessage: chat.lastMessage,
+                rentalProperty: chat.rentalProperty,
+                updatedAt: chat.updatedAt,
+                createdAt: chat.createdAt,
+                unreadCount: unreadInfo ? unreadInfo.count : 0,
+                isStarred: isStarred
+            };
+        });
+
+        // Step 5: Apply gender filter
+        if (gender && gender !== 'any') {
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(user =>
+                    user.gender && user.gender.toLowerCase() === gender.toLowerCase()
+                )
+            );
+        }
+
+        // Step 6: Apply language filter
+        if (languages && languages.length > 0) {
+            const languageList = Array.isArray(languages) ? languages : languages.split(',');
+
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(user => {
+                    if (!user.languages || !Array.isArray(user.languages)) return false;
+                    return user.languages.some(lang => languageList.includes(lang));
+                })
+            );
+        }
+
+        // Step 7: Sort by starred if requested
+        if (sortBy === 'star') {
+            formattedChats.sort((a, b) => {
+                if (a.isStarred && !b.isStarred) return -1;
+                if (!a.isStarred && b.isStarred) return 1;
+                return 0;
+            });
+        }
+
+        return res.status(200).json({ success: true, data: formattedChats });
     } catch (err) {
         console.error("Error in getChatsByRole:", err);
         return res.status(500).json({ success: false, message: 'Server error' });
     }
 };
-
-
-
 
 // Get unread message count for current user
 exports.getUnreadCount = async (req, res) => {
