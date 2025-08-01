@@ -68,10 +68,7 @@
   html,
   body {
     @apply bg-background text-foreground;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    height: 100%;
-    width: 100%;
+    overscroll-behavior-y: scroll;
     touch-action: manipulation; /* helps prevent scroll lock */
   }
 }

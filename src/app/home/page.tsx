@@ -414,13 +414,14 @@ export default function Home() {
 
 
                     }}
-                    className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col overflow-hidden
+                    className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col
                         ${contentDocked ? 'z-20 rounded-t-3xl' : 'rounded-t-3xl'}`}
                 >
                     {/* Scrollable content area */}
                     <div
                         ref={scrollableContentRef}
-                        className="flex-grow overflow-y-auto pb-16 box-border">
+                        className="flex-grow overflow-y-auto pb-16 box-border"
+                        style={{ WebkitOverflowScrolling: 'touch',overscrollBehavior: 'contain' }}>
                         {isLoading ? (
                             // Loading state
                             <div className="flex justify-center items-center p-12 h-full">
