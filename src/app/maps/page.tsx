@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import Image from "next/image";
 import { DrawerProvider, useDrawer } from "@/context/DrawerContext";
+import api from "@/lib/axios";
 
 interface PropertyType {
   _id: string;
@@ -49,6 +50,9 @@ const PageContent = () => {
   const [, setLocationError] = useState<string | null>(null);
   const { dragDownAndClose } = useDrawer();
   const headerRef = useRef<HTMLDivElement | null>(null);
+  const [wishlistedId, setWishlistedId] = useState<string[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [, setCheckingAuth] = useState<boolean>(true);
   const [headerHeight, setHeaderHeight] = useState<number>(0);
   const router = useRouter()
 
@@ -85,6 +89,65 @@ const PageContent = () => {
       setHeaderHeight(headerRef.current.offsetHeight);
     }
   }, []);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        // First check if token exists in localStorage
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+          setIsAuthenticated(false);
+          setCheckingAuth(false);
+          return;
+        }
+
+        // Validate token with a lightweight API call
+        const response = await api.get('/api/auth/get-details');
+
+        if (response.data.success) {
+          setIsAuthenticated(true);
+        } else {
+          // Invalid token
+          localStorage.removeItem('token'); // Clear invalid token
+          setIsAuthenticated(false);
+        }
+      } catch (error) {
+        console.error("Authentication error:", error);
+        setIsAuthenticated(false);
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const fetchWishlist = async () => {
+      try {
+        const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`);
+
+        if (response.data.success) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const ids = response.data.wishlist.map((item: any) => item._id);
+          setWishlistedId(ids);
+        } else {
+          console.error("Failed to load wishlist");
+        }
+      } catch (err) {
+        console.error("Error fetching wishlist:", err);
+      }
+    };
+
+    fetchWishlist();
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    console.log("Updated wishlistedId:", wishlistedId);
+  }, [wishlistedId]);
 
 
 
@@ -259,17 +322,24 @@ const PageContent = () => {
             }`}
         >
           <div className="space-y-4 pb-24">
-            {properties.map((property) => (
-              <PropertyCardCarousel
-                key={property._id}
-                propertyId={property._id}
-                images={property.images}
-                address={property.location}
-                price={property.monthlyPrice}
-                date={new Date(property.startDate)}
-                onClick={() => router.push(`/show-listing/${property._id}`)}
-              />
-            ))}
+            {properties.map((property) => {
+              const isWishlisted =
+                Array.isArray(wishlistedId) && wishlistedId.length > 0
+                  ? wishlistedId.includes(property._id?.toString())
+                  : false;
+              return (
+                <PropertyCardCarousel
+                  key={property._id}
+                  propertyId={property._id}
+                  images={property.images}
+                  address={property.location}
+                  price={property.monthlyPrice}
+                  date={new Date(property.startDate)}
+                  initialIsWishlisted={isWishlisted}
+                  onClick={() => router.push(`/show-listing/${property._id}`)}
+                />
+              )
+            })}
           </div>
         </div>
       </motion.div>}

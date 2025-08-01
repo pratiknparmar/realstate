@@ -159,7 +159,7 @@ useEffect(() => {
                 <div className="flex space-x-3 items-center">
                   <button
                     onClick={() => dispatch(setSelectedStayDuration("lt6"))}
-                    className={`border border-[#2D3D4E] rounded-full p-4 text-[14px] transition ${selectedStayDuration === "lt6"
+                    className={`border border-[#2D3D4E] rounded-full p-3 text-[14px] transition ${selectedStayDuration === "lt6"
                         ? "bg-[#0A84FF] text-white border-transparent"
                         : "border-[#E3E2E0] text-[#2C3C4E]"
                       }`}
@@ -169,7 +169,7 @@ useEffect(() => {
                   </button>
                   <button
                     onClick={() => dispatch(setSelectedStayDuration("gt6"))}
-                    className={`border border-[#2D3D4E] rounded-full h-fit p-4 text-[14px] transition ${selectedStayDuration === "gt6"
+                    className={`border border-[#2D3D4E] rounded-full h-fit p-3 text-[14px] transition ${selectedStayDuration === "gt6"
                         ? "bg-[#0A84FF] text-white border-transparent"
                         : "border-[#E3E2E0] text-[#2C3C4E]"
                       } `}

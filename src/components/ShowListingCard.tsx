@@ -20,6 +20,9 @@ export default function ShowListingCard({
 }: ShowListingCardProps) {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [wishlistedId, setWishlistedId] = useState<string[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [, setCheckingAuth] = useState<boolean>(true);
   const [isClient, setIsClient] = useState(false);
   const router = useRouter();
 
@@ -67,6 +70,70 @@ export default function ShowListingCard({
         toast.error("Failed to copy link to clipboard");
       });
   };
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        // First check if token exists in localStorage
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+          setIsAuthenticated(false);
+          setCheckingAuth(false);
+          return;
+        }
+
+        // Validate token with a lightweight API call
+        const response = await api.get('/api/auth/get-details');
+
+        if (response.data.success) {
+          setIsAuthenticated(true);
+        } else {
+          // Invalid token
+          localStorage.removeItem('token'); // Clear invalid token
+          setIsAuthenticated(false);
+        }
+      } catch (error) {
+        console.error("Authentication error:", error);
+        setIsAuthenticated(false);
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const fetchWishlist = async () => {
+      try {
+        const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`);
+
+        if (response.data.success) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const ids = response.data.wishlist.map((item: any) => item._id);
+          setWishlistedId(ids);
+        } else {
+          console.error("Failed to load wishlist");
+        }
+      } catch (err) {
+        console.error("Error fetching wishlist:", err);
+      }
+    };
+
+    fetchWishlist();
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    const isWishlisted =
+      Array.isArray(wishlistedId) && wishlistedId.length > 0
+        ? wishlistedId.includes(propertyId)
+        : false;
+
+    setIsWishlisted(isWishlisted);
+  }, [wishlistedId, propertyId]);
 
 
 
@@ -195,6 +262,8 @@ export default function ShowListingCard({
 
   if (!isClient) return null;
 
+
+
   return (
     <div className="bg-white overflow-hidden">
       {/* Top Section (Carousel) */}
@@ -236,7 +305,19 @@ export default function ShowListingCard({
 
         {/* Heart / Favorite Icon */}
         <button onClick={handleAddWishlist} className="absolute top-4 right-4 flex items-center justify-center h-8 w-8 bg-white p-1 rounded-full shadow-md z-[1]">
-          <Image alt="Favourite" src="/icons/heart2.svg" width={16} height={16} />
+          {isWishlisted ?
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="#FF385C"
+              stroke="#FF385C"
+              strokeWidth="1"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg> :
+            <Image alt="Favourite" src="/icons/heart2.svg" width={16} height={16} />
+          }
         </button>
         <button onClick={handleShare} className="absolute top-4 right-16 flex items-center justify-center h-8 w-8 pr-1 bg-white rounded-full shadow-md z-[1]">
           <Image alt="Favourite" src="/icons/sharebutton.svg" width={16} height={16} />

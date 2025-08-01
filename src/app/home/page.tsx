@@ -9,6 +9,7 @@ import { fetchPropertiesByCategory } from '@/redux/slices/categorySlice';
 import { selectIsPopupOpen } from '@/redux/slices/showPopups';
 import { RootState } from '@/redux/store/store';
 import axios from 'axios';
+import api from '@/lib/axios';
 import { Inter } from 'next/font/google';
 import { useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -30,6 +31,10 @@ const categoryToPropertyTypeMap: Record<CategoryType, string[]> = {
     sharing: ['Shared Room in House', 'Shared Room in Apartment'],
     basement: ['Basement'],
 };
+
+interface WishlistedId {
+    _id: string;
+}
 
 export default function Home() {
     const router = useRouter();
@@ -59,6 +64,9 @@ export default function Home() {
     const [propertiesByLocation, setPropertiesByLocation] = useState([]);
     const [isLoadingLocationProperties, setIsLoadingLocationProperties] = useState(false);
     const [locationError, setLocationError] = useState(null);
+    const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+    const [, setCheckingAuth] = useState<boolean>(true);
+    const [wishlistedId, setWishlistedId] = useState<WishlistedId[]>([]);
 
     // Get location state from Redux
     const { selectedLocation } = useSelector((state: RootState) => state.location);
@@ -117,6 +125,66 @@ export default function Home() {
             window.removeEventListener('resize', measureHeaderHeight);
         };
     }, []);
+
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                // First check if token exists in localStorage
+                const token = localStorage.getItem('token');
+
+                if (!token) {
+                    setIsAuthenticated(false);
+                    setCheckingAuth(false);
+                    return;
+                }
+
+                // Validate token with a lightweight API call
+                const response = await api.get('/api/auth/get-details');
+
+                if (response.data.success) {
+                    setIsAuthenticated(true);
+                } else {
+                    // Invalid token
+                    localStorage.removeItem('token'); // Clear invalid token
+                    setIsAuthenticated(false);
+                }
+            } catch (error) {
+                console.error("Authentication error:", error);
+                setIsAuthenticated(false);
+            } finally {
+                setCheckingAuth(false);
+            }
+        };
+
+        checkAuth();
+    }, []);
+
+    useEffect(() => {
+        if (!isAuthenticated) return;
+
+        const fetchWishlist = async () => {
+            try {
+                const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`);
+
+                if (response.data.success) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const ids = response.data.wishlist.map((item: any) => item._id);
+                    setWishlistedId(ids);
+                } else {
+                    console.error("Failed to load wishlist");
+                }
+            } catch (err) {
+                console.error("Error fetching wishlist:", err);
+            }
+        };
+
+        fetchWishlist();
+    }, [isAuthenticated]);
+
+    useEffect(() => {
+        console.log("Updated wishlistedId:", wishlistedId);
+    }, [wishlistedId]);
+
 
     // Set up scroll event listener for the inner scrollable div
     useEffect(() => {
@@ -363,23 +431,39 @@ export default function Home() {
                                 {displayProperties && displayProperties.length > 0 ? (
                                     // Properties from API
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                    displayProperties.map((property: any, index: number) => (
-                                        <div key={index} className="snap-center">
-                                            <PropertyCardCarousel
-                                                propertyId={property._id}
-                                                key={property._id || index}
-                                                images={property.images && property.images.length > 0
-                                                    ? property.images
-                                                    : ["https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg"]}
-                                                address={property.location || "No address provided"}
+                                    displayProperties.map((property: any, index: number) => {
+                                        const isWishlisted =
+                                            Array.isArray(wishlistedId) && wishlistedId.length > 0
+                                                ? wishlistedId.includes(property._id?.toString())
+                                                : false;
 
+                                        console.log("Rendering property:", {
+                                            propertyId: property._id,
+                                            isWishlisted,
+                                            wishlistedId,
+                                            typeOfPropertyId: typeof property._id,
+                                            allWishlistedIds: wishlistedId,
+                                        });
 
-                                                price={property.monthlyPrice || 0}
-                                                date={property.startDate ? new Date(property.startDate) : new Date()}
-                                                onClick={() => router.push(`/show-listing/${property._id}`)}
-                                            />
-                                        </div>
-                                    ))
+                                        return (
+                                            <div key={index} className="snap-center">
+                                                <PropertyCardCarousel
+                                                    propertyId={property._id}
+                                                    key={property._id || index}
+                                                    images={
+                                                        property.images && property.images.length > 0
+                                                            ? property.images
+                                                            : ["https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg"]
+                                                    }
+                                                    address={property.location || "No address provided"}
+                                                    initialIsWishlisted={isWishlisted}
+                                                    price={property.monthlyPrice || 0}
+                                                    date={property.startDate ? new Date(property.startDate) : new Date()}
+                                                    onClick={() => router.push(`/show-listing/${property._id}`)}
+                                                />
+                                            </div>
+                                        );
+                                    })
                                 ) : displayError ? (
                                     // No properties found with error message
                                     <div className="col-span-full text-center py-12">

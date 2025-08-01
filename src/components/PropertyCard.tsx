@@ -46,6 +46,10 @@ export default function PropertyCardCarousel({
             setCurrent(carouselApi.selectedScrollSnap() + 1);
         });
     }, [carouselApi]);
+    
+    useEffect(() => {
+        setIsWishlisted(initialIsWishlisted);
+    }, [initialIsWishlisted]);
 
     const handleAddWishlist = async (e: React.MouseEvent) => {
         e.preventDefault();

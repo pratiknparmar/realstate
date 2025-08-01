@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useDrawer } from '@/context/DrawerContext';
+import api from '@/lib/axios';
 
 type PropertyType = {
   images: string[];
@@ -63,6 +64,9 @@ const airbnbMapStyle = [
 export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
+  const [wishlistedId, setWishlistedId] = useState<string[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [, setCheckingAuth] = useState<boolean>(true);
   const { dragDownAndClose, setDragDownAndClose, close, setClose } = useDrawer();
   const router = useRouter()
 
@@ -143,6 +147,61 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
     }
   };
 
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        // First check if token exists in localStorage
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+          setIsAuthenticated(false);
+          setCheckingAuth(false);
+          return;
+        }
+
+        // Validate token with a lightweight API call
+        const response = await api.get('/api/auth/get-details');
+
+        if (response.data.success) {
+          setIsAuthenticated(true);
+        } else {
+          // Invalid token
+          localStorage.removeItem('token'); // Clear invalid token
+          setIsAuthenticated(false);
+        }
+      } catch (error) {
+        console.error("Authentication error:", error);
+        setIsAuthenticated(false);
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const fetchWishlist = async () => {
+      try {
+        const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`);
+
+        if (response.data.success) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const ids = response.data.wishlist.map((item: any) => item._id);
+          setWishlistedId(ids);
+        } else {
+          console.error("Failed to load wishlist");
+        }
+      } catch (err) {
+        console.error("Error fetching wishlist:", err);
+      }
+    };
+
+    fetchWishlist();
+  }, [isAuthenticated]);
+
   const Marker = ({ property, show, onClick }: MarkerProps) => {
 
     console.log(close, activeId)
@@ -157,6 +216,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
               images={property.images}
               address={property.location}
               price={property.monthlyPrice}
+              initialIsWishlisted={wishlistedId.includes(activeId)}
               date={new Date(property.startDate)}
               onClick={() => {
                 setClose(true)
