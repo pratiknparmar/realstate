@@ -475,7 +475,7 @@ export default function CompleteProfile() {
 
                             {/* Profile Picture - Updated with functionality */}
                             <div className="mt-6 mb-2">
-                                <div 
+                                <div
                                     className="w-24 h-24 bg-pink-100 rounded-full relative flex items-center justify-center overflow-visible  cursor-pointer"
                                     onClick={handleProfilePictureClick}
                                 >
@@ -530,7 +530,7 @@ export default function CompleteProfile() {
                             selectedLanguages={selectedLanguages}
                             toggleLanguage={toggleLanguage}
                             languages={languages}
-                       
+
                             handleSave={handleSave}
                             isSubmitting={isSubmitting}
                             handleProfilePictureClick={handleProfilePictureClick}
@@ -572,7 +572,7 @@ export default function CompleteProfile() {
                         <div className="relative w-20 h-20">
                             {/* Profile picture */}
                             <div
-                                className=" rounded-full flex items-center justify-center overflow-hidden cursor-pointer"
+                                className=" rounded-full h-20 w-20 flex items-center justify-center overflow-hidden cursor-pointer"
                                 onClick={handleProfilePictureClick}
                             >
                                 {profileImagePreview ? (

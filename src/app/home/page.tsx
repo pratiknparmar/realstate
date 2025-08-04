@@ -388,7 +388,7 @@ export default function Home() {
     const displayError = selectedLocation ? locationError : error;
 
     return (
-        <div className={`${inter.className} h-screen flex flex-col bg-[#1F1F21]`}>
+        <div className={`${inter.className} h-dvh flex flex-col bg-[#1F1F21]`}>
             <Suspense fallback={null}>
                 <AuthCallback />
             </Suspense>
@@ -420,7 +420,7 @@ export default function Home() {
                     {/* Scrollable content area */}
                     <div
                         ref={scrollableContentRef}
-                        className="flex-grow overflow-y-auto pb-16 box-border"
+                        className="flex-grow overflow-y-auto pb-16 box-border rounded-t-3xl"
                         style={{ WebkitOverflowScrolling: 'touch',overscrollBehavior: 'contain' }}>
                         {isLoading ? (
                             // Loading state
