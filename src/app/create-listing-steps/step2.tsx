@@ -131,10 +131,19 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   setLeaseDuration,
 }) => {
 
-  const [initialYear, initialMonth, initialDay] = startDate.split('-');
+  const [initialYear] = startDate.split('-');
 
-  const [month, setMonth] = useState(initialMonth);
-  const [day, setDay] = useState(initialDay);
+  const getNextMonthString = () => {
+    const now = new Date();
+    const nextMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const monthNum = nextMonthDate.getMonth() + 1; // 1 to 12
+
+    // Convert to 2-digit string
+    return monthNum.toString().padStart(2, '0');
+  };
+
+  const [month, setMonth] = useState(getNextMonthString);
+  const [day, setDay] = useState('01');
   const [year, setYear] = useState(initialYear);
   const [dayOption, setdayOption] = useState<{ value: string; label: string }[]>([])
   const priceInputRef = useRef<HTMLInputElement>(null);

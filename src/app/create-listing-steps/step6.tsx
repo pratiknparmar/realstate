@@ -140,7 +140,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
               ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-800'}
             `}
           >
-            {isSubmitting ? 'Submitting...' : 'Submit'}
+            {isSubmitting ? 'Submitting...' : 'Review'}
           </button>
         </div>
       </div>

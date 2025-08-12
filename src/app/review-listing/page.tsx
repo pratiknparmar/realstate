@@ -135,6 +135,8 @@ export default function ShowListing() {
                 return;
             }
 
+            localStorage.removeItem('pendingListing')
+
             // Create a FormData object for multipart form submission
             const formData = new FormData();
 
@@ -582,8 +584,8 @@ export default function ShowListing() {
                     {/* Header with back button and title */}
                     <div className='flex items-center justify-between p-4 pb-6'>
                         <div onClick={() => {
-                            localStorage.removeItem("pendingListing")
-                            router.push('/create-listing-steps')
+                            // localStorage.removeItem("pendingListing")
+                            router.push('/create-listing-steps?step=6')
                         }} className='w-7 h-7 flex items-center justify-center'>
                             <Image alt="Favourite" src="/icons/backbuttonn.svg" className="text-black" width={32} height={32} />
                         </div>
@@ -683,9 +685,11 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <div className="px-4 pb-24 border-none space-y-6 z-10 bg-white">
+                <div className="px-4 pb-24 py-5 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-sm font-semibold text-[#2C3C4E]">Location</div>
+                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+  {property.location}
+</span></div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
                         <PropertyLocationMap

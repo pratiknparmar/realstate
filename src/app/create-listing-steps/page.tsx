@@ -1,6 +1,7 @@
 "use client";
-
+import { useEffect } from "react";
 import CreateListingStepper from "@/components/CreateListingStepper";
+import { useSearchParams } from 'next/navigation';
 import Navbar from "@/components/NavBar";
 import { Inter } from "next/font/google";
 import Image from "next/image";
@@ -114,6 +115,18 @@ export default function Page() {
     const [selectedTab, setSelectedTab] = useState<"Apartment" | "House">("Apartment");
     const [selectedPropertyType, setSelectedPropertyType] = useState("");
 
+    const searchParams = useSearchParams();
+
+    useEffect(() => {
+        const stepParam = searchParams.get('step');
+        if (stepParam) {
+            const stepNumber = parseInt(stepParam, 10);
+            if (stepNumber >= 1 && stepNumber <= 6) {
+                setActiveStep(stepNumber);
+            }
+        }
+    }, [searchParams]);
+
     // Step 2 state
     const [monthlyPrice, setMonthlyPrice] = useState("");
 
@@ -148,6 +161,60 @@ export default function Page() {
     // Step 6 state
     const [images, setImages] = useState<string[]>([]);
 
+    useEffect(() => {
+        const savedDataStr = localStorage.getItem("pendingListing");
+        if (!savedDataStr) return;
+
+        try {
+            const savedData = JSON.parse(savedDataStr);
+
+            if ((!selectedPropertyType || selectedPropertyType === "") && savedData.propertyType) {
+                setSelectedPropertyType(savedData.propertyType);
+            }
+
+
+            if ((!monthlyPrice || monthlyPrice === "") && savedData.monthlyPrice) setMonthlyPrice(savedData.monthlyPrice);
+
+            if ((!startDate || startDate === "") && savedData.startDate) setStartDate(savedData.startDate);
+
+            if ((!leaseDuration || leaseDuration === "") && savedData.leaseDuration) setLeaseDuration(savedData.leaseDuration);
+
+            if (location === "" && typeof savedData.location === "string" && savedData.location.trim() !== "") {
+                setLocation(savedData.location);
+            }
+
+            if ((!intersection || intersection === "") && savedData.nearestIntersection) setIntersection(savedData.nearestIntersection);
+
+            if ((!bedrooms || bedrooms === "") && savedData.numberOfBedrooms !== undefined) setBedrooms(String(savedData.numberOfBedrooms));
+
+            if ((!bathrooms || bathrooms === "") && savedData.numberOfBathrooms !== undefined) setBathrooms(String(savedData.numberOfBathrooms));
+
+            if (typeof savedData.coupleFriendly === "boolean" && isCoupleFriendly === false) setIsCoupleFriendly(savedData.coupleFriendly);
+
+            if ((selectedAmenities.length === 0) && Array.isArray(savedData.amenities)) setSelectedAmenities(savedData.amenities);
+
+            if (JSON.stringify(descriptionPoints) === JSON.stringify(["", ""]) && Array.isArray(savedData.description)) {
+                setDescriptionPoints(savedData.description);
+            }
+
+            if (
+                walkingDistancePoints.every(point => point.trim() === "") &&
+                Array.isArray(savedData.walkingDistanceTo)
+            ) {
+                setWalkingDistancePoints(savedData.walkingDistanceTo);
+            }
+
+
+            if ((images.length === 0) && Array.isArray(savedData.images)) setImages(savedData.images);
+
+        } catch (error) {
+            console.error("Error loading saved data", error);
+        }
+    }, []);
+
+
+
+
     // List of possible amenities
     const availableAmenities = [
         { title: "Pet Friendly", icon: '/icons/petfriendly.svg' },
@@ -162,6 +229,15 @@ export default function Page() {
         { title: "Heating", icon: '/icons/amenetiesheating.svg' },
         { title: "Dishwasher", icon: '/icons/amenetiesdishwasher.svg' },
     ];
+
+    useEffect(() => {
+        if (!window.google?.maps?.places) {
+            const script = document.createElement("script");
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`;
+            script.async = true;
+            document.head.appendChild(script);
+        }
+    }, []);
 
     // Event handlers
     const handleBackButton = () => {
@@ -315,6 +391,7 @@ export default function Page() {
         setImages((prev) => [...prev, ...newFileUrls]);
         e.target.value = "";
     };
+
 
     // const totalSlots = images.length < 6 ? 6 : images.length + 1;
 

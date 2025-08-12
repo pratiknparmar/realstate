@@ -81,11 +81,11 @@ useEffect(() => {
               Filter
             </h2>
 
-            <div className="flex-1 overflow-y-auto px-1">
+            <div className="flex-1 overflow-y-auto px-1 text-sm">
               {/* Price Range */}
               <div className="mb-4">
                 <label
-                  className="block text-sm font-medium text-[#2C3C4E] mb-2"
+                  className="block font-medium text-[#2C3C4E] mb-2"
                   style={{ lineHeight: "124%" }}
                 >
                   Price range
@@ -102,7 +102,7 @@ useEffect(() => {
                       defaultValue={0}
                       value={minValue}
                       onChange={(e) => dispatch(setMinValue(e.target.value))}
-                      className="w-full placeholder:text-[#2C3C4E] p-2 py-3.5 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
+                      className="w-full placeholder:text-[#2C3C4E] py-4 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
                     />
                   </div>
 
@@ -113,10 +113,10 @@ useEffect(() => {
                     </span>
                     <input
                       type="number"
-                      placeholder="Max Value"
+                      placeholder="Max value"
                       value={maxValue}
                       onChange={(e) => dispatch(setMaxValue(e.target.value))}
-                      className="w-full p-2  placeholder:text-[#2C3C4E] py-3.5 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
+                      className="w-full p-2  placeholder:text-[#2C3C4E] py-4 pl-7 border border-[#E3E2E0] text-[#2C3C4E] rounded-md outline-none"
                     />
                   </div>
                 </div>

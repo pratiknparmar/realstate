@@ -1,6 +1,8 @@
-// components/LocationSelector.tsx
-import React, { useEffect } from 'react';
-import toast from 'react-hot-toast';
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import usePlacesAutocomplete, { getGeocode, getLatLng } from "use-places-autocomplete";
 
 interface LocationSelectorProps {
   setActiveStep: (step: number) => void;
@@ -15,20 +17,87 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   location,
   setLocation,
   intersection,
-  setIntersection
+  setIntersection,
 }) => {
-  // Handle continue with validation
+  const locRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scriptLoaded, setScriptLoaded] = useState(false);
 
-  const locRef = React.useRef<HTMLInputElement>(null);
+  // Load Google Maps Places API script once
+  useEffect(() => {
+    if (window.google?.maps?.places) {
+      setScriptLoaded(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`;
+    script.async = true;
+    script.onload = () => setScriptLoaded(true);
+    document.head.appendChild(script);
+  }, []);
+
+  // Initialize usePlacesAutocomplete hook
+  const {
+    ready,
+    value,
+    suggestions: { status, data },
+    setValue,
+    clearSuggestions,
+  } = usePlacesAutocomplete({
+    debounce: 300,
+  });
+
+  // Sync hook's value with location prop only when they differ (and script loaded)
+  useEffect(() => {
+    if (scriptLoaded && location !== value) {
+      // 'true' tells the hook to fetch suggestions for this value
+      setValue(location, true);
+    }
+  }, [location, scriptLoaded, setValue, value]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        clearSuggestions();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [clearSuggestions]);
+
+  const handleSelect =
+    ({ description }: { description: string }) =>
+      () => {
+        setValue(description, false);
+        setLocation(description);
+        clearSuggestions();
+        getGeocode({ address: description }).then((results) => {
+          const { lat, lng } = getLatLng(results[0]);
+          console.log("Coordinates:", { lat, lng });
+        });
+      };
+
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(e.target.value);
+    setLocation(e.target.value);
+  };
 
   const handleContinue = () => {
-    // Check if both location and intersection are empty
     if (!location.trim() && !intersection.trim()) {
       toast("Please provide either your location or nearest intersection", {
         icon: (
-          <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center text-center justify-center flex">
-            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center justify-center flex">
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
           </div>
         ),
@@ -37,17 +106,14 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
         style: {
           background: "rgba(31,31,33,1)",
           color: "#fff",
-        }
+        },
       });
       return;
     }
-
-    // If validation passes, proceed to next step
     setActiveStep(4);
   };
 
   useEffect(() => {
-    // Focus on the location input when the component mounts
     if (locRef.current) {
       locRef.current.focus();
     }
@@ -56,19 +122,17 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
       <div className="p-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
-        {/* Top Section: Location & Intersection */}
         <div className="space-y-6">
-          {/* "Your location?" */}
-          <div className="flex flex-col space-y-3">
-            <label className="text-sm font-medium text-[#2C3C4E]">
-              Your location?
-            </label>
+          {/* Your location */}
+          <div className="flex flex-col space-y-3 relative" ref={containerRef}>
+            <label className="text-sm font-medium text-[#2C3C4E]">Your location?</label>
             <input
               type="text"
               placeholder="Toronto, ON"
-              value={location}
+              value={value}
               ref={locRef}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={handleInput}
+              disabled={!ready && !scriptLoaded}
               className="
                 w-full
                 rounded-lg
@@ -78,23 +142,36 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
                 bg-[#F4F4F4] 
                 focus:bg-white 
                 focus:border-black
-              focus:outline-none
-              focus:border
+                focus:outline-none
+                focus:border
               "
             />
+
+            {/* Autocomplete suggestions */}
+            {status === "OK" && (
+              <ul className="border rounded-lg absolute top-20 bg-white shadow-lg max-h-60 w-full overflow-y-auto z-30">
+                {data.map(({ place_id, description }) => (
+                  <li
+                    key={place_id}
+                    onClick={handleSelect({ description })}
+                    className="p-2 cursor-pointer hover:bg-gray-100 text-sm"
+                  >
+                    {description}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Divider with "or" */}
+          {/* Divider */}
           <div className="relative flex items-center justify-center">
             <hr className="absolute w-full border-gray-200 z-10" />
             <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
           </div>
 
-          {/* "Nearest intersection" */}
+          {/* Nearest intersection */}
           <div className="flex flex-col space-y-3">
-            <label className="text-sm font-medium text-[#2C3C4E]">
-              Nearest intersection
-            </label>
+            <label className="text-sm font-medium text-[#2C3C4E]">Nearest intersection</label>
             <textarea
               placeholder="Main St & Danforth"
               value={intersection}
@@ -115,7 +192,8 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             />
           </div>
         </div>
-        {/* Bottom Section: Continue Button */}
+
+        {/* Continue button */}
         <button
           onClick={handleContinue}
           type="button"

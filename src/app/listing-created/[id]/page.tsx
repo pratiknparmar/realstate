@@ -579,10 +579,10 @@ export default function ReviewListing() {
                         </ol>
 
                         <div className="flex gap-4 items-center justify-around  ">
-                            <button onClick={() => handleShare()} className="bg-[#0A84FF] hover:bg-blue-600 text-white px-8 py-3 rounded-full font-medium text-sm transition-colors">
+                            <button onClick={() => handleShare()} className="bg-[#0A84FF] hover:bg-blue-600 w-[163px] text-white px-8 py-3 rounded-full font-medium text-sm transition-colors">
                                 Share listing
                             </button>
-                            <button onClick={() => router.push("/home")} className="bg-black hover:bg-gray-800 text-white px-8 py-3 rounded-full text-sm font-medium transition-colors">
+                            <button onClick={() => router.push("/home")} className="bg-black hover:bg-gray-800 w-[163px] text-white px-8 py-3 rounded-full text-sm font-medium transition-colors">
                                 Home
                             </button>
                         </div>

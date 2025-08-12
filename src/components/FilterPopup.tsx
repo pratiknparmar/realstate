@@ -70,7 +70,7 @@ const FilterModal: React.FC<FilterModalProps> = ({ isOpen, onClose }) => {
           Filter
         </h2>
 
-        <div className="flex px-20 flex-col">
+        <div className="flex px-20 flex-col text-[14px]">
           {/* Price Range */}
           <div className="mb-5">
             <label className="block text-[14px] font-medium text-[#2C3C4E] mb-2">

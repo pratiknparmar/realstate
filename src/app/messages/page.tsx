@@ -518,15 +518,13 @@ export default function ChatList() {
 
   // Format chat title with truncation for long titles
   const formatChatTitle = (chat: Chat): string => {
-    let title = "";
+    let title = "Chat";
 
-    if (chat.rentalProperty && chat.rentalProperty.location) {
-      // Use street from location object
-      title = chat.rentalProperty.location;
-    } else {
-      // Use other user's name
-      const otherUser = chat.otherUsers?.[0];
-      title = otherUser ? otherUser.fullName : "Chat";
+    // console.log(chat); // Optional: keep for debugging
+
+    const otherUser = chat.users[0] as { displayName?: string } | undefined;
+    if (otherUser?.displayName) {
+      title = otherUser.displayName;
     }
 
     // Truncate title if longer than 40 characters
@@ -536,6 +534,7 @@ export default function ChatList() {
 
     return title;
   };
+
 
   return (
     <div className="h-screen flex flex-col">
@@ -789,7 +788,7 @@ export default function ChatList() {
               <div className="flex flex-col h-screen">
                 {/* Fixed Header */}
                 {<header className="flex-none">
-                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} chatFilter={chatFilter} roleFilter={roleFilter}  />
+                  <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} chatFilter={chatFilter} roleFilter={roleFilter} />
                 </header>}
 
                 {/* Chat List - Scrollable Area */}

@@ -324,7 +324,7 @@ export default function Home() {
             console.log('Request params:', params);
 
             // Make API call to fetch properties by location AND category
-            const response = await axios.get(`${API_BASE_URL}/api/rentals`, { params });
+            const response = await axios.get(`${API_BASE_URL}/api/rentals, { params }`);
 
             console.log('API Response for location + category:', response.data);
 
@@ -382,13 +382,15 @@ export default function Home() {
         }
     };
 
+
+
     // Determine which properties to show - if location is selected, show location-filtered properties
     const displayProperties = selectedLocation ? propertiesByLocation : properties;
     const isLoading = selectedLocation ? isLoadingLocationProperties : status === 'loading';
     const displayError = selectedLocation ? locationError : error;
 
     return (
-        <div className={`${inter.className} h-dvh flex flex-col bg-[#1F1F21]`}>
+        <div className={`${inter.className} h-screen flex flex-col bg-[#1F1F21]`}>
             <Suspense fallback={null}>
                 <AuthCallback />
             </Suspense>
@@ -406,7 +408,7 @@ export default function Home() {
                     ref={whiteContainerRef}
                     style={{
                         // Apply animation styles only for mobile
-                        top: isMobileView && contentDocked ? `${dockPosition}px` : 0,
+                        top: isMobileView && contentDocked ? `${dockPosition}px ` : 0,
                         height: isMobileView && contentDocked ? `calc(100% + ${-dockedTopPosition}px)` : '100%',
                         // Only apply transition on mobile
                         transition: isMobileView ? 'all 1s cubic-bezier(0.22, 1, 0.36, 1)' : 'none'
@@ -420,8 +422,8 @@ export default function Home() {
                     {/* Scrollable content area */}
                     <div
                         ref={scrollableContentRef}
-                        className="flex-grow overflow-y-auto pb-16 box-border rounded-t-3xl"
-                        style={{ WebkitOverflowScrolling: 'touch',overscrollBehavior: 'contain' }}>
+                        className="flex-grow overflow-y-auto pb-16 box-border"
+                        style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
                         {isLoading ? (
                             // Loading state
                             <div className="flex justify-center items-center p-12 h-full">
@@ -432,7 +434,7 @@ export default function Home() {
                                 {displayProperties && displayProperties.length > 0 ? (
                                     // Properties from API
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                    displayProperties.map((property: any, index: number) => {
+                                    displayProperties.filter(property => property.isRented !== true).map((property: any, index: number) => {
                                         const isWishlisted =
                                             Array.isArray(wishlistedId) && wishlistedId.length > 0
                                                 ? wishlistedId.includes(property._id?.toString())
@@ -469,9 +471,10 @@ export default function Home() {
                                     // No properties found with error message
                                     <div className="col-span-full text-center py-12">
                                         <p className="text-lg font-medium">
-                                            {selectedLocation ?
-                                                `No ${getCategoryDisplayName(selectedCategory)} found in ${selectedLocation}` :
-                                                "No properties found with these filters"}
+                                            {selectedLocation
+                                                ? `No ${getCategoryDisplayName(selectedCategory)} found in ${selectedLocation}`
+                                                : "No properties found with these filters"}
+
                                         </p>
                                         <p className="text-gray-500">
                                             {selectedLocation ?

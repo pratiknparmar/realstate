@@ -1,6 +1,7 @@
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import api from '@/lib/axios';
 import DeleteListingModal from './DeleteListingModal'; // ✅ Adjust path as needed
 
@@ -55,11 +56,41 @@ export default function ManageLIstingCard({
     };
 
     const handleRentedChange = async (propertyId: string) => {
+        toast("listing is archived", {
+            icon: (
+                <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                </div>
+            ),
+            duration: 3000,
+            position: "top-center",
+            style: {
+                background: "rgba(31,31,33,1)",
+                color: "#fff",
+            }
+        });
         await markAsRented(propertyId || '');
         onRentedChange();
     };
 
     const handleAvailableChange = async (propertyId: string) => {
+        toast("listing is available now", {
+            icon: (
+                <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                </div>
+            ),
+            duration: 3000,
+            position: "top-center",
+            style: {
+                background: "rgba(31,31,33,1)",
+                color: "#fff",
+            }
+        });
         await markAsAvailable(propertyId || '');
         onRentedChange();
     };

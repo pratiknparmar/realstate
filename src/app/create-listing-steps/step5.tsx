@@ -112,6 +112,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                       flex items-center
                       justify-center
                       transition-opacity
+                      text-center
                     "
                     title="Remove point"
                   >

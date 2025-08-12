@@ -43,7 +43,7 @@ export default function ShowListingCardReview({
         <Carousel setApi={setCarouselApi} className="relative p-0 m-0 w-full h-full">
           <CarouselContent className="h-full m-0 p-0 w-full">
             {images.map((src, idx) => (
-              <CarouselItem key={idx} className="w-full m-0 p-0 h-72">
+              <CarouselItem key={idx} className="w-full m-0 p-0 aspect-[3/2] relative">
                 <div 
                   className="w-full h-full cursor-pointer"
                   onClick={() => {
@@ -56,7 +56,7 @@ export default function ShowListingCardReview({
                     alt={`Slide ${idx}`}
                     width={600}
                     height={400}
-                    className="w-full h-full object-fill m-0 p-0"
+                    className=" object-cover"
                   />
                 </div>
               </CarouselItem>

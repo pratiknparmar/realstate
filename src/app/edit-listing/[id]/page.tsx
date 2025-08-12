@@ -138,6 +138,15 @@ export default function Page() {
     const [images, setImages] = useState<string[]>([]);
     const { id: listingId } = useParams();
 
+    useEffect(() => {
+        if (!window.google?.maps?.places) {
+            const script = document.createElement("script");
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`;
+            script.async = true;
+            document.head.appendChild(script);
+        }
+    }, []);
+
 
     useEffect(() => {
         const fetchListingData = async () => {
@@ -271,7 +280,7 @@ export default function Page() {
                 images: images,
                 isBeingEdited: true,
                 _id: listingId
-                
+
             };
 
             // Store in localStorage for the review page

@@ -200,7 +200,7 @@ const PageContent = () => {
   };
 
   useEffect(() => {
-    if (!properties.length) return;
+    let isMounted = true;
     const fetchCoords = async () => {
       const coords = await Promise.all(
         properties.map(async (property: PropertyType) => {
@@ -217,12 +217,17 @@ const PageContent = () => {
           return null;
         })
       );
-      setPropertyCoords(
-        coords.filter(Boolean) as { property: PropertyType; lat: number; lng: number }[]
-      );
+      if (isMounted) {
+        setPropertyCoords(coords.filter(Boolean) as { property: PropertyType; lat: number; lng: number }[]);
+      }
     };
     fetchCoords();
+
+    return () => {
+      isMounted = false;
+    };
   }, [properties]);
+
 
   const handleDragEnd = (
     _: unknown,
