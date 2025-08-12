@@ -509,7 +509,7 @@ exports.getChatsByRole = async (req, res) => {
         chats = chats.filter(chat => {
             if (!chat.rentalProperty) return false;
             const isUserListed = userPropertyIds.includes(chat.rentalProperty._id.toString());
-            return role === 'landlord' ? !isUserListed : isUserListed;
+            return role === 'landlord' ?  isUserListed:!isUserListed ;
         });
 
         // Step 4: Format results

@@ -287,6 +287,34 @@ exports.getRentals = async (req, res) => {
       query.coupleFriendly = req.query.coupleFriendly === 'true';
     }
 
+    // Lease Duration filter
+    // Lease Duration filter
+    if (req.query.leaseDuration) {
+      const leaseFilter = req.query.leaseDuration;
+
+      if (leaseFilter === 'Month-To-Month / Flexible,6 Months') {
+        // Less than 6 months
+        query.leaseDuration = {
+          $in: [
+            'Month-To-Month / Flexible',
+            '1 Months', '2 Months', '3 Months',
+            '4 Months', '5 Months'
+          ]
+        };
+      } else if (leaseFilter === '12 Months') {
+        // More than or equal to 6 months
+        query.leaseDuration = {
+          $in: [
+            // 'Month-To-Month / Flexible',
+            '6 Months', '7 Months', '8 Months', '9 Months',
+            '10 Months', '11 Months', '12 Months'
+          ]
+        };
+      }
+    }
+
+
+
     console.log('Final query:', JSON.stringify(query, null, 2));
 
     // Get all results without pagination
