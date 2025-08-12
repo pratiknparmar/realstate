@@ -382,6 +382,8 @@ export default function Home() {
         }
     };
 
+    
+
     // Determine which properties to show - if location is selected, show location-filtered properties
     const displayProperties = selectedLocation ? propertiesByLocation : properties;
     const isLoading = selectedLocation ? isLoadingLocationProperties : status === 'loading';
@@ -432,7 +434,7 @@ export default function Home() {
                                 {displayProperties && displayProperties.length > 0 ? (
                                     // Properties from API
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                    displayProperties.map((property: any, index: number) => {
+                                    displayProperties.filter(property => property.isRented !== true).map((property: any, index: number) => {
                                         const isWishlisted =
                                             Array.isArray(wishlistedId) && wishlistedId.length > 0
                                                 ? wishlistedId.includes(property._id?.toString())
