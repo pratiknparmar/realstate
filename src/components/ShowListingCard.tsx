@@ -268,31 +268,35 @@ export default function ShowListingCard({
     <div className="bg-white">
       {/* Top Section (Carousel) */}
       <div className="relative">
-        <Carousel setApi={setCarouselApi} 
-        className="relative p-0 m-0 w-full h-full"
-        orientation="horizontal"
-        >
-          <CarouselContent className="h-full m-0 p-0 w-full">
+        {/* Native horizontal scroll container */}
+        <div className="relative">
+          <div
+            className="flex gap-2 overflow-x-auto snap-x snap-mandatory h-72 scroll-smooth"
+            onScroll={(e) => {
+              const scrollLeft = (e.target as HTMLDivElement).scrollLeft;
+              const containerWidth = (e.target as HTMLDivElement).offsetWidth;
+              const index = Math.round(scrollLeft / containerWidth);
+              setCurrentSlide(index);
+            }}
+          >
             {images.map((src, idx) => (
-              <CarouselItem key={idx} className="w-full m-0 p-0 h-72">
-                <div
-                  className="w-full h-full cursor-pointer"
-                  onClick={() => {
-                    setPopupImageIndex(idx);
-                    setShowPopup(true);
-                  }}
-                >
-                  <Image
-                    src={src}
-                    alt={`Slide ${idx}`}
-                    width={600}
-                    height={400}
-                    className="w-full h-full object-fill m-0 p-0"
-                  />
-                </div>
-              </CarouselItem>
+              <div
+                key={idx}
+                className="flex-shrink-0 w-full h-full snap-center relative cursor-pointer"
+                onClick={() => {
+                  setPopupImageIndex(idx);
+                  setShowPopup(true);
+                }}
+              >
+                <Image
+                  src={src}
+                  alt={`Slide ${idx}`}
+                  fill
+                  className="object-cover w-full h-full"
+                />
+              </div>
             ))}
-          </CarouselContent>
+          </div>
 
           {/* Dot Indicators */}
           <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
@@ -304,11 +308,14 @@ export default function ShowListingCard({
               />
             ))}
           </div>
-        </Carousel>
+        </div>
 
         {/* Heart / Favorite Icon */}
-        <button onClick={handleAddWishlist} className="absolute top-4 right-4 flex items-center justify-center h-8 w-8 bg-white p-1 rounded-full shadow-md z-[1]">
-          {isWishlisted ?
+        <button
+          onClick={handleAddWishlist}
+          className="absolute top-4 right-4 flex items-center justify-center h-8 w-8 bg-white p-1 rounded-full shadow-md z-[1]"
+        >
+          {isWishlisted ? (
             <svg
               width="20"
               height="20"
@@ -318,17 +325,33 @@ export default function ShowListingCard({
               strokeWidth="1"
             >
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg> :
+            </svg>
+          ) : (
             <Image alt="Favourite" src="/icons/heart2.svg" width={16} height={16} />
-          }
+          )}
         </button>
-        <button onClick={handleShare} className="absolute top-4 right-16 flex items-center justify-center h-8 w-8 pr-1 bg-white rounded-full shadow-md z-[1]">
+        <button
+          onClick={handleShare}
+          className="absolute top-4 right-16 flex items-center justify-center h-8 w-8 pr-1 bg-white rounded-full shadow-md z-[1]"
+        >
           <Image alt="Favourite" src="/icons/sharebutton.svg" width={16} height={16} />
         </button>
-        <button onClick={() => { router.back() }} className="absolute top-4 left-4 flex items-center justify-center h-8 w-8  bg-white rounded-full shadow-sm z-[1]">
-          <Image alt="Favourite" src="/icons/backbutton.svg" className="text-black" width={32} height={32} />
+        <button
+          onClick={() => {
+            router.back();
+          }}
+          className="absolute top-4 left-4 flex items-center justify-center h-8 w-8  bg-white rounded-full shadow-sm z-[1]"
+        >
+          <Image
+            alt="Favourite"
+            src="/icons/backbutton.svg"
+            className="text-black"
+            width={32}
+            height={32}
+          />
         </button>
       </div>
+
 
       {/* Image Popup */}
       {showPopup && (

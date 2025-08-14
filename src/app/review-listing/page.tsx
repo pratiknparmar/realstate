@@ -600,7 +600,7 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <div className="bg-[#F4F4F4]">
+                <div className="bg-[#F4F4F4] overflow-x-auto touch-pan-x">
                     <ShowListingCardReview
                         images={property.images && property.images.length > 0
                             ? property.images
@@ -688,8 +688,8 @@ export default function ShowListing() {
                 <div className="px-4 pb-24 py-5 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
                     <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
-  {property.location}
-</span></div>
+                        {property.location}
+                    </span></div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
                         <PropertyLocationMap

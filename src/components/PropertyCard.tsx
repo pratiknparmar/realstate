@@ -1,6 +1,6 @@
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import api from "@/lib/axios";
 import { toast } from "react-hot-toast";
 import { useDispatch } from "react-redux";
@@ -139,6 +139,7 @@ export default function PropertyCardCarousel({
         }
     };
     const [isDragging, setIsDragging] = useState(false);
+    const carouselRef = useRef<HTMLDivElement>(null); // <- create the ref
 
 
     if (!isClient) return null; // Prevent SSR mismatch
@@ -154,47 +155,46 @@ export default function PropertyCardCarousel({
             onTouchMove={() => setIsDragging(true)}
             className="relative cursor-pointer rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white"
         >
-
-            <Carousel
-                setApi={setCarouselApi}
-                opts={{
-                    align: "start",
-                    loop: true,
-                    dragFree: true,
+            {/* Slides */}
+            <div
+                className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory h-[16rem] w-full"
+                ref={carouselRef}
+                onScroll={() => {
+                    if (!carouselRef.current) return;
+                    const scrollLeft = carouselRef.current.scrollLeft;
+                    const width = carouselRef.current.offsetWidth;
+                    const index = Math.round(scrollLeft / width);
+                    setCurrent(index);
                 }}
-                className=" w-full overflow-hidden"
             >
-                <CarouselContent className="flex">
-                    {images.map((src, idx) => (
-                        <CarouselItem
-                            key={idx}
-                            className="h-[16rem] basis-full"
-
-                        >
-                            <Image
-                                src={src}
-                                alt={`Slide ${idx}`}
-                                width={350}
-                                height={266}
-                                draggable={false}
-                                onDragStart={(e) => e.preventDefault()}
-                                className="w-full h-full object-cover"
-                            />
-                        </CarouselItem>
-
-                    ))}
-                </CarouselContent>
-                {/* Dots Indicator */}
-                <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
-                    {images.map((_, idx) => (
-                        <span
-                            key={idx}
-                            className={`h-1 w-1.5 rounded-full transition-all duration-300 
-                            ${current === idx + 1 ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
+                {images.map((src, idx) => (
+                    <div
+                        key={idx}
+                        className="flex-shrink-0 w-full h-full snap-center relative"
+                    >
+                        <Image
+                            src={src}
+                            alt={`Slide ${idx}`}
+                            width={350}
+                            height={266}
+                            draggable={false}
+                            onDragStart={(e) => e.preventDefault()}
+                            className="w-full h-full object-cover"
                         />
-                    ))}
-                </div>
-            </Carousel>
+                        {/* Dots Indicator */}
+                        <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
+                            {images.map((_, idx) => (
+                                <span
+                                    key={idx}
+                                    className={`h-1 w-1.5 rounded-full transition-all duration-300 
+          ${current === idx ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"}`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
 
             {/* Property Info */}
             <div className="py-5 px-4">

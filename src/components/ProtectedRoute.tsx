@@ -99,10 +99,17 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
             toast(
               <span
                 style={{ cursor: "pointer" }}
-                onClick={() => router.push(`/messages?chatId=${chat._id}`)}
+                onClick={() => {
+                  router.push(`/messages?chatId=${chat._id}`);
+                  toast.dismiss(); // optionally dismiss immediately on click
+                }}
               >
                 You have a new message from {(chat.lastMessage.sender as User).fullName}
-              </span>
+              </span>,
+              {
+                duration: 5000,
+                position: "top-right",
+              }
             );
 
             // Update ref immediately so next call sees new time
