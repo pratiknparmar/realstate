@@ -21,9 +21,19 @@ const OfferChips: React.FC<OfferChipsProps> = ({ features }) => {
                         key={idx}
                         className="inline-flex items-center px-3 py-1.5 font-medium bg-[#F4F4F4] text-[#2C3C4E] rounded-full text-xs"
                     >
-                        <span><Image src={feature.icon} alt="feature" height={12} width={12} className="object-scale-down mr-2 text-[#2C3C4E]" /></span>{feature.label}
+                        <span className="flex-shrink-0 w-3 h-3 mr-2">
+                            <Image
+                                src={feature.icon}
+                                alt="feature"
+                                width={20}
+                                height={20}
+                                className="object-contain w-full h-full"
+                            />
+                        </span>
+                        {feature.label}
                     </div>
                 ))}
+
             </div>
 
             {/* Show the link only if there are more than 6 features and not expanded yet */}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import api from "@/lib/axios";
 import { openPopup } from "@/redux/slices/showPopups";
 import Image from "next/image";
@@ -18,12 +17,10 @@ export default function ShowListingCard({
   images,
   propertyId
 }: ShowListingCardProps) {
-  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [wishlistedId, setWishlistedId] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [, setCheckingAuth] = useState<boolean>(true);
-  const [isClient, setIsClient] = useState(false);
   const router = useRouter();
 
   // Add state for the image popup
@@ -244,26 +241,6 @@ export default function ShowListingCard({
     }
   };
 
-
-  useEffect(() => {
-    // Only render on the client to avoid SSR mismatch
-    setIsClient(true);
-
-    if (!carouselApi) return;
-
-    // Update current slide on init
-    setCurrentSlide(carouselApi.selectedScrollSnap());
-
-    // Listen for slide changes
-    carouselApi.on("select", () => {
-      setCurrentSlide(carouselApi.selectedScrollSnap());
-    });
-  }, [carouselApi]);
-
-  if (!isClient) return null;
-
-
-
   return (
     <div className="bg-white">
       {/* Top Section (Carousel) */}
@@ -271,7 +248,7 @@ export default function ShowListingCard({
         {/* Native horizontal scroll container */}
         <div className="relative">
           <div
-            className="flex gap-2 overflow-x-auto snap-x snap-mandatory h-72 scroll-smooth"
+            className="flex gap-2 overflow-x-auto snap-x snap-mandatory h-72 scroll-smooth hide-scrollbar"
             onScroll={(e) => {
               const scrollLeft = (e.target as HTMLDivElement).scrollLeft;
               const containerWidth = (e.target as HTMLDivElement).offsetWidth;

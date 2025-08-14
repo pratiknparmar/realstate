@@ -72,6 +72,14 @@
     touch-action: manipulation; /* helps prevent scroll lock */
   }
 }
+.hide-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
 /* This lets vertical swipes scroll the parent container */
 /* .touch-vertical-scroll {
   touch-action: pan-y!important;

@@ -1,4 +1,3 @@
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import api from "@/lib/axios";
@@ -26,26 +25,10 @@ export default function PropertyCardCarousel({
     initialIsWishlisted = false,
 }: PropertyCardCarouselProps) {
     const dispatch = useDispatch();
-    const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
     const [current, setCurrent] = useState(0);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [count, setCount] = useState(0);
-    const [isClient, setIsClient] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
     const [isLoading, setIsLoading] = useState(false);
 
-    useEffect(() => {
-        setIsClient(true); // Ensure it only renders on the client
-
-        if (!carouselApi) return;
-
-        setCount(carouselApi.scrollSnapList().length);
-        setCurrent(carouselApi.selectedScrollSnap() + 1);
-
-        carouselApi.on("select", () => {
-            setCurrent(carouselApi.selectedScrollSnap() + 1);
-        });
-    }, [carouselApi]);
 
     useEffect(() => {
         setIsWishlisted(initialIsWishlisted);
@@ -142,8 +125,6 @@ export default function PropertyCardCarousel({
     const carouselRef = useRef<HTMLDivElement>(null); // <- create the ref
 
 
-    if (!isClient) return null; // Prevent SSR mismatch
-
     return (
         <div
             onClick={() => {
@@ -157,7 +138,7 @@ export default function PropertyCardCarousel({
         >
             {/* Slides */}
             <div
-                className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory h-[16rem] w-full"
+                className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory h-[16rem] w-full hide-scrollbar"
                 ref={carouselRef}
                 onScroll={() => {
                     if (!carouselRef.current) return;

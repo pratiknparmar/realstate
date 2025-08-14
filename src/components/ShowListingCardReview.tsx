@@ -1,8 +1,6 @@
 "use client";
-
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 
 interface ShowListingCardProps {
   images: string[];
@@ -11,71 +9,59 @@ interface ShowListingCardProps {
 export default function ShowListingCardReview({
   images,
 }: ShowListingCardProps) {
-  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isClient, setIsClient] = useState(false);
-  
+
   // Add state for the image popup
   const [showPopup, setShowPopup] = useState(false);
   const [popupImageIndex, setPopupImageIndex] = useState(0);
 
-  useEffect(() => {
-    // Only render on the client to avoid SSR mismatch
-    setIsClient(true);
-
-    if (!carouselApi) return;
-
-    // Update current slide on init
-    setCurrentSlide(carouselApi.selectedScrollSnap());
-
-    // Listen for slide changes
-    carouselApi.on("select", () => {
-      setCurrentSlide(carouselApi.selectedScrollSnap());
-    });
-  }, [carouselApi]);
-
-  if (!isClient) return null;
 
   return (
     <div className="bg-white overflow-hidden">
       {/* Top Section (Carousel) */}
-      <div className="relative">
-        <Carousel setApi={setCarouselApi} className="relative p-0 m-0 w-full h-full">
-          <CarouselContent className="h-full m-0 p-0 w-full">
-            {images.map((src, idx) => (
-              <CarouselItem key={idx} className="w-full m-0 p-0 aspect-[3/2] relative">
-                <div 
-                  className="w-full h-full cursor-pointer"
-                  onClick={() => {
-                    setPopupImageIndex(idx);
-                    setShowPopup(true);
-                  }}
-                >
-                  <Image
-                    src={src}
-                    alt={`Slide ${idx}`}
-                    fill
-                    className=" object-cover"
-                  />
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-
-          {/* Dot Indicators */}
-          <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1">
-            {images.map((_, idx) => (
-              <span
-                key={idx}
-                className={`h-1 w-1.5 rounded-full transition-all duration-300 ${currentSlide === idx ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"
-                  }`}
+      <div className="relative w-full">
+        {/* Scrollable images */}
+        <div
+          className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory w-full h-72 relative  hide-scrollbar"
+          onScroll={(e) => {
+            const container = e.currentTarget;
+            const newIndex = Math.round(container.scrollLeft / container.clientWidth);
+            setCurrentSlide(newIndex);
+          }}
+        >
+          {images.map((src, idx) => (
+            <div
+              key={idx}
+              className="flex-shrink-0 w-full h-72 snap-center relative cursor-pointer"
+              onClick={() => {
+                setPopupImageIndex(idx);
+                setShowPopup(true);
+              }}
+            >
+              <Image
+                src={src}
+                alt={`Slide ${idx}`}
+                fill
+                className="object-cover w-full h-full"
               />
-            ))}
-          </div>
-        </Carousel>
 
-        
+              {/* Dot Indicators for this image */}
+              {idx === currentSlide && (
+                <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1 z-10 ">
+                  {images.map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-1 w-1.5 rounded-full transition-all duration-300 ${currentSlide === i ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"
+                        }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
+
 
       {/* Image Popup */}
       {showPopup && (
@@ -85,22 +71,22 @@ export default function ShowListingCardReview({
             <div className="text-white text-sm">
               {popupImageIndex + 1} of {images.length}
             </div>
-            <button 
+            <button
               onClick={() => setShowPopup(false)}
               className="flex items-center justify-center"
             >
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                stroke="currentColor" 
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
                 className="h-5 w-5 text-white"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
-          
+
           {/* Image container */}
           <div className="w-full h-full flex items-center justify-center">
             <Image
@@ -111,18 +97,18 @@ export default function ShowListingCardReview({
               className="object-contain max-h-screen"
             />
           </div>
-          
-        
+
+
 
           {/* Keyboard and swipe handling */}
-          <div 
-            className="absolute inset-0 z-0" 
+          <div
+            className="absolute inset-0 z-0"
             onTouchStart={(e) => {
               const touchStart = e.touches[0].clientX;
               const handleTouchEnd = (e: TouchEvent) => {
                 const touchEnd = e.changedTouches[0].clientX;
                 const diff = touchStart - touchEnd;
-                
+
                 // If the swipe is significant enough (more than 50px)
                 if (Math.abs(diff) > 50) {
                   if (diff > 0) {
@@ -133,10 +119,10 @@ export default function ShowListingCardReview({
                     setPopupImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
                   }
                 }
-                
+
                 document.removeEventListener('touchend', handleTouchEnd);
               };
-              
+
               document.addEventListener('touchend', handleTouchEnd);
             }}
             tabIndex={0}
