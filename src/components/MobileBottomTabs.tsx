@@ -2,9 +2,53 @@
 
 import { Inter } from "next/font/google";
 import Image from "next/image";
+import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import api from "@/lib/axios";
 
 const inter = Inter({ subsets: ["latin"] });
+interface User {
+  _id: string;
+  fullName: string;
+  email?: string;
+  profilePicture?: string;
+}
+
+interface Message {
+  _id: string;
+  sender: User;
+  receiver: User;
+  content: string;
+  image?: string;
+  time: Date;
+}
+
+interface RentalProperty {
+  _id: string;
+  listedBy: User;
+  propertyType: string;
+  location: string;
+  images: string[];
+  monthlyPrice: number;
+}
+
+interface Chat {
+  _id: string;
+  users: User[];
+  otherUsers: User[];
+  messages: Message[];
+  lastMessage: {
+    content: string;
+    sender: string | User;
+    time: Date;
+  };
+  rentalProperty?: RentalProperty;
+  unreadCount: number;
+  createdAt: string;
+  updatedAt: string;
+  starred?: boolean; // UI state property
+  isStarred?: boolean; // Backend property
+}
 
 export default function MobileBottomTabs() {
     const router = useRouter();
@@ -13,6 +57,44 @@ export default function MobileBottomTabs() {
     const isActive = (path: string) => {
         return pathname === path;
     };
+
+    const [hasUnread, setHasUnread] = useState(false);
+
+    const fetchChats = async () => {
+        try {
+            const url = '/api/chats';
+
+            const response = await api.get(url, {
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache',
+                    'Expires': '0',
+                },
+            });
+
+            if (response.data.success) {
+                const chatList = response.data.data;
+
+                // Check if ANY unreadCount > 0
+                const unreadExists = chatList.some(
+                    (chat: Chat) => chat.unreadCount && chat.unreadCount > 0
+                );
+                setHasUnread(unreadExists);
+
+                console.log(chatList);
+            }
+        } catch (error) {
+            console.error("Error fetching chats:", error);
+        }
+    };
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            fetchChats();
+        }, 15000);
+
+        return () => clearInterval(intervalId);
+    }, []);
 
     return (
         <div
@@ -77,7 +159,14 @@ export default function MobileBottomTabs() {
                     height={20}
                     className="mb-2"
                 />
+                <div className="flex items-center gap-1">
+                                    {
+                    hasUnread && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                    )
+                }
                 <span className={`text-white text-xs leading-[151.688%] ${isActive('/messages') ? "font-bold" : "font-light"}`}>Messages</span>
+                </div>
             </button>
 
             {/* Profile */}

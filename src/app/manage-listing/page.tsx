@@ -29,17 +29,26 @@ export default function ManageListingPage() {
     const fetchListings = async () => {
       try {
         const response = await api.get('/api/rentals/user/mylistings')
+        const data = response.data.data || []
         console.log(response)
+        if (data.length === 0) {
+          router.replace('/create-listing')
+          return
+        }
         setListings(response.data.data || [])
       } catch (error) {
         console.error('Failed to fetch listings:', error)
       } finally {
-        setLoading(false)
+        setTimeout(() => {
+          setLoading(false)
+        }, 500);
       }
     }
 
     fetchListings()
   }, [rentedChanged])
+
+  if (loading) return null
 
   return (
     <div className="flex flex-col bg-[#1F1F21] min-h-screen">

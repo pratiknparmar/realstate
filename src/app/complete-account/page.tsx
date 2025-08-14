@@ -170,18 +170,18 @@ export default function CompleteProfile() {
             // Create a FormData object for sending both text fields and file
             const formDataToSend = new FormData();
 
-            if(languages.length > 0){
+            if (languages.length > 0) {
                 languages.forEach((lang) => {
-                formDataToSend.append('languages', lang);
-            });
+                    formDataToSend.append('languages', lang);
+                });
             }
 
-            if(about){
-                formDataToSend.append('aboutYou',about)
+            if (about) {
+                formDataToSend.append('aboutYou', about)
             }
 
-            if(gender){
-                formDataToSend.append('gender',gender)
+            if (gender) {
+                formDataToSend.append('gender', gender)
             }
 
 
@@ -227,6 +227,7 @@ export default function CompleteProfile() {
                     URL.revokeObjectURL(preview);
                 }
                 setImageFile(null);
+                router.back()
             } else {
                 setError(response.data.message || 'Failed to update profile');
             }
@@ -299,16 +300,18 @@ export default function CompleteProfile() {
                         <p className="text-sm text-gray-400 mt-1">Stand out and Shine ✨</p>
 
                         {/* Image Preview or Placeholder */}
-                        <div className="w-20 h-20 rounded-full mt-4 relative flex items-center justify-center">
-                            <Image
-                                src={preview || "/icons/personaldetailplaceholder.svg"}
-                                alt="profile"
-                                height={80}
-                                width={80}
-                                className="object-cover rounded-full"
-                            />
+                        <div className="relative mt-4">
+                            <div className="w-20 h-20 rounded-full flex items-center justify-center overflow-hidden">
+                                <Image
+                                    src={preview || "/icons/personaldetailplaceholder.svg"}
+                                    alt="profile"
+                                    height={80}
+                                    width={80}
+                                    className="object-cover rounded-full"
+                                />
+                            </div>
 
-                            {/* Add Image Button */}
+                            {/* Button outside */}
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
@@ -317,6 +320,7 @@ export default function CompleteProfile() {
                                 <Image src="/icons/plusicon.svg" alt="Add" width={16} height={16} />
                             </button>
                         </div>
+
 
                         {/* Hidden File Input */}
                         <input

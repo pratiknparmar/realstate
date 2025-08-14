@@ -434,6 +434,7 @@ export default function Navbar() {
     };
   }, [isDesktopSearchPanelOpen]);
 
+
   // Get a user-friendly placeholder for search based on the selected category
   const getSearchPlaceholder = (): string => {
     if (pathname === "/messages") return "Search messages";

@@ -265,10 +265,13 @@ export default function ShowListingCard({
 
 
   return (
-    <div className="bg-white overflow-hidden">
+    <div className="bg-white">
       {/* Top Section (Carousel) */}
       <div className="relative">
-        <Carousel setApi={setCarouselApi} className="relative p-0 m-0 w-full h-full">
+        <Carousel setApi={setCarouselApi} 
+        className="relative p-0 m-0 w-full h-full"
+        orientation="horizontal"
+        >
           <CarouselContent className="h-full m-0 p-0 w-full">
             {images.map((src, idx) => (
               <CarouselItem key={idx} className="w-full m-0 p-0 h-72">

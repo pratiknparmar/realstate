@@ -46,7 +46,7 @@ export default function PropertyCardCarousel({
             setCurrent(carouselApi.selectedScrollSnap() + 1);
         });
     }, [carouselApi]);
-    
+
     useEffect(() => {
         setIsWishlisted(initialIsWishlisted);
     }, [initialIsWishlisted]);
@@ -138,23 +138,50 @@ export default function PropertyCardCarousel({
             setIsLoading(false);
         }
     };
+    const [isDragging, setIsDragging] = useState(false);
+
 
     if (!isClient) return null; // Prevent SSR mismatch
 
     return (
-        <div onClick={onClick} className="relative cursor-pointer max-w-sm rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white">
-            <Carousel setApi={setCarouselApi} className="relative w-full">
-                <CarouselContent>
+        <div
+            onClick={() => {
+                if (!isDragging) onClick?.();
+            }}
+            onMouseDown={() => setIsDragging(false)}
+            onMouseMove={() => setIsDragging(true)}
+            onTouchStart={() => setIsDragging(false)}
+            onTouchMove={() => setIsDragging(true)}
+            className="relative cursor-pointer rounded-3xl overflow-hidden outline outline-[#F4F4F4] shadow-sm bg-white"
+        >
+
+            <Carousel
+                setApi={setCarouselApi}
+                opts={{
+                    align: "start",
+                    loop: true,
+                    dragFree: true,
+                }}
+                className=" w-full overflow-hidden"
+            >
+                <CarouselContent className="flex">
                     {images.map((src, idx) => (
-                        <CarouselItem key={idx} className="h-[16rem] w-[21.875rem]">
+                        <CarouselItem
+                            key={idx}
+                            className="h-[16rem] basis-full"
+
+                        >
                             <Image
                                 src={src}
                                 alt={`Slide ${idx}`}
                                 width={350}
                                 height={266}
+                                draggable={false}
+                                onDragStart={(e) => e.preventDefault()}
                                 className="w-full h-full object-cover"
                             />
                         </CarouselItem>
+
                     ))}
                 </CarouselContent>
                 {/* Dots Indicator */}

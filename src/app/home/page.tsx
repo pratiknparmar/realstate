@@ -417,7 +417,7 @@ export default function Home() {
 
                     }}
                     className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl flex flex-col
-                        ${contentDocked ? 'z-20 rounded-t-3xl' : 'rounded-t-3xl'}`}
+                        ${contentDocked ? 'z-20 rounded-t-3xl' : 'rounded-t-3xl'} overflow-hidden`}
                 >
                     {/* Scrollable content area */}
                     <div
@@ -430,7 +430,7 @@ export default function Home() {
                                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
                             </div>
                         ) : (
-                            <div className="max-w-7xl md:max-w-full mx-auto grid grid-cols-1 p-4 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:px-20 overflow-x-hidden overflow-y-auto snap-mandatory snap-y">
+                            <div className="max-w-7xl md:max-w-full mx-auto grid grid-cols-1 p-4 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:px-20 overflow-x-hidden z-10">
                                 {displayProperties && displayProperties.length > 0 ? (
                                     // Properties from API
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -449,7 +449,7 @@ export default function Home() {
                                         });
 
                                         return (
-                                            <div key={index} className="snap-center">
+                                            <div key={index} className="touch-vertical-scroll">
                                                 <PropertyCardCarousel
                                                     propertyId={property._id}
                                                     key={property._id || index}

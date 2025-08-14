@@ -428,6 +428,11 @@ export default function CompleteProfile() {
                 if (profileImagePreview) {
                     URL.revokeObjectURL(profileImagePreview);
                 }
+                
+                setTimeout(() => {
+                    router.back()
+                }, 50);
+
             } else {
                 setError(response.data.message || 'Failed to update profile');
             }

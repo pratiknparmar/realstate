@@ -54,8 +54,7 @@ export default function ShowListingCardReview({
                   <Image
                     src={src}
                     alt={`Slide ${idx}`}
-                    width={600}
-                    height={400}
+                    fill
                     className=" object-cover"
                   />
                 </div>
