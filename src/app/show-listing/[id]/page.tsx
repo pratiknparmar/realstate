@@ -770,9 +770,11 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <div className="px-4 border-none space-y-6 z-10 bg-white">
+                <div className="px-4 py-5 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-sm font-semibold text-[#2C3C4E] py-2">Location</div>
+                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+                        {property.location}
+                    </span></div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30">
                         <PropertyLocationMap
