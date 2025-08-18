@@ -142,11 +142,6 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
         <div className="space-y-6">
           <PlacesAutocompleteInput location={location} setLocation={setLocation} />
 
-          <div className="relative flex items-center justify-center">
-            <hr className="absolute w-full border-gray-200 z-10" />
-            <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
-          </div>
-
           <div className="flex flex-col space-y-3">
             <label className="text-sm font-medium text-[#2C3C4E]">Nearest intersection</label>
             <textarea

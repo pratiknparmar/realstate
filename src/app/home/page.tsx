@@ -324,7 +324,7 @@ export default function Home() {
             console.log('Request params:', params);
 
             // Make API call to fetch properties by location AND category
-            const response = await axios.get(`${API_BASE_URL}/api/rentals, { params }`);
+            const response = await axios.get(`${API_BASE_URL}/api/rentals`, { params });
 
             console.log('API Response for location + category:', response.data);
 

@@ -130,16 +130,17 @@ export default function Page() {
     // Step 2 state
     const [monthlyPrice, setMonthlyPrice] = useState("");
 
-    const getTomorrowDateString = () => {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const yyyy = tomorrow.getFullYear();
-        const mm = (tomorrow.getMonth() + 1).toString().padStart(2, '0');
-        const dd = tomorrow.getDate().toString().padStart(2, '0');
+    const getFirstDayOfNextMonthString = () => {
+        const now = new Date();
+        const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const yyyy = nextMonth.getFullYear();
+        const mm = (nextMonth.getMonth() + 1).toString().padStart(2, '0');
+        const dd = "01";
         return `${yyyy}-${mm}-${dd}`;
     };
 
-    const [startDate, setStartDate] = useState(getTomorrowDateString());
+    const [startDate, setStartDate] = useState(getFirstDayOfNextMonthString());
+
 
     const [leaseDuration, setLeaseDuration] = useState("Month-To-Month / Flexible");
 
@@ -205,12 +206,27 @@ export default function Page() {
             }
 
 
-            if ((images.length === 0) && Array.isArray(savedData.images)) setImages(savedData.images);
+            if (Array.isArray(savedData.images) && savedData.images.length > 0) {
+                setImages(savedData.images);
+            }
+
 
         } catch (error) {
             console.error("Error loading saved data", error);
         }
     }, []);
+
+    // Persist images whenever they change
+    // useEffect(() => {
+    //     if (images.length === 0) return; // optional: skip empty saves
+
+    //     const savedDataStr = localStorage.getItem("pendingListing");
+    //     const savedData = savedDataStr ? JSON.parse(savedDataStr) : {};
+
+    //     savedData.images = images;
+    //     localStorage.setItem("pendingListing", JSON.stringify(savedData));
+    // }, [images]);
+
 
 
 

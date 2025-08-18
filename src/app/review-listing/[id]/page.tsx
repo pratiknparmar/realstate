@@ -465,7 +465,7 @@ export default function ShowListing() {
 
                                 {/* Features (chips) */}
                                 <div className="flex flex-wrap gap-2 mb-2 mt-3">
-                                    {features.map((feature, idx) => (
+                                    {features.filter((_, idx) => property.coupleFriendly || idx !== features.length - 1).map((feature, idx) => (
                                         <span
                                             key={idx}
                                             className="bg-[#353537] text-white text-xs px-4 py-2 rounded-full flex items-center gap-1"

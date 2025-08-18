@@ -474,26 +474,35 @@ export default function Navbar() {
         */}
         <div className="md:hidden sticky top-0 w-full px-5 py-2 pt-3 rounded-t-3xl flex flex-col space-y-5">
           {/* 1) Brand in the middle */}
-          <div className={`${shouldHide ? "hidden" : "flex"} items-center justify-center`}>
-            <div className="mr-2 h-4 w-4 rounded-full bg-[#0A84FF]" />
+          <div className={`${shouldHide ? "hidden" : "flex"} items-center justify-center py-1`}>
+            {/* <div className="mr-2 h-4 w-4 rounded-full bg-[#0A84FF]" />
             <span
               onClick={() => router.push("/home")}
               className={`cursor-pointer text-base ${knewave.className}`}
             >
               Findmyrentals
-            </span>
+            </span> */}
+            <Image
+              src="/logo/logo.svg"
+              width={118}
+              height={50}
+              alt="Picture of the author"
+              onClick={() => router.push("/home")}
+            />
           </div>
 
           {/* 2) Search Bar + filter icon */}
           {pathname === "/create-listing-steps" && (
             <div className="flex justify-center">
-              <div className="mr-4 h-[16px] w-[16px] rounded-full bg-[#0A84FF]" />
-              <div
+              <Image
+                src="/logo/logo.svg"
+                width={118}
+                height={50}
+                alt="Picture of the author"
+                className="mr-4"
                 onClick={() => router.push("/home")}
-                className={`cursor-pointer text-[13px] ${knewave.className}`}
-              >
-                Findmyrentals
-              </div></div>
+              />
+            </div>
           )}
           {pathname === "/messages" && (
             <h1 className="text-sm self-center text-white font-medium">Message</h1>

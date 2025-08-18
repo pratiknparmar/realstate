@@ -19,6 +19,12 @@ interface SearchResultsPanelProps {
     onClearLocation?: () => void;
 }
 
+    interface AddressComponent {
+        long_name: string;
+        short_name: string;
+        types: string[];
+    }
+
 export default function SearchResultsPanel({
     isOpen,
     onClose,
@@ -144,7 +150,6 @@ export default function SearchResultsPanel({
         onClose();
     };
 
-    // Use current location handler
     const handleUseCurrentLocation = () => {
         if (!navigator.geolocation) {
             alert("Geolocation is not supported by your browser");
@@ -152,13 +157,35 @@ export default function SearchResultsPanel({
         }
 
         navigator.geolocation.getCurrentPosition(
-            (position) => {
-                // Just use "Current Location" as the location string
-                console.log(position);
-                dispatch(setSelectedLocation("Current Location"));
-                // Explicitly trigger a filter application
-                dispatch(applyFilters());
-                onClose();
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+
+                try {
+                    const response = await fetch(
+                        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
+                    );
+                    const data = await response.json();
+
+                    if (data.status === "OK") {
+                        // Type the components array
+                        const components: AddressComponent[] = data.results[0].address_components;
+                        const cityComponent = components.find(
+                            (comp: AddressComponent) => comp.types.includes("locality")
+                        );
+                        const city = cityComponent ? cityComponent.long_name : "Unknown City";
+
+                        console.log("User city:", city);
+
+                        dispatch(setSelectedLocation(city));
+                        dispatch(applyFilters());
+                        onClose();
+                    } else {
+                        alert("Unable to determine your city from location");
+                    }
+                } catch (error) {
+                    console.error("Reverse geocoding error:", error);
+                    alert("Failed to get city from coordinates");
+                }
             },
             (error) => {
                 console.error("Error getting location:", error);
@@ -166,6 +193,8 @@ export default function SearchResultsPanel({
             }
         );
     };
+
+
 
     // Use debounce for search to avoid too many API calls
     useEffect(() => {
@@ -214,7 +243,7 @@ export default function SearchResultsPanel({
                     variants={panelVariants}
                 >
                     {/* Category indication header */}
-                    
+
                     {/* Use my current location button */}
                     <button
                         onClick={handleUseCurrentLocation}

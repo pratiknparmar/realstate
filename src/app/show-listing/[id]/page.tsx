@@ -86,6 +86,7 @@ export default function ShowListing() {
     const [similarProperties, setSimilarProperties] = useState<any[]>([]);
     const [chatExists, setChatExists] = useState<boolean>(false);
     const [isListingOwner, setIsListingOwner] = useState<boolean>(false);
+    const [chatId, setChatId] = useState<string>("");
 
 
     // Fetch property data based on ID
@@ -313,6 +314,7 @@ export default function ShowListing() {
                 }
             });
             const data = await response.json();
+            setChatId(data.data._id);
             console.log(data)
             setChatExists(true); // Set chatExists to true after sending the message
 
@@ -492,9 +494,24 @@ export default function ShowListing() {
                             <div className="flex flex-col space-y-2 md:space-y-4">
                                 {/* Name & Price row */}
                                 <div className="flex items-center justify-between">
-                                    <h2 className="text-lg font-semibold">
-                                        {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
+                                    <h2 className="text-lg font-semibold flex items-center"
+                                        onClick={() => {
+                                            // Example action: navigate to a filtered search by location
+                                            router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
+                                        }}
+                                    >
+                                        <div
+                                            className='z-50'
+                                            onClick={() => {
+                                                // Example action: navigate to a filtered search by location
+                                                router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
+                                            }}
+                                        >
+                                            {property.location}
+                                        </div>
+                                        &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
+
                                 </div>
 
                                 {/* Availability */}
@@ -504,7 +521,7 @@ export default function ShowListing() {
 
                                 {/* Features (chips) */}
                                 <div className="flex flex-wrap gap-2 mb-2 mt-3">
-                                    {features.map((feature, idx) => (
+                                    {features.filter((_, idx) => property.coupleFriendly || idx !== features.length - 1).map((feature, idx) => (
                                         <span
                                             key={idx}
                                             className="bg-[#353537] text-white text-xs px-4 py-2 rounded-full flex items-center gap-1"
@@ -674,9 +691,6 @@ export default function ShowListing() {
                 </div>
             </div>
 
-
-
-
             {/* Mobile View */}
             <div className={`${inter.className} bg-[#1F1F21] block md:hidden`}>
                 {/* Show Card Listing */}
@@ -742,7 +756,7 @@ export default function ShowListing() {
 
                         {/* Walking Distance */}
                         {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 && <div className=' mt-4'>
-                            <h2 className="font-semibold text-lg mb-2">
+                            <h2 className="font-semibold text-base mb-2">
                                 Walking distance to:
                             </h2>
                             <ul className="list-disc list-inside space-y-1">
@@ -753,7 +767,7 @@ export default function ShowListing() {
                         </div>}
                         <hr className="mt-5 mb-4 w-[90vw]" />
 
-                        <div className="bg-white p-2 rounded-md w-full max-w-md">
+                        <div className="bg-white rounded-md w-full max-w-md">
                             {/* Title */}
                             <h2 className="text-base font-semibold text-[#2C3C4E] mb-3">
                                 What this places offers:
@@ -772,9 +786,14 @@ export default function ShowListing() {
 
                 <div className="px-4 py-5 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
-                        {property.location}
-                    </span></div>
+                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]"
+                        onClick={() => {
+                            // Example action: navigate to a filtered search by location
+                            router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
+                        }}
+                    >Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+                            {property.location}
+                        </span></div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30">
                         <PropertyLocationMap
@@ -892,7 +911,7 @@ export default function ShowListing() {
                             onClick={() => {
                                 if (chatExists) {
                                     // Redirect to messages page when chat exists
-                                    router.push("/messages");
+                                    router.push(`/messages?chatId=${chatId}`);
                                 } else {
                                     // Send message when chat doesn't exist
                                     handleSendMessage();

@@ -165,6 +165,11 @@ export default function ShowListing() {
                     if (imageUrl.startsWith('blob:')) {
                         // Get the image data
                         const response = await fetch(imageUrl);
+                        if (!response.ok) {
+                            console.error("Failed to fetch blob URL", imageUrl);
+                            continue;
+                        }
+
                         const blob = await response.blob();
 
                         // Create a file name
@@ -332,7 +337,7 @@ export default function ShowListing() {
             icon: '/icons/numberofbathrooms.svg'
         },
         {
-            name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
+            name: property.coupleFriendly && 'Couple Friendly',
             icon: '/icons/couplefriendly.svg'
         }
     ];
@@ -626,7 +631,7 @@ export default function ShowListing() {
                         </p>
                         {/* Features (chips) */}
                         <div className="flex flex-wrap gap-2 mb-2 mt-3">
-                            {features.map((feature, idx) => (
+                            {features.filter((_, idx) => property.coupleFriendly || idx !== features.length - 1).map((feature, idx) => (
                                 <span
                                     key={idx}
                                     className="bg-[#353537] text-white text-xs font-normal px-2 py-1 rounded-full flex items-center gap-1"
@@ -687,7 +692,7 @@ export default function ShowListing() {
 
                 <div className="px-4 pb-24 py-5 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
                         {property.location}
                     </span></div>
                     {/* Map Placeholder */}

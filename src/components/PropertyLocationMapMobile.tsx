@@ -3,7 +3,7 @@
 
 import GoogleMapReact from 'google-map-react';
 import PropertyCardCarouselMap from './PropertyCardMap';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useDrawer } from '@/context/DrawerContext';
@@ -67,6 +67,8 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   const [wishlistedId, setWishlistedId] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [, setCheckingAuth] = useState<boolean>(true);
+  const searchParams = useSearchParams();
+  const urlPropertyId = searchParams.get("propertyId");
   const { dragDownAndClose, setDragDownAndClose, close, setClose } = useDrawer();
   const router = useRouter()
 
@@ -82,8 +84,27 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
     console.log("activeId updated:", activeId);
   }, [activeId]);
 
+  useEffect(() => {
+    // ✅ no propertyId in URL → do nothing
+    if (!urlPropertyId || propertiesWithCoords.length === 0 || !mapRef.current) return;
 
+    const match = propertiesWithCoords.find(
+      (p) => p.property._id === urlPropertyId
+    );
 
+    if (match) {
+      // Open the card for this property
+      setActiveId(match.property._id);
+      setClose(false);
+      setDragDownAndClose(false);
+
+      // Pan and zoom with offset so card doesn’t overlap
+      mapRef.current.setZoom(14);
+      google.maps.event.addListenerOnce(mapRef.current, "idle", () => {
+        panWithOffset(mapRef.current!, { lat: match.lat, lng: match.lng }, -250, -110);
+      });
+    }
+  }, [urlPropertyId, propertiesWithCoords]);
 
   // useEffect(() => {
   //   setClose(false)

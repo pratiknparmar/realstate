@@ -20,20 +20,22 @@ const inter = Inter({
 const knewave = Knewave({ weight: "400", subsets: ["latin"] });
 
 interface MessagesNavbarProps {
-  roleFilter?:string;
-  chatFilter?:string;
+  roleFilter?: string;
+  chatFilter?: string;
+  setSearchQuery?: React.Dispatch<React.SetStateAction<string>>;
   handleStarChats?: () => void;
   handleUnreadChats?: () => void;
   handleRenterChats?: () => void;
   handleLandlordChats?: () => void;
 }
 
-export default function MessagesNavbar({ handleStarChats, handleUnreadChats, handleRenterChats, handleLandlordChats , chatFilter , roleFilter }: MessagesNavbarProps) {
+export default function MessagesNavbar({ handleStarChats, handleUnreadChats, handleRenterChats, handleLandlordChats, chatFilter, roleFilter, setSearchQuery }: MessagesNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
 
   // Mobile filter modal state (unchanged)
   const [showMobileFilterModal, setShowMobileFilterModal] = useState(false);
+  const [hasSentMessage, setHasSentMessage] = useState(false);
 
   // Desktop menus
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,6 +74,28 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
   const [, setLoading] = useState(true);
 
   useEffect(() => {
+    const checkMessageStatus = async () => {
+      try {
+        const res = await api.get("/api/chats/has-sent-message", {
+          withCredentials: true,
+        });
+        setHasSentMessage(res.data.hasSentMessage);
+      } catch (err) {
+        console.error("Error checking message status:", err);
+      }
+    };
+
+    // run once on mount
+    checkMessageStatus();
+
+    // assign intervalId immediately with proper type
+    const intervalId: NodeJS.Timeout = setInterval(checkMessageStatus, 5000) as unknown as NodeJS.Timeout;
+
+    return () => clearInterval(intervalId); // cleanup
+  }, []);
+
+
+  useEffect(() => {
     const fetchListings = async () => {
       try {
         const response = await api.get('/api/rentals/user/mylistings');
@@ -106,6 +130,7 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
               type="text"
               placeholder="Search messages"
               className="ml-3 flex-1 border-none outline-none bg-transparent text-[14px] text-white font-light tracking-[-0.3px] placeholder:text-white"
+              onChange={(e) => setSearchQuery?.(e.target.value)}
             />
           </div>
           {listingLength > 0 &&
@@ -129,26 +154,27 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
               </button>
             </div>}
         </div>
-        {listingLength > 0 ? <div className="flex items-center space-x-5">
-          <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'renter' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
-            onClick={() => handleRenterChats?.()}>
-            Renter
-          </button>
-          <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'landlord' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
-            onClick={() => handleLandlordChats?.()}>
-            Landlord
-          </button>
-        </div> : <div className="flex items-center space-x-5">
-          <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'starred' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white '}`}
-            onClick={() => handleStarChats?.()}
-          >
-            Star messages
-          </button>
-          <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'unread' ? 'bg-white text-[#2C3C4E]':'bg-[#353537] text-white'}`}
-            onClick={() => handleUnreadChats?.()}>
-            Unread
-          </button>
-        </div>}
+        {listingLength > 0 ?
+          hasSentMessage && <div className="flex items-center space-x-5">
+            <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'renter' ? 'bg-white text-[#2C3C4E]' : 'bg-[#353537] text-white '}`}
+              onClick={() => handleRenterChats?.()}>
+              Renter
+            </button>
+            <button className={`px-5 py-2 rounded-full font-normal transition-all ${roleFilter === 'landlord' ? 'bg-white text-[#2C3C4E]' : 'bg-[#353537] text-white '}`}
+              onClick={() => handleLandlordChats?.()}>
+              Landlord
+            </button>
+          </div> : <div className="flex items-center space-x-5">
+            <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'starred' ? 'bg-white text-[#2C3C4E]' : 'bg-[#353537] text-white '}`}
+              onClick={() => handleStarChats?.()}
+            >
+              Star messages
+            </button>
+            <button className={`px-5 py-2 rounded-full font-normal transition-all ${chatFilter === 'unread' ? 'bg-white text-[#2C3C4E]' : 'bg-[#353537] text-white'}`}
+              onClick={() => handleUnreadChats?.()}>
+              Unread
+            </button>
+          </div>}
       </div>
 
       <LanguageFilterModal
