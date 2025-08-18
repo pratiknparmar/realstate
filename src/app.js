@@ -33,7 +33,7 @@ app.use(morgan('dev')); // Logging
 // CORS setup - Configure for your Next.js frontend
 app.use(
     cors({
-        origin: [process.env.FRONTEND_URL, 'http://localhost:3000'],
+        origin: [process.env.FRONTEND_URL, 'http://localhost:3000','http://192.168.29.39:3000'],
         credentials: true,
     })
 );

@@ -10,7 +10,12 @@ router.use(authMiddleware);
 // Get all chats for current user
 router.get('/', chatController.getChats);
 
+// Get searched chas
+router.get('/search',chatController.searchChats)
+
 router.get('/role', chatController.getChatsByRole);
+
+router.get('/has-sent-message',chatController.hasSentMessage)
 
 // Get unread message count for current user
 router.get('/unread-count', chatController.getUnreadCount);
