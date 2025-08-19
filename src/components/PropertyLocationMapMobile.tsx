@@ -20,6 +20,8 @@ type PropertyType = {
 type MarkerProps = {
   property: PropertyType;
   show: boolean;
+  lat: number;
+  lng: number;
   onClick: () => void;
 };
 
@@ -70,6 +72,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   const searchParams = useSearchParams();
   const urlPropertyId = searchParams.get("propertyId");
   const { dragDownAndClose, setDragDownAndClose, close, setClose } = useDrawer();
+  const [mapReady, setMapReady] = useState(false);
   const router = useRouter()
 
   useEffect(() => {
@@ -85,26 +88,31 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   }, [activeId]);
 
   useEffect(() => {
-    // ✅ no propertyId in URL → do nothing
-    if (!urlPropertyId || propertiesWithCoords.length === 0 || !mapRef.current) return;
-
-    const match = propertiesWithCoords.find(
-      (p) => p.property._id === urlPropertyId
-    );
-
-    if (match) {
-      // Open the card for this property
-      setActiveId(match.property._id);
+    if (urlPropertyId) {
+      setActiveId(urlPropertyId);
       setClose(false);
       setDragDownAndClose(false);
-
-      // Pan and zoom with offset so card doesn’t overlap
-      mapRef.current.setZoom(14);
-      google.maps.event.addListenerOnce(mapRef.current, "idle", () => {
-        panWithOffset(mapRef.current!, { lat: match.lat, lng: match.lng }, -250, -110);
-      });
     }
-  }, [urlPropertyId, propertiesWithCoords]);
+  }, [urlPropertyId]);
+
+
+  // Pan/zoom when activeId changes
+  useEffect(() => {
+    if (!activeId || !mapRef.current || !mapReady || propertiesWithCoords.length === 0) return;
+
+    const match = propertiesWithCoords.find(
+      (p) => p.property._id === activeId
+    );
+    if (!match) return;
+
+    const map = mapRef.current;
+
+    map.setZoom(14);
+    google.maps.event.addListenerOnce(map, "idle", () => {
+      panWithOffset(map, { lat: match.lat, lng: match.lng }, -250, -110);
+    });
+  }, [mapReady, activeId, propertiesWithCoords]);
+
 
   // useEffect(() => {
   //   setClose(false)
@@ -117,6 +125,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
 
   const handleMapLoad = ({ map }: { map: google.maps.Map }) => {
     mapRef.current = map;
+    setMapReady(true)
   };
 
   const centerToCurrentLocation = () => {
@@ -256,7 +265,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
   };
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-screen">
       <GoogleMapReact
         bootstrapURLKeys={{
           key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
@@ -269,29 +278,25 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
           gestureHandling: 'greedy',
           styles: airbnbMapStyle
         }}
-        onGoogleApiLoaded={handleMapLoad}
         yesIWantToUseGoogleMapApiInternals
+        onGoogleApiLoaded={handleMapLoad}
       >
         {propertiesWithCoords.map(({ property, lat, lng }) => (
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          <div key={property._id} {...({ lat, lng } as any)}>
-            <Marker
-              property={property}
-              show={activeId === property._id && !close}
-              onClick={() => {
-                setClose(prev => !prev);
-                setActiveId(property._id);
-                setDragDownAndClose(prev => !prev);
-
-                if (mapRef.current) {
-                  mapRef.current.setZoom(14);
-                  google.maps.event.addListenerOnce(mapRef.current, 'idle', () => {
-                    panWithOffset(mapRef.current!, { lat, lng }, -250, -110);
-                  });
-                }
-              }}
-            />
-          </div>
+          // <div key={property._id} {...({ lat, lng } as any)}>
+          <Marker
+            key={property._id}
+            property={property}
+            lat={lat}
+            lng={lng}
+            show={activeId === property._id && !close}
+            onClick={() => {
+              setClose(prev => !prev);
+              setActiveId(property._id);
+              setDragDownAndClose(prev => !prev);
+            }}
+          />
+          // </div>
         ))}
       </GoogleMapReact>
 

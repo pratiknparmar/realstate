@@ -163,6 +163,11 @@ export default function Page() {
     const [images, setImages] = useState<string[]>([]);
 
     useEffect(() => {
+        sessionStorage.setItem("lastRoute", "create-listing-steps")
+    }, [])
+
+
+    useEffect(() => {
         const savedDataStr = localStorage.getItem("pendingListing");
         if (!savedDataStr) return;
 
@@ -333,12 +338,15 @@ export default function Page() {
                 walkingDistanceTo: walkingDistancePoints.filter(point => point.trim() !== ''),
                 images: images
             };
-
             // Store in localStorage for the review page
             localStorage.setItem('pendingListing', JSON.stringify(rentalData));
 
+
             // Redirect to review page
-            router.push('/review-listing');
+            setTimeout(() => {
+                router.push('/review-listing');
+            }, 50);
+
 
         } catch (error) {
             console.error('Error preparing listing data:', error);

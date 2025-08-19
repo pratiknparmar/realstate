@@ -355,10 +355,9 @@ export default function ShowListing() {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
             icon: '/icons/numberofbathrooms.svg'
         },
-        {
-            name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
-            icon: '/icons/couplefriendly.svg'
-        }
+        ...(property.coupleFriendly
+            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            : []),
     ];
 
     // Format date for display
@@ -568,7 +567,7 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <div className="p-6 flex px-60 flex-col space-y-6">
+                <div className="p-6 flex px-60 flex-col space-y-3">
                     <hr className="text-[#E3E2E0] font-bold" />
                     {/* Heading */}
                     <h2 className="text-lg font-semibold">What this places offers:</h2>
@@ -594,7 +593,14 @@ export default function ShowListing() {
                     {/* <hr className="border-gray-400" /> */}
 
                     {/* Location heading */}
-                    <h2 className="text-lg font-semibold">Location:</h2>
+                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]"
+                        onClick={() => {
+                            // Example action: navigate to a filtered search by location
+                            // router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
+                        }}
+                    >Locations: <span className="font-inter font-normal text-[14px] tracking-normal">
+                            {property.location}
+                        </span></div>
 
                     {/* Map placeholder */}
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
@@ -633,9 +639,9 @@ export default function ShowListing() {
                             </p>
                         </div>
                         {/* Availability */}
-                        <p className="mt-1 mb-5 font-normal text-xs text-white">
+                        <p className="mt-1 mb-5 font-normal text-sm text-white">
                             Available from:{" "}
-                            <span className="text-sm font-medium">
+                            <span className=" font-medium">
                                 {availableFrom} for {property.leaseDuration}
                             </span>
                         </p>
@@ -697,7 +703,6 @@ export default function ShowListing() {
                             {/* Chips Container */}
                             <OfferChips features={amenitiesWithIcons} />
                         </div>
-                        <hr className="my-4" />
                     </div>
                 </div>
 

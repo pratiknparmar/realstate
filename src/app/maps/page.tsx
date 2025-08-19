@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import Image from "next/image";
 import { DrawerProvider, useDrawer } from "@/context/DrawerContext";
+import { usePathname } from "next/navigation";
 import api from "@/lib/axios";
 
 interface PropertyType {
@@ -54,6 +55,7 @@ const PageContent = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [, setCheckingAuth] = useState<boolean>(true);
   const [headerHeight, setHeaderHeight] = useState<number>(0);
+  const [, setMapKey] = useState(0);
   const router = useRouter()
 
 
@@ -83,6 +85,12 @@ const PageContent = () => {
     sharing: ["Shared Room in House", "Shared Room in Apartment"],
     basement: ["Basement"],
   };
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setMapKey(prev => prev + 1); // force remount whenever pathname changes
+  }, [pathname]);
+
 
   useEffect(() => {
     if (headerRef.current) {
@@ -284,7 +292,9 @@ const PageContent = () => {
 
       <div className="absolute top-0 left-0 w-full h-full z-0">
         {propertyCoords.length > 0 && (
-          <PropertyLocationMapMobile propertiesWithCoords={propertyCoords} />
+          <PropertyLocationMapMobile
+            key={propertyCoords.length}
+            propertiesWithCoords={propertyCoords} />
         )}
       </div>
 

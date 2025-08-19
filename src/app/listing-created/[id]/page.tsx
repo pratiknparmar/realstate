@@ -283,10 +283,9 @@ export default function ReviewListing() {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
             icon: '/icons/numberofbathrooms.svg'
         },
-        {
-            name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
-            icon: '/icons/couplefriendly.svg'
-        }
+        ...(property.coupleFriendly
+            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            : []),
     ];
 
     // Format date for display

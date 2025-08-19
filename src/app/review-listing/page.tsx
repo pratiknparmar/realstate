@@ -75,6 +75,24 @@ export default function ShowListing() {
     const [userInfo, setUserInfo] = useState({ _id: '', fullName: '', profilePicture: '', createdAt: new Date().toISOString() });
     console.log(userInfo)
 
+    const lastRoute = sessionStorage.getItem("lastRoute")
+
+    const handleBackRouting = () =>{
+        if (!lastRoute) return;
+
+        let url=""
+
+        if(lastRoute === 'edit-listing'){
+            url = `${lastRoute}/${property?._id}?step=6`
+        }
+
+        if(lastRoute === 'create-listing-steps'){
+            url = `${lastRoute}/?step=6`
+        }
+        router.push(`/${url}`);
+
+    }
+
 
     // Check if there's a temporary listing in localStorage and redirect if not
     useEffect(() => {
@@ -336,10 +354,9 @@ export default function ShowListing() {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
             icon: '/icons/numberofbathrooms.svg'
         },
-        {
-            name: property.coupleFriendly && 'Couple Friendly',
-            icon: '/icons/couplefriendly.svg'
-        }
+        ...(property.coupleFriendly
+            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            : []),
     ];
 
     // Format date for display
@@ -588,10 +605,9 @@ export default function ShowListing() {
                 <div className='w-full bg-[#1F1F21] flex flex-col'>
                     {/* Header with back button and title */}
                     <div className='flex items-center justify-between p-4 pb-6'>
-                        <div onClick={() => {
-                            // localStorage.removeItem("pendingListing")
-                            router.push('/create-listing-steps?step=6')
-                        }} className='w-7 h-7 flex items-center justify-center'>
+                        <div
+                        onClick={handleBackRouting}
+                         className='w-7 h-7 flex items-center justify-center'>
                             <Image alt="Favourite" src="/icons/backbuttonn.svg" className="text-black" width={32} height={32} />
                         </div>
                         <h2 className={`text-white font-medium text-sm ${inter.className}`}>Listing</h2>
@@ -623,9 +639,9 @@ export default function ShowListing() {
                             </p>
                         </div>
                         {/* Availability */}
-                        <p className="mt-1 mb-5 font-normal text-xs text-white">
+                        <p className="mt-1 mb-5 font-normal text-sm text-white">
                             Available from:{" "}
-                            <span className="text-sm font-medium">
+                            <span className=" font-medium">
                                 {availableFrom} for {property.leaseDuration}
                             </span>
                         </p>
@@ -686,13 +702,12 @@ export default function ShowListing() {
                             {/* Chips Container */}
                             <OfferChips features={amenitiesWithIcons} />
                         </div>
-                        <hr className="my-4" />
                     </div>
                 </div>
 
-                <div className="px-4 pb-24 py-5 border-none space-y-6 z-10 bg-white">
+                <div className="px-4 pb-24 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-[14px] leading-[1.94] tracking-normal">
                         {property.location}
                     </span></div>
                     {/* Map Placeholder */}

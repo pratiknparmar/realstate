@@ -5,6 +5,7 @@ import Navbar from "@/components/NavBar";
 import { Inter } from "next/font/google";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import PropertyTypeSelector from "../step1";
 import RentalDetails from "../step2";
@@ -110,7 +111,9 @@ const steps = [
 
 export default function Page() {
     const router = useRouter();
-    const [activeStep, setActiveStep] = useState(1);
+     const searchParams = useSearchParams();
+    const initialStep = Number(searchParams.get("step")) || 1;
+    const [activeStep, setActiveStep] = useState(initialStep);
     const [selectedTab, setSelectedTab] = useState<"Apartment" | "House">("Apartment");
     const [selectedPropertyType, setSelectedPropertyType] = useState("");
 
@@ -147,6 +150,9 @@ export default function Page() {
         }
     }, []);
 
+    useEffect(() => {
+        sessionStorage.setItem("lastRoute", "edit-listing")
+    }, [])
 
     useEffect(() => {
         const fetchListingData = async () => {

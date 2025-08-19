@@ -575,22 +575,16 @@ export default function ChatList() {
   // Format chat title with truncation for long titles
   const formatChatTitle = (chat: Chat): string => {
     let title = "Chat";
-
-    // console.log(chat); // Optional: keep for debugging
-
     if (currentUserId === chat.users[0]._id) {
       title = chat.rentalProperty?.location
     }
-
     else {
       title = chat.users[0].fullName
     }
-
     // Truncate title if longer than 40 characters
     if (title?.length > 40) {
       return title.substring(0, 20) + "...";
     }
-
     return title;
   };
 

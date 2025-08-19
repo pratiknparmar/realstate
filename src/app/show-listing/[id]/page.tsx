@@ -395,10 +395,9 @@ export default function ShowListing() {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
             icon: '/icons/numberofbathrooms.svg'
         },
-        {
-            name: property.coupleFriendly ? 'Couple Friendly' : 'Single Occupancy',
-            icon: '/icons/couplefriendly.svg'
-        }
+        ...(property.coupleFriendly
+            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            : []),
     ];
 
     // Format date for display
@@ -521,7 +520,7 @@ export default function ShowListing() {
 
                                 {/* Features (chips) */}
                                 <div className="flex flex-wrap gap-2 mb-2 mt-3">
-                                    {features.filter((_, idx) => property.coupleFriendly || idx !== features.length - 1).map((feature, idx) => (
+                                    {features.map((feature, idx) => (
                                         <span
                                             key={idx}
                                             className="bg-[#353537] text-white text-xs px-4 py-2 rounded-full flex items-center gap-1"
@@ -707,15 +706,20 @@ export default function ShowListing() {
                     <div className="px-4 pt-6 pb-4 bg-[#1F1F21] text-[#FFFFFF]">
                         {/* Address & Price */}
                         <div className="flex justify-between mb-2 items-center">
-                            <h2 className="font-semibold text-base">{property.location}</h2>
+                            <h2 className="font-semibold text-base"
+                                onClick={() => {
+                                    // Example action: navigate to a filtered search by location
+                                    router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
+                                }}
+                            >{property.location}</h2>
                             <p className="font-semibold text-base">${property.monthlyPrice}
                                 <span className='text-xs font-light'>/month</span>
                             </p>
                         </div>
                         {/* Availability */}
-                        <p className="mt-1 mb-5 font-normal text-xs text-white">
+                        <p className="mt-1 mb-5 font-normal text-sm text-white">
                             Available from:{" "}
-                            <span className="text-sm font-medium">
+                            <span className=" font-medium">
                                 {availableFrom} for {property.leaseDuration}
                             </span>
                         </p>
@@ -743,10 +747,10 @@ export default function ShowListing() {
                         {/* Description */}
                         <div>
                             <h3 className="text-base mt-5 mb-4 font-semibold">Description:</h3>
-                            <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
+                            <ul className="list-disc list-inside text-[14px] font-normal mt-1 space-y-2">
                                 {property.description && property.description.length > 0 ? (
                                     property.description.map((item, idx) => (
-                                        <li key={idx}>{item}</li>
+                                        <li key={idx} className=' text-[14px]'>{item}</li>
                                     ))
                                 ) : (
                                     <li>No description available</li>
@@ -759,7 +763,7 @@ export default function ShowListing() {
                             <h2 className="font-semibold text-base mb-2">
                                 Walking distance to:
                             </h2>
-                            <ul className="list-disc list-inside space-y-1">
+                            <ul className="list-disc text-[14px] list-inside space-y-1">
                                 {property.walkingDistanceTo.map((item, idx) => (
                                     <li key={idx}>{item}</li>
                                 ))}
@@ -777,21 +781,21 @@ export default function ShowListing() {
                                 amenitiesWithIcons.length ?
                                     (<OfferChips features={amenitiesWithIcons} />)
                                     :
-                                    (<h1><li>No information available</li></h1>)
+                                    (<h1><li className=' text-[14px]'>No information available</li></h1>)
                             }
                         </div>
                         {/* <hr className="my-4" /> */}
                     </div>
                 </div>
 
-                <div className="px-4 py-5 border-none space-y-6 z-10 bg-white">
+                <div className="px-4 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-[14px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]"
+                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]"
                         onClick={() => {
                             // Example action: navigate to a filtered search by location
                             router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
                         }}
-                    >Location: <span className="font-inter font-normal text-xs leading-[1.94] tracking-normal">
+                    >Location: <span className="font-inter font-normal text-[14px] tracking-normal">
                             {property.location}
                         </span></div>
                     {/* Map Placeholder */}
