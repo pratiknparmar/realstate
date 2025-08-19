@@ -266,7 +266,8 @@ export default function Page() {
             setActiveStep((prev) => prev - 1);
         }
         if (activeStep === 1) {
-            router.back()
+            localStorage.removeItem("pendingListing");
+            router.push("/manage-listing")
         }
     };
 
