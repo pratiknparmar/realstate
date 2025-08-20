@@ -879,7 +879,7 @@ export default function ChatList() {
               </div>
             ) : (
               // CHAT LIST VIEW
-              <div className="flex flex-col h-screen">
+              <div className="flex flex-col h-screen w-screen">
                 {/* Fixed Header */}
                 {<header className="flex-none">
                   <MessagesNavbar handleStarChats={handleStarChats} handleUnreadChats={handleUnreadChats} handleRenterChats={handleRenterChats} handleLandlordChats={handleLandlordChats} chatFilter={chatFilter} roleFilter={roleFilter} setSearchQuery={setSearchQuery} />
