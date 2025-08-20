@@ -694,7 +694,7 @@ export default function ChatList() {
           <div className="md:hidden flex flex-col bg-[#1c1c1c]" style={{ height: "100dvh" }}>
             {selectedChat ? (
               // CHAT CONVERSATION VIEW - FIXED LAYOUT
-              <div className="flex flex-col h-screen">
+              <div className="flex flex-col h-screen w-screen">
                 {/* Fixed Header */}
                 <header className={`${inter.className} sticky top-0 bg-[#1F1F21] p-5 flex items-center justify-between`}>
                   <div className="flex items-center">
