@@ -128,7 +128,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             <label className="text-sm font-medium text-[#2C3C4E]">Your location?</label>
             <input
               type="text"
-              placeholder="Toronto, ON"
+              placeholder="123 Main st"
               value={value}
               ref={locRef}
               onChange={handleInput}
@@ -161,6 +161,11 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
                 ))}
               </ul>
             )}
+          </div>
+
+          <div className="relative flex items-center justify-center">
+            <hr className="absolute w-full border-gray-200 z-10" />            <hr className="absolute w-full border-gray-200 z-10" />
+            <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
           </div>
 
           {/* Nearest intersection */}

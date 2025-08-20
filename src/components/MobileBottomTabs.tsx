@@ -162,7 +162,7 @@ export default function MobileBottomTabs() {
                 <div className="flex items-center gap-1">
                                     {
                     hasUnread && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0A84FF]"></span>
                     )
                 }
                 <span className={`text-white text-xs leading-[151.688%] ${isActive('/messages') ? "font-bold" : "font-light"}`}>Messages</span>

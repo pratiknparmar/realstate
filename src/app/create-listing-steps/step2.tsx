@@ -209,8 +209,11 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   const leaseDurationOptions = Array.from({ length: 13 }, (_, i) =>
     i === 0
       ? { value: 'Month-To-Month / Flexible', label: 'Month-to-Month / Flexible' }
-      : { value: `${i} Months`, label: `${i} Months` }
+      : i === 1
+        ? { value: '1 Months', label: '1 Month' }
+        : { value: `${i} Months`, label: `${i} Months` }
   );
+
 
   const handleContinue = () => {
     if (!monthlyPrice || monthlyPrice === '0') {

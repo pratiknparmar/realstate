@@ -220,7 +220,7 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 
   const leaseDurationOptions = [
     { value: 'Month-To-Month / Flexible', label: 'Month-to-Month / Flexible' },
-    { value: '1 Months', label: '1 Months' },
+    { value: '1 Months', label: '1 Month' },
     { value: '2 Months', label: '2 Months' },
     { value: '3 Months', label: '3 Months' },
     { value: '4 Months', label: '4 Months' },

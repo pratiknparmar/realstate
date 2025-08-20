@@ -100,6 +100,24 @@ export default function ChatList() {
   const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
+  const [listingLength, setListingsLength] = useState(0);
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        const response = await api.get('/api/rentals/user/mylistings');
+        console.log(response);
+        setListingsLength(response.data.data.length || 0);
+      } catch (error) {
+        console.error('Failed to fetch listings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, []);
+
   useEffect(() => {
     if (chatId && chats.length > 0) {
       const chatToOpen = chats.find(c => c._id === chatId);
@@ -387,7 +405,7 @@ export default function ChatList() {
       if (selectedChat?._id) {
         fetchMessages(selectedChat._id);
       }
-    }, 15000);
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter, roleFilter, selectedChat, searchQuery]);
@@ -573,24 +591,36 @@ export default function ChatList() {
   };
 
   // Format chat title with truncation for long titles
-  const formatChatTitle = (chat: Chat): string => {
-    let title = "Chat";
-    if (currentUserId === chat.users[0]._id) {
-      title = chat.rentalProperty?.location
+  const formatChatTitle = (chat: Chat): string | null => {
+    let title: string | null = null;
+
+    // Determine the "other user" in a 2-user chat
+    const otherUser = chat.users.find(u => u._id !== currentUserId);
+
+    // If current user is first user
+    if (chat.users[0]._id === currentUserId) {
+      if (chat.rentalProperty && chat.rentalProperty.location) {
+        title = chat.rentalProperty.location;
+      }
+    } else if (otherUser) {
+      // Use other user's full name
+      title = otherUser.fullName || "Chat";
     }
-    else {
-      title = chat.users[0].fullName
+
+    if (!title) return null;
+
+    // Truncate if longer than 40 chars
+    if (title.length > 40) {
+      title = title.substring(0, 20) + "...";
     }
-    // Truncate title if longer than 40 characters
-    if (title?.length > 40) {
-      return title.substring(0, 20) + "...";
-    }
+
     return title;
   };
 
 
+
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen flex flex-col fixed">
       {checkingAuth ? (
         // Show loading spinner while checking authentication
         <div className="h-full flex items-center justify-center bg-white">
@@ -681,7 +711,12 @@ export default function ChatList() {
 
                     {/* Main Image */}
                     <Image
-                      src={selectedChat.rentalProperty?.images?.[0] || "/icons/profileuser.svg"}
+                      // src={selectedChat.rentalProperty?.images?.[0] || "/icons/profileuser.svg"}
+                      src={
+                        listingLength > 0
+                          ? selectedChat.users?.[0]?.profilePicture || "/icons/similarlisting.png"
+                          : selectedChat.rentalProperty?.images?.[0] || "/icons/similarlisting.png"
+                      }
                       alt="Main"
                       width={30}
                       height={30}
@@ -739,6 +774,12 @@ export default function ChatList() {
                             {message.image && (
                               <Image
                                 src={message.image}
+                                // <Image
+                                // src={
+                                //     listingLength > 0
+                                //       ? message.users?.[0]?.profilePicture || "/icons/similarlisting.png"
+                                //       : chat.rentalProperty?.images?.[0] || "/icons/similarlisting.png"
+                                //   }
                                 alt="Attachment"
                                 width={200}
                                 height={150}
@@ -862,7 +903,11 @@ export default function ChatList() {
                         >
                           <div className="flex items-center">
                             <Image
-                              src={chat.users[0]?.profilePicture || "/icons/similarlisting.png"}
+                              src={
+                                listingLength > 0
+                                  ? chat.users?.[0]?.profilePicture || "/icons/similarlisting.png"
+                                  : chat.rentalProperty?.images?.[0] || "/icons/similarlisting.png"
+                              }
                               alt="Thumbnail"
                               width={40}
                               height={40}
@@ -934,7 +979,7 @@ export default function ChatList() {
                     ))
                   )}
                   {/* Add padding at the bottom for mobile navigation */}
-                  <div className="h-16"></div>
+                  <div className="h-36"></div>
                 </div>
 
                 {/* Fixed Footer with Bottom Tabs */}

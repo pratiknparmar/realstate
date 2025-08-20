@@ -123,7 +123,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className={`flex flex-col h-screen ${inter.className}`}>
+        <div className={`flex flex-col h-screen ${inter.className} fixed w-screen pb-16`}>
             <div className="flex-1 flex flex-col bg-[#1F1F21] overflow-y-auto">
                 {/* -- 1) TOP BLACK SECTION -- */}
                 <div className="bg-[#1F1F21] px-6 pt-8 py-6 text-white relative">

@@ -390,7 +390,7 @@ export default function Home() {
     const displayError = selectedLocation ? locationError : error;
 
     return (
-        <div className={`${inter.className} h-screen flex flex-col bg-[#1F1F21]`}>
+        <div className={`${inter.className} h-screen flex flex-col bg-[#1F1F21] fixed w-screen`}>
             <Suspense fallback={null}>
                 <AuthCallback />
             </Suspense>
