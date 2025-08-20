@@ -620,7 +620,7 @@ export default function ChatList() {
 
 
   return (
-    <div className="h-screen flex flex-col fixed">
+    <div className="h-screen w-screen flex flex-col fixed">
       {checkingAuth ? (
         // Show loading spinner while checking authentication
         <div className="h-full flex items-center justify-center bg-white">
