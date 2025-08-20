@@ -12,37 +12,28 @@ exports.getChats = async (req, res) => {
         const { gender, languages, sortBy } = req.query;
 
         // Base query - find chats where the user is a participant
-        let query = {
-            users: userId
-        };
-
-        // Find all chats with the base query
-        let chats = await Chat.find(query)
+        let chats = await Chat.find({ users: userId })
             .populate({
                 path: 'users',
                 select: 'fullName profilePicture email gender languages'
             })
             .populate('rentalProperty', 'propertyType location images monthlyPrice')
             .populate('lastMessage.sender', 'fullName')
-            .sort({ updatedAt: -1 }); // Most recent chats first
+            .sort({ updatedAt: -1 });
 
-        // Format and filter the results
+        // Format chats
         let formattedChats = chats.map(chat => {
-            // Get unread count for current user
             const unreadInfo = chat.unreadMessages.find(
                 um => um.user.toString() === userId.toString()
             );
 
-            // Get other participant(s)
             const otherUsers = chat.users.filter(
-                user => user._id.toString() !== userId.toString()
+                u => u._id.toString() !== userId.toString()
             );
 
-            // Check if chat is starred by current user
             const starredInfo = chat.starred.find(
-                star => star.user.toString() === userId.toString()
+                s => s.user.toString() === userId.toString()
             );
-            const isStarred = starredInfo ? starredInfo.isStarred : false;
 
             return {
                 _id: chat._id,
@@ -53,44 +44,44 @@ exports.getChats = async (req, res) => {
                 updatedAt: chat.updatedAt,
                 createdAt: chat.createdAt,
                 unreadCount: unreadInfo ? unreadInfo.count : 0,
-                isStarred: isStarred
+                isStarred: starredInfo ? starredInfo.isStarred : false
             };
         });
 
-        // Apply gender filter if provided
+        // Gender filter
         if (gender && gender !== 'any') {
-            formattedChats = formattedChats.filter(chat => {
-                // Check if any otherUser matches the gender filter
-                return chat.otherUsers.some(user =>
-                    user.gender && user.gender.toLowerCase() === gender.toLowerCase()
-                );
-            });
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(u => u.gender?.toLowerCase() === gender.toLowerCase())
+            );
         }
 
-        // Apply language filter if provided
+        // Language filter
         if (languages && languages.length > 0) {
-            // Parse languages if it's a string
             const languageList = Array.isArray(languages) ? languages : languages.split(',');
 
-            formattedChats = formattedChats.filter(chat => {
-                // Check if any otherUser has any of the filtered languages
-                return chat.otherUsers.some(user => {
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(user => {
                     if (!user.languages || !Array.isArray(user.languages)) return false;
-                    // Check if any user language matches any requested language
-                    return user.languages.some(lang =>
-                        languageList.includes(lang)
-                    );
-                });
-            });
+
+                    // Parse JSON strings
+                    const parsedLanguages = user.languages.flatMap(l => {
+                        try {
+                            return JSON.parse(l); // convert '["English","Hindi"]' -> ['English','Hindi']
+                        } catch (err) {
+                            return l; // fallback if not JSON
+                        }
+                    });
+
+                    return parsedLanguages.some(lang => languageList.includes(lang));
+                })
+            );
         }
 
-        // Apply sort by star if requested
+        // Sort by star if requested
         if (sortBy === 'star') {
-            // Sort starred chats first
             formattedChats.sort((a, b) => {
                 if (a.isStarred && !b.isStarred) return -1;
                 if (!a.isStarred && b.isStarred) return 1;
-                // If both have same star status, maintain the original sorting (by updatedAt)
                 return 0;
             });
         }
@@ -101,6 +92,7 @@ exports.getChats = async (req, res) => {
             data: formattedChats
         });
     } catch (error) {
+        console.error("Error in getChats:", error);
         res.status(500).json({
             success: false,
             message: 'Error fetching chats',
@@ -108,6 +100,7 @@ exports.getChats = async (req, res) => {
         });
     }
 };
+
 // Star a chat
 exports.starChat = async (req, res) => {
     try {
@@ -549,14 +542,37 @@ exports.getChatsByRole = async (req, res) => {
             );
         }
 
-        // Step 6: Apply language filter
-        if (languages && languages.length > 0) {
-            const languageList = Array.isArray(languages) ? languages : languages.split(',');
+        // Step 6: Apply language filter (supports both ?languages=English,Hindi or ?languages[]=English&languages[]=Hindi)
+        let languageList = [];
+        if (languages) {
+            if (Array.isArray(languages)) {
+                languageList = languages;
+            } else {
+                languageList = languages.split(',');
+            }
+            languageList = languageList.map(l => l.trim()).filter(l => l.length > 0);
+        }
 
+        if (languageList.length > 0) {
             formattedChats = formattedChats.filter(chat =>
                 chat.otherUsers.some(user => {
-                    if (!user.languages || !Array.isArray(user.languages)) return false;
-                    return user.languages.some(lang => languageList.includes(lang));
+                    if (!user.languages) return false;
+
+                    // Normalize stored user languages (handle weird stringified arrays)
+                    let normalized = [];
+                    user.languages.forEach(lang => {
+                        if (typeof lang === "string" && lang.startsWith("[")) {
+                            try {
+                                normalized.push(...JSON.parse(lang));
+                            } catch {
+                                normalized.push(lang);
+                            }
+                        } else {
+                            normalized.push(lang);
+                        }
+                    });
+
+                    return normalized.some(lang => languageList.includes(lang));
                 })
             );
         }
@@ -576,6 +592,7 @@ exports.getChatsByRole = async (req, res) => {
         return res.status(500).json({ success: false, message: 'Server error' });
     }
 };
+
 
 // Get unread message count for current user
 exports.getUnreadCount = async (req, res) => {
@@ -612,162 +629,146 @@ exports.getUnreadCount = async (req, res) => {
 };
 
 exports.searchChats = async (req, res) => {
-  try {
-    const { q, gender, languages, sortBy, role } = req.query;
-    const userId = req.user.id;
+    try {
+        const { q, gender, languages, sortBy, role } = req.query;
+        const userId = req.user.id;
 
-    if (!q || q.trim() === "") {
-      return res.status(400).json({ success: false, message: "Search query required" });
+        if (!q || q.trim() === "") {
+            return res.status(400).json({ success: false, message: "Search query required" });
+        }
+
+        // Step 1: Get all chats where user is participant
+        let chats = await Chat.find({ users: userId })
+            .populate({
+                path: "users",
+                select: "fullName email profilePicture gender languages"
+            })
+            .populate("rentalProperty", "propertyType location images monthlyPrice listedBy")
+            .populate({
+                path: "messages.sender messages.receiver",
+                select: "fullName profilePicture"
+            })
+            .populate("lastMessage.sender", "fullName")
+            .sort({ updatedAt: -1 });
+
+        // Step 2: Filter by search query
+        const qLower = q.toLowerCase();
+        let filtered = chats.filter(chat => {
+            const userMatch = chat.users.some(u => u.fullName.toLowerCase().includes(qLower));
+            const propertyMatch = chat.rentalProperty?.location?.toLowerCase().includes(qLower)
+                || chat.rentalProperty?.name?.toLowerCase().includes(qLower);
+            const lastMessageMatch = chat.lastMessage?.content?.toLowerCase().includes(qLower);
+            const messagesMatch = chat.messages.some(m => m.content.toLowerCase().includes(qLower));
+
+            return userMatch || propertyMatch || lastMessageMatch || messagesMatch;
+        });
+
+        // Step 3: Format chats like getChats
+        let formattedChats = filtered.map(chat => {
+            const unreadInfo = chat.unreadMessages.find(um => um.user.toString() === userId);
+            const otherUsers = chat.users.filter(u => u._id.toString() !== userId);
+            const starredInfo = chat.starred.find(s => s.user.toString() === userId);
+            const isStarred = starredInfo ? starredInfo.isStarred : false;
+
+            return {
+                _id: chat._id,
+                users: chat.users,
+                otherUsers,
+                lastMessage: chat.lastMessage,
+                rentalProperty: chat.rentalProperty,
+                updatedAt: chat.updatedAt,
+                createdAt: chat.createdAt,
+                unreadCount: unreadInfo ? unreadInfo.count : 0,
+                isStarred
+            };
+        });
+
+        // Step 4: Apply role filter
+        if (role && ["landlord", "renter"].includes(role)) {
+            const userProperties = await RentalProperty.find({ listedBy: userId }).select("_id");
+            const userPropertyIds = userProperties.map(p => p._id.toString());
+
+            formattedChats = formattedChats.filter(chat => {
+                const isUserListed = userPropertyIds.includes(chat.rentalProperty?._id?.toString());
+                return role === "landlord" ? isUserListed : !isUserListed;
+            });
+        }
+
+        // Step 5: Apply gender filter
+        if (gender && gender !== "any") {
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(u => u.gender?.toLowerCase() === gender.toLowerCase())
+            );
+        }
+
+        // Step 6: Apply language filter
+        if (languages && languages.length > 0) {
+            const languageList = Array.isArray(languages) ? languages : languages.split(",");
+
+            formattedChats = formattedChats.filter(chat =>
+                chat.otherUsers.some(u => {
+                    if (!u.languages || !Array.isArray(u.languages)) return false;
+
+                    // Parse each JSON string language array
+                    const parsedLanguages = u.languages.flatMap(langStr => {
+                        try {
+                            return JSON.parse(langStr); // e.g., '["English","Hindi"]' -> ['English','Hindi']
+                        } catch {
+                            return [langStr]; // fallback if not JSON
+                        }
+                    });
+
+                    return parsedLanguages.some(lang => languageList.includes(lang));
+                })
+            );
+        }
+
+        // Step 7: Sort: priority by lastMessage/user match then starred then updatedAt
+        formattedChats.sort((a, b) => {
+            const aPriority =
+                (a.otherUsers.some(u => u.fullName.toLowerCase().includes(qLower)) ? 2 : 0) +
+                (a.rentalProperty?.location?.toLowerCase().includes(qLower) ? 2 : 0);
+            const bPriority =
+                (b.otherUsers.some(u => u.fullName.toLowerCase().includes(qLower)) ? 2 : 0) +
+                (b.rentalProperty?.location?.toLowerCase().includes(qLower) ? 2 : 0);
+
+            if (aPriority !== bPriority) return bPriority - aPriority;
+
+            if (sortBy === "star") {
+                if (a.isStarred && !b.isStarred) return -1;
+                if (!a.isStarred && b.isStarred) return 1;
+            }
+
+            return new Date(b.updatedAt) - new Date(a.updatedAt);
+        });
+
+        res.json({ success: true, data: formattedChats });
+    } catch (err) {
+        console.error("Search error:", err);
+        res.status(500).json({ success: false, message: "Server error" });
     }
-
-    // ✅ Safe ObjectId conversion
-    const userObjectId = new mongoose.Types.ObjectId(userId);
-
-    // Step 1: Build base aggregate pipeline
-    let pipeline = [
-      { $match: { users: userObjectId } },
-
-      {
-        $lookup: {
-          from: "users",
-          localField: "users",
-          foreignField: "_id",
-          as: "users",
-        },
-      },
-      {
-        $lookup: {
-          from: "rentalproperties",
-          localField: "rentalProperty",
-          foreignField: "_id",
-          as: "rentalProperty",
-        },
-      },
-
-      {
-        $match: {
-          $or: [
-            { "lastMessage.content": { $regex: q, $options: "i" } },
-            { "messages.content": { $regex: q, $options: "i" } },
-            { "users.displayName": { $regex: q, $options: "i" } },
-            { "users.fullName": { $regex: q, $options: "i" } }, // ✅ Full name
-            { "rentalProperty.name": { $regex: q, $options: "i" } },
-            { "rentalProperty.location": { $regex: q, $options: "i" } }, // ✅ Location
-          ],
-        },
-      },
-    ];
-
-    // Step 2: Execute aggregation
-    let chats = await Chat.aggregate(pipeline);
-
-    // Step 3: Format chats
-    let formattedChats = chats.map((chat) => {
-      const unreadInfo = chat.unreadMessages?.find(
-        (um) => um.user.toString() === userId.toString()
-      );
-
-      const otherUsers = chat.users.filter(
-        (u) => u._id.toString() !== userId.toString()
-      );
-
-      const starredInfo = chat.starred?.find(
-        (s) => s.user.toString() === userId.toString()
-      );
-      const isStarred = starredInfo ? starredInfo.isStarred : false;
-
-      return {
-        _id: chat._id,
-        users: chat.users,
-        otherUsers,
-        lastMessage: chat.lastMessage,
-        rentalProperty: chat.rentalProperty?.[0] || null,
-        updatedAt: chat.updatedAt,
-        createdAt: chat.createdAt,
-        unreadCount: unreadInfo ? unreadInfo.count : 0,
-        isStarred,
-      };
-    });
-
-    // Step 4: Apply role filter (landlord/renter)
-    if (role && ["landlord", "renter"].includes(role)) {
-      const userProperties = await RentalProperty.find({ listedBy: userId }).select("_id");
-      const userPropertyIds = userProperties.map((p) => p._id.toString());
-
-      formattedChats = formattedChats.filter((chat) => {
-        if (!chat.rentalProperty) return false;
-        const isUserListed = userPropertyIds.includes(chat.rentalProperty._id.toString());
-        return role === "landlord" ? isUserListed : !isUserListed;
-      });
-    }
-
-    // Step 5: Apply gender filter
-    if (gender && gender !== "any") {
-      formattedChats = formattedChats.filter((chat) =>
-        chat.otherUsers.some(
-          (user) => user.gender && user.gender.toLowerCase() === gender.toLowerCase()
-        )
-      );
-    }
-
-    // Step 6: Apply language filter
-    if (languages && languages.length > 0) {
-      const languageList = Array.isArray(languages) ? languages : languages.split(",");
-
-      formattedChats = formattedChats.filter((chat) =>
-        chat.otherUsers.some((user) => {
-          if (!user.languages || !Array.isArray(user.languages)) return false;
-          return user.languages.some((lang) => languageList.includes(lang));
-        })
-      );
-    }
-
-    // Step 7: Custom sorting (✅ prioritize fullname + location matches first)
-    formattedChats.sort((a, b) => {
-      const aPriority =
-        (a.otherUsers.some((u) => u.fullName?.match(new RegExp(q, "i"))) ? 2 : 0) +
-        (a.rentalProperty?.location?.match(new RegExp(q, "i")) ? 2 : 0);
-
-      const bPriority =
-        (b.otherUsers.some((u) => u.fullName?.match(new RegExp(q, "i"))) ? 2 : 0) +
-        (b.rentalProperty?.location?.match(new RegExp(q, "i")) ? 2 : 0);
-
-      if (aPriority !== bPriority) return bPriority - aPriority;
-
-      // Fallback: star sort or updatedAt
-      if (sortBy === "star") {
-        if (a.isStarred && !b.isStarred) return -1;
-        if (!a.isStarred && b.isStarred) return 1;
-      }
-      return new Date(b.updatedAt) - new Date(a.updatedAt);
-    });
-
-    res.json({ success: true, data: formattedChats });
-  } catch (err) {
-    console.error("Search error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
 };
+
 
 // controllers/chatController.js
 exports.hasSentMessage = async (req, res) => {
-  try {
-    const userId = req.user.id;
+    try {
+        const userId = req.user.id;
 
-    // Check if at least one message exists where user is sender
-    const hasMessage = await Chat.exists({ "messages.sender": userId });
+        // Check if at least one message exists where user is sender
+        const hasMessage = await Chat.exists({ "messages.sender": userId });
 
-    res.status(200).json({
-      success: true,
-      hasSentMessage: !!hasMessage
-    });
-  } catch (error) {
-    console.error("Error checking if user has sent message:", error);
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-      error: error.message
-    });
-  }
+        res.status(200).json({
+            success: true,
+            hasSentMessage: !!hasMessage
+        });
+    } catch (error) {
+        console.error("Error checking if user has sent message:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error",
+            error: error.message
+        });
+    }
 };
 
