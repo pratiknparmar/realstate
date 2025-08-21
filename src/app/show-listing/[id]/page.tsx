@@ -9,7 +9,7 @@ import SignUpModal from '@/components/RegisterPopup';
 import ShowListingCard from '@/components/ShowListingCard';
 import SimilarPropertyListing from '@/components/SimilarPropertyListing';
 import { PropertyLocationMap } from '@/components/PropertyLocationMap';
-import { openPopup } from '@/redux/slices/showPopups';
+import { openPopup, setReturnUrl } from '@/redux/slices/showPopups';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
@@ -44,6 +44,49 @@ interface PropertyType {
         profilePicture?: string;
     };
     createdAt: string;
+}
+
+interface User {
+    _id: string;
+    fullName: string;
+    email?: string;
+    profilePicture?: string;
+}
+
+interface RentalProperty {
+    _id: string;
+    listedBy: User;
+    propertyType: string;
+    location: string;
+    images: string[];
+    monthlyPrice: number;
+}
+
+interface Message {
+    _id: string;
+    sender: User;
+    receiver: User;
+    content: string;
+    image?: string;
+    time: Date;
+}
+
+interface Chat {
+    _id: string;
+    users: User[];
+    otherUsers: User[];
+    messages: Message[];
+    lastMessage: {
+        content: string;
+        sender: string | User;
+        time: Date;
+    };
+    rentalProperty: RentalProperty;
+    unreadCount: number;
+    createdAt: string;
+    updatedAt: string;
+    starred?: boolean; // UI state property
+    isStarred?: boolean; // Backend property
 }
 
 // Fallback data in case API fails
@@ -87,6 +130,12 @@ export default function ShowListing() {
     const [chatExists, setChatExists] = useState<boolean>(false);
     const [isListingOwner, setIsListingOwner] = useState<boolean>(false);
     const [chatId, setChatId] = useState<string>("");
+
+
+    useEffect(() => {
+        console.log(chatId)
+    }, [chatId])
+
 
 
     // Fetch property data based on ID
@@ -195,19 +244,19 @@ export default function ShowListing() {
 
             const data = await response.json();
             if (data.success && data.data) {
-                // Check if any chat exists with this property owner for this property
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const existingChat = data.data.find((chat: any) => {
+                const existingChat = data.data.find((chat: Chat) => {
                     return (
                         chat.rentalProperty &&
                         chat.rentalProperty._id === propertyId &&
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        chat.otherUsers.some((user: any) => user._id === receiverId)
+                        chat.otherUsers.some((user: User) => user._id === receiverId)
                     );
                 });
 
-                setChatExists(!!existingChat);
-                return !!existingChat;
+                if (existingChat) {
+                    setChatExists(true);
+                    setChatId(existingChat._id); // ✅ set chatId here
+                    return true;
+                }
             }
             return false;
         } catch (error) {
@@ -215,6 +264,7 @@ export default function ShowListing() {
             return false;
         }
     };
+
 
 
     // Check token validity
@@ -252,7 +302,11 @@ export default function ShowListing() {
 
         if (!token) {
             // No token found, show onboarding popup
+            localStorage.setItem("pendingMessage", sendMessage);
+            localStorage.setItem("pendingPropertyId", propertyId);
+            localStorage.setItem("pendingReceiverId", property?.listedBy?._id ?? "");
             console.log("Token not found in localStorage");
+            dispatch(setReturnUrl(`/messages`))
             dispatch(openPopup('onboarding'));
             return;
         }
@@ -262,11 +316,13 @@ export default function ShowListing() {
 
         if (!isValidToken) {
             // Token is invalid, show onboarding popup
-            dispatch(openPopup('onboarding'));
+            localStorage.setItem("pendingMessage", sendMessage);
+            localStorage.setItem("pendingPropertyId", propertyId);
+            localStorage.setItem("pendingReceiverId", property?.listedBy?._id ?? "");
+            dispatch(setReturnUrl(`/messages`))
+            dispatch(openPopup("onboarding")); // or redirect to login/signup
             return;
         }
-
-
         // Check if chat already exists first
         const receiverId = property?.listedBy._id;
         const chatAlreadyExists = await checkExistingChat(token, receiverId!);
@@ -314,8 +370,8 @@ export default function ShowListing() {
                 }
             });
             const data = await response.json();
+            console.log(data.data._id)
             setChatId(data.data._id);
-            console.log(data)
             setChatExists(true); // Set chatExists to true after sending the message
 
             // Clear the message input

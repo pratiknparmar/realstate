@@ -129,6 +129,9 @@ export default function ChatList() {
         params.delete("chatId");
         router.replace(`/messages?${params.toString()}`, { scroll: false });
       }
+      localStorage.removeItem('pendingMessage')
+      localStorage.removeItem('pendingPropertyId')
+      localStorage.removeItem('pendingReceiverId')
     }
   }, [chatId, chats]);
 
@@ -482,6 +485,7 @@ export default function ChatList() {
 
     setSelectedChat(null);
     console.log('back clicked')
+    
     // Refresh chat list
     fetchChats();
   };

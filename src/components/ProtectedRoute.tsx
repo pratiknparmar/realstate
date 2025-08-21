@@ -139,6 +139,8 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
       // Store the intended route in localStorage so you can redirect back after login
       localStorage.setItem('redirectAfterLogin', pathname);
 
+      console.log('Not Authenticated')
+
       // Open the onboarding popup
       dispatch(openPopup('onboarding'));
 

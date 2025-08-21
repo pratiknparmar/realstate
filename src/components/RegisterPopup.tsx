@@ -71,7 +71,6 @@ const SignUpModal: React.FC = () => {
                     router.push(`/home?token=${response.data.token}`);
                 }, 3000); // match the toast duration
             }
-
         } 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         catch (err: any) {
