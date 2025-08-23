@@ -485,7 +485,7 @@ export default function ChatList() {
 
     setSelectedChat(null);
     console.log('back clicked')
-    
+
     // Refresh chat list
     fetchChats();
   };
@@ -902,10 +902,11 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat._id}>
                         <div
-                          className={`${chat.unreadCount > 0 ? 'bg-[#F9F9F9]' : 'bg-white'} flex justify-between items-start p-5 cursor-pointer`}
+                          className={`${chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"} flex justify-between items-start p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
-                          <div className="flex items-center">
+                          {/* Left Section: Image + Text */}
+                          <div className="flex items-center flex-1 min-w-0">
                             <Image
                               src={
                                 listingLength > 0
@@ -915,16 +916,20 @@ export default function ChatList() {
                               alt="Thumbnail"
                               width={40}
                               height={40}
-                              className="rounded-full w-9 h-9 mr-3"
+                              className="rounded-full w-9 h-9 mr-3 flex-shrink-0"
                             />
-                            <div className="flex space-y-2 flex-col">
-                              <div className="flex items-center">
-                                <span className={`font-semibold text-[#2C3C4E]`}
+
+                            <div className="flex flex-col space-y-2 flex-1 min-w-0">
+                              {/* Title + Date Row */}
+                              <div className="flex items-center justify-between w-full">
+                                <span
+                                  className="font-semibold text-[#2C3C4E] truncate"
                                   style={{
                                     fontFamily: "Inter",
                                     fontSize: "14px",
                                     lineHeight: "124%",
                                   }}
+                                  // title={formatChatTitle(chat)} // tooltip
                                 >
                                   {formatChatTitle(chat)}
                                 </span>
@@ -934,11 +939,13 @@ export default function ChatList() {
                                     fontFamily: "Inter",
                                     lineHeight: "120%",
                                   }}
-                                  className={`ml-4 ${chat.unreadCount === 0 ? "font-normal" : "font-medium"} text-sm`}
+                                  className={`${chat.unreadCount === 0 ? "font-normal" : "font-medium"} text-sm whitespace-nowrap ml-2`}
                                 >
                                   {formatRelativeTime(chat.updatedAt)}
                                 </span>
                               </div>
+
+                              {/* Last Message */}
                               <span
                                 style={{
                                   color: "#2C3C4E",
@@ -946,22 +953,19 @@ export default function ChatList() {
                                   fontSize: "14px",
                                   fontWeight: 400,
                                   lineHeight: "120%",
-                                }} className="flex items-center"
+                                }}
+                                className="flex items-center truncate"
                               >
-                                {
-                                  chat.unreadCount > 0 && (
-                                    <p className="h-1.5 w-1.5 rounded-full bg-[#0A84FF] mr-2"></p>
-                                  )
-                                }
-                                {chat.lastMessage?.content
-                                  ? (chat.lastMessage.content.length > 20
-                                    ? chat.lastMessage.content.substring(0, 20) + '...'
-                                    : chat.lastMessage.content)
-                                  : "No messages yet"}
+                                {chat.unreadCount > 0 && (
+                                  <p className="h-1.5 w-1.5 rounded-full bg-[#0A84FF] mr-2 flex-shrink-0"></p>
+                                )}
+                                {chat.lastMessage?.content || "No messages yet"}
                               </span>
                             </div>
                           </div>
-                          <div className="flex flex-col items-end">
+
+                          {/* Right Section: Star */}
+                          <div className="flex flex-col items-end flex-shrink-0 ml-3">
                             <div className="mt-1">
                               <svg
                                 width="48"
@@ -985,6 +989,7 @@ export default function ChatList() {
                   {/* Add padding at the bottom for mobile navigation */}
                   <div className="h-36"></div>
                 </div>
+
 
                 {/* Fixed Footer with Bottom Tabs */}
                 <footer className="fixed bottom-0 w-full">
