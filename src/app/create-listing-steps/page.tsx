@@ -29,7 +29,7 @@ const apartmentItems: TypeItem[] = [
         description: "Single room available for rent",
         icon: (
             <Image
-                src={"/icons/privateroomapartment.svg"}
+                src={"/icons/bed1.svg"}
                 alt="private room apartment"
                 height={30}
                 width={30}
@@ -41,7 +41,7 @@ const apartmentItems: TypeItem[] = [
         description: "Entire unit available for rent",
         icon: (
             <Image
-                src={"/icons/apartmentcondo.svg"}
+                src={"/icons/building1.svg"}
                 alt="apartment / condo"
                 height={30}
                 width={30}
@@ -53,7 +53,7 @@ const apartmentItems: TypeItem[] = [
         description: "A room shared with a roommate for rent",
         icon: (
             <Image
-                src={"/icons/handshake.svg"}
+                src={"/icons/handshake1.svg"}
                 alt="shared room"
                 height={30}
                 width={30}
@@ -69,7 +69,7 @@ const houseItems: TypeItem[] = [
         description: "Single room available for rent",
         icon: (
             <Image
-                src={"/icons/privateroomhouse.svg"}
+                src={"/icons/bed1.svg"}
                 alt="private room house"
                 height={30}
                 width={30}
@@ -80,21 +80,21 @@ const houseItems: TypeItem[] = [
         title: "House / Townhouse",
         description: "Entire place available for rent",
         icon: (
-            <Image src={"/icons/townhouse.svg"} alt="townhouse" height={30} width={30} />
+            <Image src={"/icons/home1.svg"} alt="townhouse" height={30} width={30} />
         ),
     },
     {
         title: "Basement",
         description: "Basement for rent",
         icon: (
-            <Image src={"/icons/basement.svg"} alt="basement" height={30} width={30} />
+            <Image src={"icons/basementtab.svg"} alt="basement" height={30} width={30} />
         ),
     },
     {
         title: "Shared Room",
         description: "A room shared with a roommate for rent",
         icon: (
-            <Image src={"/icons/handshake.svg"} alt="shared room" height={30} width={30} />
+            <Image src={"/icons/handshake1.svg"} alt="shared room" height={30} width={30} />
         ),
     },
 ];
@@ -238,17 +238,17 @@ export default function Page() {
 
     // List of possible amenities
     const availableAmenities = [
-        { title: "Pet Friendly", icon: '/icons/petfriendly.svg' },
-        { title: "Parking", icon: '/icons/amenetiesparking.svg' },
-        { title: "Utilities", icon: '/icons/amenetiesutilities.svg' },
-        { title: "Wi-Fi", icon: '/icons/amenetieswifi.svg' },
-        { title: "Laundry", icon: '/icons/amenetieslaundry.svg' },
-        { title: "Air Conditioning", icon: '/icons/amenetiesac.svg' },
-        { title: "Furnished", icon: '/icons/amenetiesfurnished.svg' },
-        { title: "Storage", icon: '/icons/amenetiesstorage.svg' },
-        { title: "Balcony", icon: '/icons/amenetiesbalconies.svg' },
-        { title: "Heating", icon: '/icons/amenetiesheating.svg' },
-        { title: "Dishwasher", icon: '/icons/amenetiesdishwasher.svg' },
+        { title: "Pet Friendly", icon: '/icons/amenities/petfriendly.svg' },
+        { title: "Parking", icon: '/icons/amenities/amenetiesparking.svg' },
+        { title: "Utilities", icon: '/icons/amenities/amenetiesutilities.svg' },
+        { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
+        { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
+        { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
+        { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
+        { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
+        { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },
+        { title: "Heating", icon: '/icons/amenities/amenetiesheating.svg' },
+        { title: "Dishwasher", icon: '/icons/amenities/amenetiesdishwasher.svg' },
     ];
 
     useEffect(() => {

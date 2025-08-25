@@ -300,7 +300,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
                     type="button"
                     onClick={() => handleAmenityToggle(amenity.title)}
                     className={`
-          px-1 h-9 py-1 flex items-center justify-center space-x-1 
+          px-2 h-9 py-1 flex items-center justify-center space-x-1 
           transition border text-[12px] font-normal font-[Inter] 
           rounded-[42px] 
           ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}

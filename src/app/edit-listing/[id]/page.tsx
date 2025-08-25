@@ -111,7 +111,7 @@ const steps = [
 
 export default function Page() {
     const router = useRouter();
-     const searchParams = useSearchParams();
+    const searchParams = useSearchParams();
     const initialStep = Number(searchParams.get("step")) || 1;
     const [activeStep, setActiveStep] = useState(initialStep);
     const [selectedTab, setSelectedTab] = useState<"Apartment" | "House">("Apartment");
@@ -194,17 +194,17 @@ export default function Page() {
 
     // List of possible amenities
     const availableAmenities = [
-        { title: "Pet Friendly", icon: '/icons/petfriendly.svg' },
-        { title: "Parking", icon: '/icons/amenetiesparking.svg' },
-        { title: "Utilities", icon: '/icons/amenetiesutilities.svg' },
-        { title: "Wi-Fi", icon: '/icons/amenetieswifi.svg' },
-        { title: "Laundry", icon: '/icons/amenetieslaundry.svg' },
-        { title: "Air Conditioning", icon: '/icons/amenetiesac.svg' },
-        { title: "Furnished", icon: '/icons/amenetiesfurnished.svg' },
-        { title: "Storage", icon: '/icons/amenetiesstorage.svg' },
-        { title: "Balcony", icon: '/icons/amenetiesbalconies.svg' },
-        { title: "Heating", icon: '/icons/amenetiesheating.svg' },
-        { title: "Dishwasher", icon: '/icons/amenetiesdishwasher.svg' },
+        { title: "Pet Friendly", icon: '/icons/amenities/petfriendly.svg' },
+        { title: "Parking", icon: '/icons/amenities/amenetiesparking.svg' },
+        { title: "Utilities", icon: '/icons/amenities/amenetiesutilities.svg' },
+        { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
+        { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
+        { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
+        { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
+        { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
+        { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },
+        { title: "Heating", icon: '/icons/amenities/amenetiesheating.svg' },
+        { title: "Dishwasher", icon: '/icons/amenities/amenetiesdishwasher.svg' },
     ];
 
     // Event handlers
