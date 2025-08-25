@@ -143,7 +143,7 @@ export default function Wishlist() {
                 {/* Locked wishlist content */}
                 <div className="flex-grow rounded-t-3xl flex bg-white flex-col items-center pb-6 pr-6 pl-6">
                     <div className="mt-10 mb-6">
-                        <Image alt="keylock" src={"/icons/keylock-cropped.svg"} height={300} width={300} />
+                        <Image alt="keylock" src={"/icons/WishlistLogo.svg"} height={300} width={300} />
                     </div>
                     <h3 className="text-xl font-semibold text-[#2C3C4E] mb-2">Log in to see your wishlist</h3>
                     <p className="text-[#2C3C4E] text-center font-light mb-8">

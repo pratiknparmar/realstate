@@ -348,7 +348,7 @@ const handleClose = () => {
             {/* Apple */}
             <div className="flex flex-col items-center space-y-1">
               <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
-                <Image src="/icons/applelogo.svg" alt="Apple" width={24} height={24} />
+                <img src="/icons/applelogo.svg" alt="Apple" width={24} height={24} />
               </button>
               <span className="text-[#2C3C4E] text-[0.875rem]">Apple</span>
             </div>
@@ -356,7 +356,7 @@ const handleClose = () => {
             {/* Facebook */}
             <div className="flex flex-col items-center space-y-1">
               <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
-                <Image src="/icons/facebooklogo.svg" alt="Facebook" width={24} height={24} />
+                <img src="/icons/facebooklogo.svg" alt="Facebook" width={24} height={24} />
               </button>
               <span className="text-[#2C3C4E] text-[0.875rem]">Facebook</span>
             </div>
@@ -367,7 +367,7 @@ const handleClose = () => {
                 onClick={handleSubmitGoogle}
                 className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition"
               >
-                <Image src="/icons/googlelogo.svg" alt="Google" width={24} height={24} />
+                <img src="/icons/googlelogo.svg" alt="Google" width={24} height={24} />
               </button>
               <span className="text-[#2C3C4E] text-[0.875rem]">Google</span>
             </div>
