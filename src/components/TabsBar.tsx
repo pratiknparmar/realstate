@@ -68,7 +68,7 @@ export default function TabsBar() {
 
   // Define tab data
   const tabs = [
-    { label: "Private room", icon: "/icons/bed1.svg", activeIcon: "/icons/bed1a.svg", value: "privateRoom" },
+    { label: "Private room", icon: "/icons/bed1.svg", activeIcon: "/icons/PR.svg", value: "privateRoom" },
     { label: "Apartments", icon: "/icons/building1.svg", value: "apartments", activeIcon: "/icons/building1a.svg", },
     { label: "Houses", icon: "/icons/home1.svg", value: "houses", activeIcon: "/icons/home1a.svg", },
     { label: "Sharing", icon: "/icons/handshake1.svg", value: "sharing", activeIcon: "/icons/handshake1a.svg", },
