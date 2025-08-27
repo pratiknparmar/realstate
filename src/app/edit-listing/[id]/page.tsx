@@ -200,6 +200,7 @@ export default function Page() {
         { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
         { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
         { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
+        { title: "Gym", icon: '/icons/gymAmenties.svg' },
         { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
         { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
         { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },

@@ -327,7 +327,8 @@ export default function ShowListing() {
             'Heating': '/icons/heating.svg',
             'Dishwasher': '/icons/dishwasher.svg',
             'Balcony': '/icons/balcony.svg',
-            'Storage': '/icons/storage.svg'
+            'Storage': '/icons/storage.svg',
+            "Gym":"/icons/gymAmenties.svg"
         };
 
         return {
