@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useEffect } from 'react';
+import { EditModal } from '../../components/EditPropertiesModal';
 import api from '@/lib/axios';
 import { Edit2, X, Trash2, Eye, MapPin, Calendar, DollarSign, Home, Users, Search, Filter, RefreshCw, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 
@@ -280,215 +281,6 @@ const ImageCarousel: React.FC<{ images: string[]; propertyId: string }> = ({ ima
   );
 };
 
-const EditModal: React.FC<{
-  property: Property;
-  isOpen: boolean;
-  onClose: () => void;
-  onSave: (formData: EditFormData) => void;
-}> = ({ property, isOpen, onClose, onSave }) => {
-  const [formData, setFormData] = useState<EditFormData>({
-    propertyType: property.propertyType,
-    monthlyPrice: property.monthlyPrice,
-    location: property.location,
-    numberOfBedrooms: property.numberOfBedrooms,
-    numberOfBathrooms: property.numberOfBathrooms,
-    leaseDuration: property.leaseDuration,
-    coupleFriendly: property.coupleFriendly,
-    isRented: property.isRented,
-    startDate: property.startDate ? property.startDate.split('T')[0] : '',
-    description: property.description.join(', '),
-    amenities: property.amenities,
-    images: property.images
-  });
-
-  const handleInputChange = (field: keyof EditFormData, value: string | number | boolean | string[]) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-900">Edit Property</h2>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={(e) => {
-          e.preventDefault(); // prevent page reload
-          onSave(formData);   // pass form data to parent
-        }} className="p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Property Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
-              <select
-                value={formData.propertyType}
-                onChange={(e) => handleInputChange('propertyType', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option>Apartment / Condo</option>
-                <option>House / Townhouse</option>
-                <option>Private room in Apartment</option>
-                <option>Private room in House</option>
-                <option>Basement</option>
-                <option>Shared Room in Apartment</option>
-              </select>
-            </div>
-
-            {/* Monthly Price */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Price</label>
-              <input
-                type="number"
-                value={formData.monthlyPrice}
-                onChange={(e) => handleInputChange('monthlyPrice', Number(e.target.value))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Location */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Lease Duration - Now Dropdown */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Lease Duration</label>
-              <select
-                value={formData.leaseDuration}
-                onChange={(e) => handleInputChange('leaseDuration', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                {leaseDurationOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Bedrooms */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Number of Bedrooms</label>
-              <input
-                type="number"
-                value={formData.numberOfBedrooms}
-                onChange={(e) => handleInputChange('numberOfBedrooms', Number(e.target.value))}
-                min={0}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Bathrooms */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Number of Bathrooms</label>
-              <input
-                type="number"
-                value={formData.numberOfBathrooms}
-                onChange={(e) => handleInputChange('numberOfBathrooms', Number(e.target.value))}
-                min={0}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Start Date */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
-              <input
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => handleInputChange('startDate', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Checkboxes */}
-            <div className="space-y-3">
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={formData.isRented}
-                  onChange={(e) => handleInputChange('isRented', e.target.checked)}
-                  className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="text-sm font-medium text-gray-700">Property is Rented</span>
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={formData.coupleFriendly}
-                  onChange={(e) => handleInputChange('coupleFriendly', e.target.checked)}
-                  className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="text-sm font-medium text-gray-700">Couple Friendly</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              rows={4}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Enter description (comma-separated)"
-            />
-          </div>
-
-          {/* Amenities - Now Multi-Select Dropdown */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Amenities</label>
-            <MultiSelectDropdown
-              options={availableAmenities}
-              selectedValues={formData.amenities}
-              onChange={(values) => handleInputChange('amenities', values)}
-              placeholder="Select amenities"
-            />
-          </div>
-
-          <div className="flex justify-end space-x-4 pt-4 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-gray-500"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
-            >
-              Save Changes
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
-
 const PropertyManagement: React.FC = () => {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -569,14 +361,6 @@ const PropertyManagement: React.FC = () => {
   const formatDate = (dateString: string): string => {
     if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString();
-  };
-
-  const formatPrice = (price: number): string => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'CAD',
-      minimumFractionDigits: 0
-    }).format(price);
   };
 
   // Filter properties based on search and status
@@ -725,7 +509,7 @@ const PropertyManagement: React.FC = () => {
                       <td className="px-6 py-4">
                         <div className="flex items-center text-sm">
                           <DollarSign className="h-4 w-4 text-green-600 mr-1" />
-                          <span className="font-medium">{formatPrice(property.monthlyPrice)}</span>
+                          <span className="font-medium">{property.monthlyPrice}</span>
                           <span className="text-gray-500 ml-1 text-xs">/month</span>
                         </div>
                       </td>

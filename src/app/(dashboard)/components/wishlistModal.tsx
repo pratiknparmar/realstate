@@ -6,20 +6,18 @@ import { Eye, Building, X, MapPin } from 'lucide-react';
 // You can reuse the same interfaces from the LandlordManagement component
 interface Listing {
   _id: string;
-  id: string;
   images: string[];
   propertyType: string;
   monthlyPrice: number;
   leaseDuration: string;
   location: string;
   amenities: string[];
-  fullDescription: string;
+  fullDescription?: string;
   isRented?: boolean;
 }
 
 interface Landlord {
   _id: string;
-  id: string;
   email: string;
   fullName: string;
   wishlist: Listing[];

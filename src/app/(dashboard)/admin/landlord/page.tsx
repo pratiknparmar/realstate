@@ -9,23 +9,28 @@ import { Search, Edit, Eye, Trash2, Phone, Mail, Heart, Building, ChevronLeft, C
 // Types based on your API structure
 interface Listing {
   _id: string;
-  id: string;
   images: string[];
   propertyType: string;
   monthlyPrice: number;
   leaseDuration: string;
   location: string;
   amenities: string[];
-  fullDescription: string;
+  description: string[];
+  fullDescription?: string;
   isRented?: boolean;
+  numberOfBedrooms?: number;
+  numberOfBathrooms?: number;
+  coupleFriendly?: boolean;
+  startDate?: string;
+  nearestIntersection?: string;
+  walkingDistanceTo?: string[];
 }
 
 interface Landlord {
   _id: string;
-  id: string;
   email: string;
   fullName: string;
-  displayName: string;
+  displayName?: string;
   profilePicture: string;
   phoneNumber?: string;
   wishlist: Listing[];
@@ -74,8 +79,7 @@ const LandlordManagement: React.FC = () => {
   useEffect(() => {
     const filtered = landlords.filter(landlord =>
       landlord.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      landlord.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      landlord.displayName.toLowerCase().includes(searchTerm.toLowerCase())
+      landlord.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
     setFilteredLandlords(filtered);
     setCurrentPage(1);
@@ -292,9 +296,9 @@ const LandlordManagement: React.FC = () => {
                       >
                         <Edit className="h-4 w-4" />
                       </button>
-                      <button className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                      {/* <button className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
                         <Eye className="h-4 w-4" />
-                      </button>
+                      </button> */}
                       <button
                         onClick={() => handleDelete(landlord._id)}
                         className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
