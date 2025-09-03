@@ -169,7 +169,7 @@ export default function ProfilePage() {
                                     {/* Key Icon */}
                                     <div className="flex w-[90px] h-[90px] bg-[#343437] rounded-full items-center justify-center">
                                         <Image
-                                            src="/icons/keydoorlogout.png"
+                                            src="/icons/Key.svg"
                                             alt="Key Icon"
                                             width={97}
                                             height={97}

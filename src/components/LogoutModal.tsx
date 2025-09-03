@@ -50,13 +50,13 @@ const LogoutModal: React.FC<LogoutModalProps> = ({ onConfirm }) => {
 
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* Key Icon */}
         <div className="flex items-center justify-center mb-4 mt-6">
           {/* Replace /icons/key.png with your actual icon path */}
-          <Image src="/icons/keydoorlogout.png" alt="Key Icon" width={160} height={160} />
+          <Image src="/icons/Key.svg" alt="Key Icon" width={160} height={160} />
         </div>
 
         {/* Heading */}
@@ -87,19 +87,19 @@ const LogoutModal: React.FC<LogoutModalProps> = ({ onConfirm }) => {
         {/* Close Button */}
         <div className="absolute top-5 right-5 rounded-full">
           <button onClick={handleClose} aria-label="Close">
-            <Image src={'/icons/cancelbutton.png'} alt="cancel" height={30} width={30} />
+            <Image src={'/icons/canceel.svg'} alt="cancel" height={30} width={30} />
           </button>
         </div>
 
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-10 left-10">
-          <Image src="/icons/stars.svg" alt="Star" width={35} height={35} />
+          <Image src="/icons/Shining.svg" alt="Star" width={35} height={35} />
         </div>
 
         {/* Key Icon */}
         <div className="flex items-center justify-center mt-10 mb-6">
           {/* Replace /icons/key.png with your actual icon path */}
-          <Image src="/icons/keydoorlogout.png" alt="Key Icon" width={175} height={175} />
+          <Image src="/icons/Key.svg" alt="Key Icon" width={50} height={50} />
         </div>
 
         {/* Heading */}

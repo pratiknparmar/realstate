@@ -172,7 +172,7 @@ export default function MobileBottomTabs() {
             {/* Profile */}
             <button onClick={() => { router.push("/profile") }} className="flex flex-col items-center">
                 <Image
-                    src={isActive('/profile') ? "/icons/Profilea.svg" : "/icons/Profile.svg"}
+                    src={isActive('/profile') ? "/icons/Profilea.svg" : "/icons/ProfileInactive.svg"}
                     alt="Profile"
                     width={20}
                     height={20}

@@ -29,7 +29,7 @@ const apartmentItems: TypeItem[] = [
         description: "Single room available for rent",
         icon: (
             <Image
-                src={"/icons/bed1.svg"}
+                src={"/icons/PR.svg"}
                 alt="private room apartment"
                 height={30}
                 width={30}
@@ -41,7 +41,7 @@ const apartmentItems: TypeItem[] = [
         description: "Entire unit available for rent",
         icon: (
             <Image
-                src={"/icons/building1.svg"}
+                src={"/icons/building1a.svg"}
                 alt="apartment / condo"
                 height={30}
                 width={30}
@@ -50,10 +50,10 @@ const apartmentItems: TypeItem[] = [
     },
     {
         title: "Shared Room",
-        description: "A room shared with a roommate for rent",
+        description: "A room with a roommate for rent",
         icon: (
             <Image
-                src={"/icons/handshake1.svg"}
+                src={"/icons/handshake1a.svg"}
                 alt="shared room"
                 height={30}
                 width={30}
@@ -69,7 +69,7 @@ const houseItems: TypeItem[] = [
         description: "Single room available for rent",
         icon: (
             <Image
-                src={"/icons/bed1.svg"}
+                src={"/icons/PR.svg"}
                 alt="private room house"
                 height={30}
                 width={30}
@@ -80,33 +80,33 @@ const houseItems: TypeItem[] = [
         title: "House / Townhouse",
         description: "Entire place available for rent",
         icon: (
-            <Image src={"/icons/home1.svg"} alt="townhouse" height={30} width={30} />
+            <Image src={"/icons/home1a.svg"} alt="townhouse" height={30} width={30} />
         ),
     },
     {
         title: "Basement",
         description: "Basement for rent",
         icon: (
-            <Image src={"icons/basementtab.svg"} alt="basement" height={30} width={30} />
+            <Image src={"icons/home2a.svg"} alt="basement" height={30} width={30} />
         ),
     },
     {
         title: "Shared Room",
-        description: "A room shared with a roommate for rent",
+        description: "A room with a roommate for rent",
         icon: (
-            <Image src={"/icons/handshake1.svg"} alt="shared room" height={30} width={30} />
+            <Image src={"/icons/handshake1a.svg"} alt="shared room" height={30} width={30} />
         ),
     },
 ];
 
 // Steps for the top stepper
 const steps = [
-    "Select the type of rental property.",
-    "Private room in an apartment.",
-    "Share your location.",
-    "Make your unit shine.",
+    "Select the type of rental property",
+    "Private room in an apartment",
+    "Share your location",
+    "Make your unit shine",
     "Any information you want to share?",
-    "Final step to upload photos/videos",
+    "Final step to upload photos",
 ];
 
 export default function Page() {
@@ -244,7 +244,7 @@ export default function Page() {
         { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
         { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
         { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
-        { title: "Gym", icon: '/icons/gymAmenties.svg' },
+        { title: "Gym", icon: 'icons/amenities/Gym.svg' },
         { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
         { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
         { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },

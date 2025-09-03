@@ -47,7 +47,7 @@ export default function ShowListingCardReview({
 
               {/* Dot Indicators for this image */}
               {idx === currentSlide && (
-                <div className="absolute bottom-2 left-10 transform -translate-x-1/2 flex space-x-1 z-10 ">
+                <div className="absolute bottom-2 left-14 transform -translate-x-1/2 flex space-x-1 z-10 ">
                   {images.map((_, i) => (
                     <span
                       key={i}

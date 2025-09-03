@@ -38,7 +38,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
 
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* 3D X Icon (Centered) */}
@@ -81,7 +81,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
 
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* 3D X Icon (Centered) */}

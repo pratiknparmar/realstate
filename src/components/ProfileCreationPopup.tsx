@@ -51,7 +51,7 @@ const ProfileCreationModal: React.FC<ProfileCreationModalProps> = ({ onConfirm }
 
         {/* Star Icon (top-left) */}
         <div className="absolute top-8 left-8">
-          <Image alt="stars" src={"/icons/stars.svg"} height={32} width={32} />
+          <Image alt="stars" src={"/icons/Shining.svg"} height={32} width={32} />
         </div>
 
         {/* Profile Icon */}

@@ -2,7 +2,8 @@
 "use client";
 import React from 'react';
 import toast from 'react-hot-toast';
-import { useRef,useEffect } from 'react';
+import { useRef, useEffect } from 'react';
+import Image from 'next/image';
 
 interface PropertyDescriptionProps {
   descriptionPoints: string[];
@@ -79,7 +80,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                   type="text"
                   placeholder={`Description point ${index + 1}`}
                   value={point}
-                  ref={index === 0 ? descRef : null} 
+                  ref={index === 0 ? descRef : null}
                   onChange={(e) => handleDescriptionChange(index, e.target.value)}
                   className="
                     w-full
@@ -99,26 +100,30 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
                   <button
                     onClick={() => handleRemoveDescriptionPoint(index)}
                     className="
-                      absolute
-                      right-2
-                      top-1/2
-                      -translate-y-1/2
-                      bg-[#f5f5f5]
-                      
-                      text-gray-600
-                      w-6
-                      h-6
-                      rounded-full
-                      flex items-center
-                      justify-center
-                      transition-opacity
-                      text-center
-                    "
+      absolute
+      right-2
+      top-1/2
+      -translate-y-1/2
+      bg-[#f5f5f5]
+      text-gray-600
+      w-6
+      h-6
+      rounded-full
+      flex items-center
+      justify-center
+      transition-opacity
+    "
                     title="Remove point"
                   >
-                    ×
+                    <Image
+                      alt="Close button"
+                      src="/icons/fi-rr-cross-small.svg"
+                      width={12}
+                      height={12}
+                    />
                   </button>
                 )}
+
                 <button
                   onClick={handleAddDescriptionPoint}
                   className={`
@@ -130,6 +135,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               py-2
               flex flex-row
               items-center justify-center
+              gap-2
               text-sm
               hover:bg-blue-600
               transition
@@ -139,7 +145,13 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
             `}
                   title="Add description point"
                 >
-                  Add &nbsp; &#43;
+                  <p>Add</p>
+                  <Image
+                    src="/icons/plusicon.svg"
+                    alt="Add"
+                    width={16}
+                    height={16}
+                  />
                 </button>
               </div>
             );
@@ -156,6 +168,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               py-3
               flex flex-row
               items-center justify-center
+              gap-1
               text-sm
               hover:bg-blue-600
               transition
@@ -164,7 +177,13 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
             "
             title="Add description point"
           >
-            Add &nbsp; &#43;
+            <p>Add</p>
+            <Image
+              src="/icons/plusicon.svg"
+              alt="Add"
+              width={16}
+              height={16}
+            />
           </button>
         </div>
 
@@ -237,7 +256,13 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
             `}
                   title="Add walking distance point"
                 >
-                  Add &nbsp; &#43;
+                  Add 
+                  <Image
+              src="/icons/plusicon.svg"
+              alt="Add"
+              width={16}
+              height={16}
+            />
                 </button>
               </div>
             );
@@ -259,10 +284,17 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
               w-20
               font-semibold
               md:hidden
+              gap-1
             "
             title="Add walking distance point"
           >
-            Add &nbsp; &#43;
+            <p>Add</p> 
+            <Image
+              src="/icons/plusicon.svg"
+              alt="Add"
+              width={16}
+              height={16}
+            />
           </button>
         </div>
 

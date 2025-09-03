@@ -256,7 +256,7 @@ const handleClose = () => {
 
         {/* Star Icon */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* Title */}
@@ -348,7 +348,7 @@ const handleClose = () => {
             {/* Apple */}
             <div className="flex flex-col items-center space-y-1">
               <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
-                <img src="/icons/applelogo.svg" alt="Apple" width={24} height={24} />
+                <img src="/icons/apple-fill.svg" alt="Apple" width={24} height={24} />
               </button>
               <span className="text-[#2C3C4E] text-[0.875rem]">Apple</span>
             </div>
@@ -419,7 +419,7 @@ const handleClose = () => {
 
               {/* Star Icon */}
               <div className="absolute top-4 left-4">
-                <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+                <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
               </div>
 
               {/* Title */}
@@ -510,7 +510,7 @@ const handleClose = () => {
                     {/* Apple */}
                     <div className="flex flex-col items-center space-y-1">
                       <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
-                        <Image src="/icons/applelogo.svg" alt="Apple" width={24} height={24} />
+                        <Image src="/icons/apple-fill.svg" alt="Apple" width={24} height={24} />
                       </button>
                       <span className="text-[#2C3C4E] text-[0.875rem]">Apple</span>
                     </div>
@@ -518,7 +518,7 @@ const handleClose = () => {
                     {/* Facebook */}
                     <div className="flex flex-col items-center space-y-1">
                       <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
-                        <Image src="/icons/facebooklogo.svg" alt="Facebook" width={24} height={24} />
+                        <Image src="/icons/facebook.svg" alt="Facebook" width={24} height={24} />
                       </button>
                       <span className="text-[#2C3C4E] text-[0.875rem]">Facebook</span>
                     </div>

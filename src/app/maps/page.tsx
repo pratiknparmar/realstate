@@ -85,6 +85,21 @@ const PageContent = () => {
     sharing: ["Shared Room in House", "Shared Room in Apartment"],
     basement: ["Basement"],
   };
+
+
+ function formatCategoryLabel(category: CategoryType): string {
+  const mapping: Record<CategoryType, string> = {
+    privateRoom: "Private Room",
+    apartments: "Apartment",
+    houses: "Houses",
+    sharing: "Sharing",
+    basement: "Basement",
+  };
+
+  return mapping[category] || category;
+}
+
+
   const pathname = usePathname();
 
   useEffect(() => {
@@ -311,14 +326,14 @@ const PageContent = () => {
         <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
           <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
             <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
-              {properties.length} {selectedCategory}{properties.length > 1 && !selectedCategory.endsWith('s') ? 's' : ''}
+              {properties.length} {formatCategoryLabel(selectedCategory)}{properties.length > 1 && !selectedCategory.endsWith('s') ? 's' : ''}
             </div>
           </div>
           <button
             onClick={() => {
               router.push("/home")
             }}
-            className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full shadow-md transition-transform"
+            className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full transition-transform"
           >
             <Image
               alt="Close"

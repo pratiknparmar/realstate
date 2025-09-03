@@ -30,15 +30,25 @@ const DeleteListingModal: React.FC<DeleteListingModalProps> = ({
       ======================= */}
       <div className="hidden md:block relative z-50 w-[36rem] rounded-2xl bg-white px-28 py-10 shadow-lg">
         {/* Close Button */}
-        <div className="absolute top-4 right-4 border rounded-full px-2 py-1 text-gray-500 hover:text-gray-800">
-          <button onClick={onClose} aria-label="Close">
-            ✕
+        <div className="absolute top-4 right-4 border rounded-full p-2 bg-[#F4F4F4] text-gray-500 hover:text-gray-800">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="flex items-center justify-center"
+          >
+            <Image
+              alt="Close button"
+              src="/icons/fi-rr-cross-small.svg"
+              width={16}
+              height={16}
+            />
           </button>
         </div>
 
+
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* Trash Icon */}
@@ -72,15 +82,25 @@ const DeleteListingModal: React.FC<DeleteListingModalProps> = ({
       ======================= */}
       <div className="block md:hidden absolute bottom-0 z-50 w-full max-w-md mx-auto rounded-t-2xl bg-white px-6 py-8 shadow-lg">
         {/* Close Button */}
-        <div className="absolute top-4 right-4 border rounded-full px-2 py-1 text-gray-500 hover:text-gray-800">
-          <button onClick={onClose} aria-label="Close">
-            ✕
+        <div className="absolute top-4 right-4 bg-[#F4F4F4] rounded-full">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="flex items-center justify-center w-8 h-8 rounded-full text-gray-500 hover:text-gray-800"
+          >
+            <Image
+              alt="Close button"
+              src="/icons/fi-rr-cross-small.svg"
+              width={20}
+              height={20}
+            />
           </button>
         </div>
 
+
         {/* Sparkle / Star Icon (top-left) */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* Trash Icon */}

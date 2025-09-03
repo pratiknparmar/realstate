@@ -71,7 +71,7 @@ const OnBoardingPopup: React.FC = () => {
 
         {/* Star Icon */}
         <div className="absolute top-4 left-4">
-          <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+          <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
         </div>
 
         {/* Logo */}
@@ -124,9 +124,8 @@ const OnBoardingPopup: React.FC = () => {
           {/* Email */}
           <div className="flex flex-col items-center">
             <button onClick={handleOpenLogin} className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="#0A84FF" />
-              </svg>
+              <Image src="/icons/Email.svg" alt="Facebook" height={24} width={24} />
+              Email
             </button>
             <span className="text-sm text-[#2C3C4E] mt-1">Email</span>
           </div>
@@ -158,16 +157,22 @@ const OnBoardingPopup: React.FC = () => {
 
         <div className="absolute top-7 left-7">
           <button onClick={handleClose} aria-label="Close" className="text-gray-500 hover:text-gray-800">
-            <Image src={'/icons/stars.svg'} alt="close" height={28} width={28} />
+            <Image src={'/icons/Shining.svg'} alt="close" height={28} width={28} />
           </button>
         </div>
 
         {/* Star Icon and Logo */}
         <div className="flex items-center justify-center mb-6">
           <div className="flex items-center justify-center space-x-2">
-            <div className="text-3xl h-4 w-4 bg-[#0A84FF] rounded-full"></div>
-            <span className={`${knewave.className} font-normal text-[#0A84FF] text-xl`}>Findmyrentals</span>
+            <Image
+              src="/icons/FMRBlue.svg"
+              width={118}
+              height={50}
+              alt="Picture of the author"
+            />
+            {/* <span className={`${knewave.className} font-normal text-[#0A84FF] text-xl`}>Findmyrentals</span> */}
           </div>
+
         </div>
 
         {/* Title */}

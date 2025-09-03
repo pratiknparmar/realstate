@@ -247,7 +247,7 @@ export default function ReviewListing() {
         // Map amenities to icons - you can expand this based on your icons
         const iconMap: { [key: string]: string } = {
             'Pet Friendly': '/icons/petfriendly.svg',
-            'Parking': '/icons/parking.svg',
+            'Parking': '/icons/amenities/amenetiesparking.svg',
             'Utilities': '/icons/utilities.svg',
             'Wi-Fi': '/icons/wifi.svg',
             'Laundry': '/icons/laundry.svg',
@@ -272,7 +272,7 @@ export default function ReviewListing() {
             icon: property.propertyType.includes('House')
                 ? '/icons/house.svg'
                 : property.propertyType.includes('room')
-                    ? '/icons/privateroom.svg'
+                    ? '/icons/PR.svg'
                     : '/icons/building1.svg'
         },
         {
@@ -281,7 +281,7 @@ export default function ReviewListing() {
         },
         {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
-            icon: '/icons/numberofbathrooms.svg'
+            icon: '/icons/shower2.svg'
         },
         ...(property.coupleFriendly
             ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
@@ -545,9 +545,9 @@ export default function ReviewListing() {
                     </div>
 
                     {/* Main content */}
-                    <div className='px-4 flex-1 space-y-1 pb-5'>
+                    <div className='px-4 flex-1 space-y-1 pb-5 max-md:text-center'>
                         <h1 className='text-white font-medium text-xl'>Congratulations 🎉</h1>
-                        <p className='text-white text-sm'>Your listing is live!</p>
+                        <p className='text-white text-sm pr-5'>Your listing is live!</p>
                     </div>
                 </div>
 
@@ -598,7 +598,7 @@ export default function ReviewListing() {
                 <div className={`${inter.className} hidden md:block md:w-2/4 lg:w-1/4 absolute md:top-[2%] lg:top-[10%] left-2/4 transform -translate-x-2/4 z-50 bg-[#FFF] p-8 rounded-xl overflow-y-auto`}>
 
                     <div className="absolute top-4 left-4">
-                        <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+                        <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
                     </div>
 
                     {/* Show Card Listing */}

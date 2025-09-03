@@ -89,7 +89,7 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
               {/* Gender Section */}
               <div className="mb-6">
                 <label className="block text-base font-medium text-gray-700 mb-3">
-                  Gender
+                  Gender:
                 </label>
                 <div className="flex space-x-3">
                   {["Male", "Female", "Any"].map((genderOption) => (
@@ -98,7 +98,7 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
                       onClick={() => handleSetGender(genderOption.toLowerCase())}
                       className={`border rounded-full px-6 py-2 text-sm transition flex-1 ${
                         gender === genderOption.toLowerCase()
-                          ? "bg-blue-500 border-gray-300 text-white font-medium"
+                          ? "bg-blue-500 text-white font-medium"
                           : "border-gray-200 text-gray-500"
                       }`}
                     >
@@ -111,17 +111,18 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
               {/* Languages Section */}
               <div className="mb-6">
                 <label className="block text-base font-medium text-gray-700 mb-3">
-                  Filter by languages
+                  Filter by languages:
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {availableLanguages.map((language) => (
+                  {availableLanguages
+                  .map((language) => (
                     <button
                       key={language}
                       onClick={() => handleToggleLanguage(language)}
-                      className={`border rounded-full px-4 py-1.5 text-sm transition ${
+                      className={`border rounded-full px-3 py-1.5 text-sm transition ${
                         languages.includes(language)
                           ? "bg-blue-500 text-white border-transparent"
-                          : "border-gray-300 text-gray-700"
+                          : " text-gray-700"
                       }`}
                     >
                       {language}
@@ -139,7 +140,7 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
                   onClick={() => handleSetSortBy("star")}
                   className={`border rounded-full px-6 py-2 text-sm transition ${
                     sortBy === "star"
-                      ? "bg-blue-500 border-gray-300 text-white font-medium"
+                      ? "bg-blue-500 text-white font-medium"
                       : "border-gray-200 text-gray-500"
                   }`}
                 >

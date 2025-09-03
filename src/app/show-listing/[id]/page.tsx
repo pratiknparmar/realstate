@@ -415,7 +415,7 @@ export default function ShowListing() {
         // Map amenities to icons - you can expand this based on your icons
         const iconMap: { [key: string]: string } = {
             'Pet Friendly': '/icons/petfriendly.svg',
-            'Parking': '/icons/parking.svg',
+            'Parking': '/icons/amenities/amenetiesparking.svg',
             'Utilities': '/icons/utilities.svg',
             'Wi-Fi': '/icons/wifi.svg',
             'Laundry': '/icons/laundry.svg',
@@ -424,7 +424,8 @@ export default function ShowListing() {
             'Heating': '/icons/heating.svg',
             'Dishwasher': '/icons/dishwasher.svg',
             'Balcony': '/icons/balcony.svg',
-            'Storage': '/icons/storage.svg'
+            'Storage': '/icons/storage.svg',
+            'Gym': '/icons/amenities/Gym.svg',
         };
 
         return {
@@ -437,24 +438,31 @@ export default function ShowListing() {
     const features = [
         {
             name: property.propertyType,
-            icon: property.propertyType.includes('House')
-                ? '/icons/house.svg'
-                : property.propertyType.includes('room')
-                    ? '/icons/privateroom.svg'
-                    : '/icons/building1.svg'
+            icon: property.propertyType.includes("Shared Room in Apartment")
+                ? "/icons/handshake1a.svg"
+                : property.propertyType.includes("Basement")
+                    ? "/icons/home2a.svg"
+                    : property.propertyType.includes("House")
+                        ? "/icons/house.svg"
+                        : property.propertyType.includes("room")
+                            ? "/icons/PR.svg"
+                            : "/icons/building1.svg",
         },
         {
-            name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? 'Rooms' : 'Room'}`,
-            icon: '/icons/numberofrooms.svg'
+            name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? "Rooms" : "Room"
+                }`,
+            icon: "/icons/numberofrooms.svg",
         },
         {
-            name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
-            icon: '/icons/numberofbathrooms.svg'
+            name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? "Baths" : "Bath"
+                }`,
+            icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            ? [{ name: "Couple Friendly", icon: "/icons/couplefriendly.svg" }]
             : []),
     ];
+
 
     // Format date for display
     const formatDate = (dateString: string) => {
@@ -844,9 +852,11 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <div className="px-4 border-none space-y-6 z-10 bg-white">
+                <hr className="border-t border-[#F4F4F4]" />
+
+                <div className="px-4 pt-2 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
-                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]"
+                    <div className="text-[16px] font-semibold leading-[1.35] tracking-normal font-inter text-[#2C3C4E]"
                         onClick={() => {
                             // Example action: navigate to a filtered search by location
                             router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);

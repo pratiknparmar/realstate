@@ -94,7 +94,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
                   >
                     <label className="cursor-pointer flex flex-col items-center justify-center">
                       <div className="w-20 relative h-20 p-3 bg-white rounded-full flex items-center justify-center ">
-                        <Image src={'/icons/camera.svg'} alt='camera icon' height={48} width={48} />
+                        <Image src={'/icons/Camera-new.svg'} alt='camera icon' height={48} width={48} />
                         {/* blue "+" badge */}
                         <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ">
                           <Image src={'/icons/plusicon.svg'} alt='plus icon' height={18} width={18} />

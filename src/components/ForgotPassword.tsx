@@ -74,7 +74,7 @@ const ForgotPasswordModal: React.FC = () => {
 
                 {/* Star Icon */}
                 <div className="absolute top-4 left-4">
-                    <Image src="/icons/stars.svg" alt="Star" width={24} height={24} />
+                    <Image src="/icons/Shining.svg" alt="Star" width={24} height={24} />
                 </div>
 
                 {/* Title */}

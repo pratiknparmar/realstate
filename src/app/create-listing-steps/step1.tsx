@@ -81,7 +81,7 @@ const PropertyTypeSelector: React.FC<PropertyTypeSelectorProps> = ({
       <div className="bg-[#1c1c1c]">
         <div className='bg-[#1c1c1c] px-6 pt-0.5 pb-1'>
           {/* Mobile-only tabs */}
-          <div className="flex bg-[#1F1F21] space-x-2 mb-4 mt-4 md:hidden">
+          <div className="flex space-x-2 mb-4 mt-4 md:hidden">
             <button
               onClick={() => setSelectedTab("Apartment")}
               className={`px-4 py-2 rounded-full text-sm font-semibold ${selectedTab === "Apartment"

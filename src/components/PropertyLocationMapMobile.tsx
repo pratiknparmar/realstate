@@ -303,13 +303,12 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
       <div className="absolute top-[15rem] right-4 z-30">
         <button
           onClick={centerToCurrentLocation}
-          className="bg-black w-8 h-8 rounded-full shadow hover:bg-gray-100 flex items-center justify-center"
         >
           <Image
-            src="/icons/compass.svg"
+            src="/icons/Map-center.svg"
             alt="compass icon"
-            width={12}
-            height={12}
+            width={32}
+            height={32}
           />
         </button>
       </div>

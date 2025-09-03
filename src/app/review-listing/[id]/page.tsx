@@ -319,7 +319,7 @@ export default function ShowListing() {
         // Map amenities to icons - you can expand this based on your icons
         const iconMap: { [key: string]: string } = {
             'Pet Friendly': '/icons/petfriendly.svg',
-            'Parking': '/icons/parking.svg',
+            'Parking': '/icons/amenities/amenetiesparking.svg',
             'Utilities': '/icons/utilities.svg',
             'Wi-Fi': '/icons/wifi.svg',
             'Laundry': '/icons/laundry.svg',
@@ -344,7 +344,7 @@ export default function ShowListing() {
             icon: property.propertyType.includes('House')
                 ? '/icons/house.svg'
                 : property.propertyType.includes('room')
-                    ? '/icons/privateroom.svg'
+                    ? '/icons/PR.svg'
                     : '/icons/building1.svg'
         },
         {
@@ -353,7 +353,7 @@ export default function ShowListing() {
         },
         {
             name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
-            icon: '/icons/numberofbathrooms.svg'
+            icon: '/icons/shower2.svg'
         },
         ...(property.coupleFriendly
             ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]

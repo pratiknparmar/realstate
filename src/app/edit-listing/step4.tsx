@@ -208,7 +208,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <div className="flex flex-col space-y-4">
           <div>
             <h2 className="text-sm text-[#2C3C4E] font-medium">
-              Total number of beds + baths in your house?
+              Total number of beds + baths in your unit?
             </h2>
           </div>
           <div className="flex flex-row space-x-2">
@@ -325,7 +325,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
 
         {/* 4) Fourth Div: Caption + Continue Button */}
         <div className="flex flex-col space-y-4 py-4">
-          <p className="text-sm">
+          <p className="text-xs text-[#2C3C4E]">
             If you don&apos;t see an amenity listed, you can mention it in the next step.
           </p>
 
