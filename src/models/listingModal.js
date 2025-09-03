@@ -87,7 +87,8 @@ const rentalPropertySchema = new Schema({
         'Storage', 
         'Balcony', 
         'Heating', 
-        'Dishwasher'
+        'Dishwasher',
+        'Gym'
       ],
       message: '{VALUE} is not a valid amenity'
     }
