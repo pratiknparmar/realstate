@@ -414,19 +414,20 @@ export default function ShowListing() {
     const amenitiesWithIcons = property.amenities.map(amenity => {
         // Map amenities to icons - you can expand this based on your icons
         const iconMap: { [key: string]: string } = {
-            'Pet Friendly': '/icons/petfriendly.svg',
+            'Pet Friendly': '/icons/amenities/petfriendly.svg',
             'Parking': '/icons/amenities/amenetiesparking.svg',
-            'Utilities': '/icons/utilities.svg',
-            'Wi-Fi': '/icons/wifi.svg',
-            'Laundry': '/icons/laundry.svg',
-            'Air Conditioning': '/icons/ac.svg',
-            'Furnished': '/icons/furnished.svg',
-            'Heating': '/icons/heating.svg',
-            'Dishwasher': '/icons/dishwasher.svg',
-            'Balcony': '/icons/balcony.svg',
-            'Storage': '/icons/storage.svg',
+            'Utilities': '/icons/amenities/amenetiesutilities.svg',
+            'Wi-Fi': '/icons/amenities/amenetieswifi.svg',
+            'Laundry': '/icons/amenities/amenetieslaundry.svg',
+            'Air Conditioning': '/icons/amenities/amenetiesac.svg',
             'Gym': '/icons/amenities/Gym.svg',
+            'Furnished': '/icons/amenities/amenetiesfurnished.svg',
+            'Storage': '/icons/amenities/amenetiesstorage.svg',
+            'Balcony': '/icons/amenities/amenetiesbalconies.svg',
+            'Heating': '/icons/amenities/amenetiesheating.svg',
+            'Dishwasher': '/icons/amenities/amenetiesdishwasher.svg',
         };
+
 
         return {
             label: amenity,
@@ -459,7 +460,7 @@ export default function ShowListing() {
             icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: "Couple Friendly", icon: "/icons/couplefriendly.svg" }]
+            ? [{ name: "Couple Friendly", icon: "/icons/handshake1a.svg" }]
             : []),
     ];
 

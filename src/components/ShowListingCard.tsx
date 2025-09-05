@@ -277,7 +277,7 @@ export default function ShowListingCard({
 
           {/* Dot Indicators */}
           <div className="absolute bottom-2 left-14 transform -translate-x-1/2 flex space-x-1">
-            {images.map((_, idx) => (
+            {images.length > 1 && images.map((_, idx) => (
               <span
                 key={idx}
                 className={`h-1 w-1.5 rounded-full transition-all duration-300 ${currentSlide === idx ? "bg-white w-5" : "bg-[#000000] opacity-30 w-2"

@@ -289,7 +289,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
           </div>
 
           {/* Amenities grid */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex justify-betweens flex-wrap gap-2">
             {[...availableAmenities]
               // .sort((a, b) => a.title.length - b.title.length)
               .map((amenity) => {
@@ -299,7 +299,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
                     key={amenity.title}
                     type="button"
                     onClick={() => handleAmenityToggle(amenity.title)}
-                    className={`px-2 h-9 py-1 flex items-center justify-center space-x-3 transition border text-[12px] font-normal font-[Inter] rounded-[42px] ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}`}
+                    className={`px-3 h-9 py-1 flex items-center justify-center space-x-1 transition border text-[12px] font-normal font-[Inter] rounded-[42px] ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}`}
                   >
                     <Image
                       alt={amenity.title}
@@ -319,7 +319,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <hr />
 
         {/* 4) Fourth Div: Caption + Continue Button */}
-        <div className="flex flex-col space-y-4 py-4">
+        <div className="flex flex-col space-y-4">
           <p className="text-xs text-[#2C3C4E]">
             If you don&apos;t see an amenity listed, you can mention it in the next step.
           </p>

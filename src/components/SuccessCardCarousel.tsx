@@ -60,7 +60,7 @@ export default function SuccessCardCarousel({
                 </CarouselContent>
                 {/* Dots Indicator */}
                 <div className="absolute bottom-2 left-14 transform -translate-x-1/2 flex space-x-1">
-                    {images.map((_, idx) => (
+                    { images.length > 1 && images.map((_, idx) => (
                         <span
                             key={idx}
                             className={`h-1 w-1.5 rounded-full transition-all duration-300 

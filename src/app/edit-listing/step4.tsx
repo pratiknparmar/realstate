@@ -324,7 +324,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <hr />
 
         {/* 4) Fourth Div: Caption + Continue Button */}
-        <div className="flex flex-col space-y-4 py-4">
+        <div className="flex flex-col space-y-4 ">
           <p className="text-xs text-[#2C3C4E]">
             If you don&apos;t see an amenity listed, you can mention it in the next step.
           </p>

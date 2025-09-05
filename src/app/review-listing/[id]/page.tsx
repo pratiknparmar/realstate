@@ -341,22 +341,28 @@ export default function ShowListing() {
     const features = [
         {
             name: property.propertyType,
-            icon: property.propertyType.includes('House')
-                ? '/icons/house.svg'
-                : property.propertyType.includes('room')
-                    ? '/icons/PR.svg'
-                    : '/icons/building1.svg'
+            icon: property.propertyType.includes("Shared Room in Apartment")
+                ? "/icons/handshake1a.svg"
+                : property.propertyType.includes("Basement")
+                    ? "/icons/home2a.svg"
+                    : property.propertyType.includes("House")
+                        ? "/icons/house.svg"
+                        : property.propertyType.includes("room")
+                            ? "/icons/PR.svg"
+                            : "/icons/building1.svg",
         },
         {
-            name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? 'Rooms' : 'Room'}`,
-            icon: '/icons/numberofrooms.svg'
+            name: `${property.numberOfBedrooms} ${property.numberOfBedrooms > 1 ? "Rooms" : "Room"
+                }`,
+            icon: "/icons/numberofrooms.svg",
         },
         {
-            name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? 'Baths' : 'Bath'}`,
-            icon: '/icons/shower2.svg'
+            name: `${property.numberOfBathrooms} ${property.numberOfBathrooms > 1 ? "Baths" : "Bath"
+                }`,
+            icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: 'Couple Friendly', icon: '/icons/couplefriendly.svg' }]
+            ? [{ name: "Couple Friendly", icon: "/icons/handshake1a.svg" }]
             : []),
     ];
 
