@@ -243,13 +243,13 @@ export default function Page() {
         { title: "Utilities", icon: '/icons/amenities/amenetiesutilities.svg' },
         { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
         { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
+        { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
+        { title: "Gym", icon: 'icons/amenities/Gym.svg' },
         { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
         { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
         { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },
         { title: "Heating", icon: '/icons/amenities/amenetiesheating.svg' },
         { title: "Dishwasher", icon: '/icons/amenities/amenetiesdishwasher.svg' },
-        { title: "Gym", icon: 'icons/amenities/Gym.svg' },
-        { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
     ];
 
     useEffect(() => {

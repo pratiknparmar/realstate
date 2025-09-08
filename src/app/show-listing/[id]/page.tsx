@@ -460,7 +460,7 @@ export default function ShowListing() {
             icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: "Couple Friendly", icon: "/icons/handshake1a.svg" }]
+            ? [{ name: "Couple Friendly", icon: "/icons/couplefriendly.svg" }]
             : []),
     ];
 
@@ -687,10 +687,11 @@ export default function ShowListing() {
                     </div>
                 </div>
 
+                <hr className="text-[#E3E2E0] font-bold border-gray-400" />
+
+                <h2 className="text-lg font-semibold">What this places offers:</h2>
                 <div className="p-6 flex px-60 flex-col space-y-6">
-                    <hr className="text-[#E3E2E0] font-bold border-gray-400" />
                     {/* Heading */}
-                    <h2 className="text-lg font-semibold">What this places offers:</h2>
 
                     {/* Amenities */}
                     <div className="flex flex-wrap gap-2">
@@ -808,9 +809,9 @@ export default function ShowListing() {
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
+                    <div className=" rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
                         {/* Description */}
-                        <div>
+                        <div className='p-4'>
                             <h3 className="text-base mt-5 mb-4 font-semibold">Description:</h3>
                             <ul className="list-disc list-inside text-[14px] font-normal mt-1 space-y-2">
                                 {property.description && property.description.length > 0 ? (
@@ -824,7 +825,8 @@ export default function ShowListing() {
                         </div>
 
                         {/* Walking Distance */}
-                        {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 && <div className=' mt-4'>
+                        {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 && 
+                        <div className='p-4 mt-4'>
                             <h2 className="font-semibold text-base mb-2">
                                 Walking distance to:
                             </h2>
@@ -834,9 +836,9 @@ export default function ShowListing() {
                                 ))}
                             </ul>
                         </div>}
-                        <hr className="mt-5 mb-4 w-[90vw]" />
+                        <hr  />
 
-                        <div className="bg-white rounded-md w-full max-w-md">
+                        <div className="bg-white rounded-md w-full max-w-md p-4 ">
                             {/* Title */}
                             <h2 className="text-base font-semibold text-[#2C3C4E] mb-3">
                                 What this places offers:
@@ -853,9 +855,9 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <hr className="border-t border-[#F4F4F4]" />
+                <hr />
 
-                <div className="px-4 pt-2 border-none space-y-6 z-10 bg-white">
+                <div className="p-4 border-none space-y-6 z-10 bg-white">
                     {/* Location Label */}
                     <div className="text-[16px] font-semibold leading-[1.35] tracking-normal font-inter text-[#2C3C4E]"
                         onClick={() => {

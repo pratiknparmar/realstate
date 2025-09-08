@@ -362,7 +362,7 @@ export default function ShowListing() {
             icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: "Couple Friendly", icon: "/icons/handshake1a.svg" }]
+            ? [{ name: "Couple Friendly", icon: "/icons/couplefriendly.svg" }]
             : []),
     ];
 

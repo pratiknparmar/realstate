@@ -203,9 +203,9 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 md:py-10 max-w-md mx-auto w-full flex flex-col space-y-4">
+      <div className=" md:py-10 max-w-md mx-auto w-full flex flex-col space-y-4">
         {/* 1) First Div: Title + Dropdowns */}
-        <div className="flex flex-col space-y-4">
+        <div className="flex flex-col space-y-4 px-6 pt-6">
           <div>
             <h2 className="text-sm text-[#2C3C4E] font-medium">
               Total number of beds + baths in your unit?
@@ -235,7 +235,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <hr />
 
         {/* 2) Second Div: Couple-friendly Toggle */}
-        <div className="flex flex-row items-center justify-between">
+        <div className="flex flex-row items-center justify-between px-6">
           {/* Label + Sub-caption */}
           <div className="flex flex-col space-y-2">
             <span className="text-sm text-[#2C3C4E] font-medium">Couple-friendly</span>
@@ -281,7 +281,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <hr />
 
         {/* 3) Third Div: Amenities Title + Chips */}
-        <div className="flex flex-col space-y-4">
+        <div className="flex flex-col space-y-4 px-6">
           <div>
             <h2 className="text-sm text-[#2C3C4E] font-medium font-[Inter] leading-[124%]">
               Select all the amenities your rental offers
@@ -324,7 +324,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
         <hr />
 
         {/* 4) Fourth Div: Caption + Continue Button */}
-        <div className="flex flex-col space-y-4 ">
+        <div className="flex flex-col space-y-4 px-6 pb-6">
           <p className="text-xs text-[#2C3C4E]">
             If you don&apos;t see an amenity listed, you can mention it in the next step.
           </p>

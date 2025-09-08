@@ -77,16 +77,16 @@ export default function ShowListing() {
 
     const lastRoute = sessionStorage.getItem("lastRoute")
 
-    const handleBackRouting = () =>{
+    const handleBackRouting = () => {
         if (!lastRoute) return;
 
-        let url=""
+        let url = ""
 
-        if(lastRoute === 'edit-listing'){
+        if (lastRoute === 'edit-listing') {
             url = `${lastRoute}/${property?._id}?step=6`
         }
 
-        if(lastRoute === 'create-listing-steps'){
+        if (lastRoute === 'create-listing-steps') {
             url = `${lastRoute}/?step=6`
         }
         router.push(`/${url}`);
@@ -328,7 +328,7 @@ export default function ShowListing() {
             'Dishwasher': '/icons/dishwasher.svg',
             'Balcony': '/icons/balcony.svg',
             'Storage': '/icons/storage.svg',
-            "Gym":"/icons/gymAmenties.svg"
+            "Gym": "/icons/gymAmenties.svg"
         };
 
         return {
@@ -362,7 +362,7 @@ export default function ShowListing() {
             icon: "/icons/shower2.svg",
         },
         ...(property.coupleFriendly
-            ? [{ name: "Couple Friendly", icon: "/icons/handshake1a.svg" }]
+            ? [{ name: "Couple Friendly", icon: "/icons/couplefriendly.svg" }]
             : []),
     ];
 
@@ -613,8 +613,8 @@ export default function ShowListing() {
                     {/* Header with back button and title */}
                     <div className='flex items-center justify-between p-4 pb-6'>
                         <div
-                        onClick={handleBackRouting}
-                         className='w-7 h-7 flex items-center justify-center'>
+                            onClick={handleBackRouting}
+                            className='w-7 h-7 flex items-center justify-center'>
                             <Image alt="Favourite" src="/icons/backbuttonn.svg" className="text-black" width={32} height={32} />
                         </div>
                         <h2 className={`text-white font-medium text-sm ${inter.className}`}>Listing</h2>
@@ -672,10 +672,10 @@ export default function ShowListing() {
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
+                    <div className=" rounded-t-3xl bg-white z-10 text-[#2C3C4E]">
                         {/* Description */}
-                        <div>
-                            <h3 className="text-base mt-5 mb-4 font-semibold">Description:</h3>
+                        <div className='p-6'>
+                            <h3 className="text-base font-semibold">Description:</h3>
                             <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
                                 {property.description && property.description.length > 0 ? (
                                     property.description.map((item, idx) => (
@@ -689,8 +689,8 @@ export default function ShowListing() {
 
                         {/* Walking Distance */}
                         {property.walkingDistanceTo && property.walkingDistanceTo.length > 0 &&
-                            <div className="mt-4">
-                                <h3 className="text-base mt-5 mb-4 font-semibold">Walking distance to:</h3>
+                            <div className=" p-6">
+                                <h3 className="text-base font-semibold">Walking distance to:</h3>
                                 <ul className="list-disc list-inside text-sm font-normal mt-1 space-y-2">
                                     {
                                         property.walkingDistanceTo.map((item, idx) => (
@@ -699,9 +699,9 @@ export default function ShowListing() {
                                     }
                                 </ul>
                             </div>}
-                        <hr className="mt-5 mb-4 w-[90vw]" />
+                        <hr />
 
-                        <div className="bg-white p-2 rounded-md w-full max-w-md">
+                        <div className="bg-white p-6 rounded-md w-full max-w-md">
                             {/* Title */}
                             <h2 className="text-base font-semibold text-[#2C3C4E] mb-3">
                                 What this places offers:
@@ -712,24 +712,25 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-                <hr className="border-t border-[#F4F4F4]" />
-
-                <div className="px-4 pb-24 border-none space-y-6 z-10 bg-white">
+                <div className=" pb-24 border-none space-y-6 z-10 bg-white">
+                    <hr className='' />
                     {/* Location Label */}
-                    <div className="text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-[14px] leading-[1.94] tracking-normal">
-                        {property.location}
-                    </span></div>
-                    {/* Map Placeholder */}
-                    <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
-                        <PropertyLocationMap
-                            property={{
-                                ...property,
-                                address: property.location,
-                                price: property.monthlyPrice,
-                                date: property.startDate ? new Date(property.startDate) : new Date(),
-                                propertyId: property._id
-                            }}
-                        />
+                    <div className='px-6'>
+                        <div className=" mb-6 text-[16px] font-semibold leading-[1.94] tracking-normal font-inter text-[#2C3C4E]">Location: <span className="font-inter font-normal text-[14px] leading-[1.94] tracking-normal">
+                            {property.location}
+                        </span></div>
+                        {/* Map Placeholder */}
+                        <div className="w-full h-30 bg-gray-200 flex items-center justify-center">
+                            <PropertyLocationMap
+                                property={{
+                                    ...property,
+                                    address: property.location,
+                                    price: property.monthlyPrice,
+                                    date: property.startDate ? new Date(property.startDate) : new Date(),
+                                    propertyId: property._id
+                                }}
+                            />
+                        </div>
                     </div>
                 </div>
 

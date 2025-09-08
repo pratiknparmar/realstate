@@ -121,10 +121,10 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
+      <div className="max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
         <div className="space-y-6">
           {/* Your location */}
-          <div className="flex flex-col space-y-3 relative" ref={containerRef}>
+          <div className="flex flex-col space-y-3 relative px-6 pt-6" ref={containerRef}>
             <label className="text-sm font-medium text-[#2C3C4E]">Your location?</label>
             <input
               type="text"
@@ -169,7 +169,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
           </div>
 
           {/* Nearest intersection */}
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col space-y-3 px-6">
             <label className="text-sm font-medium text-[#2C3C4E]">Nearest intersection</label>
             <textarea
               placeholder="Main St & Danforth"
@@ -193,10 +193,11 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
         </div>
 
         {/* Continue button */}
-        <button
-          onClick={handleContinue}
-          type="button"
-          className="
+        <div className=" px-6 pb-6">
+          <button
+            onClick={handleContinue}
+            type="button"
+            className="
             bg-black
             text-white
             w-full
@@ -209,9 +210,10 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             focus:ring-2
             focus:ring-black
           "
-        >
-          Continue
-        </button>
+          >
+            Continue
+          </button>
+        </div>
       </div>
     </div>
   );

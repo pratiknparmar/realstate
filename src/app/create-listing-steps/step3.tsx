@@ -138,16 +138,18 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
+      <div className=" pb-6 max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
         <div className="space-y-6">
-          <PlacesAutocompleteInput location={location} setLocation={setLocation} />
+          <div className="px-6 pt-6">
+            <PlacesAutocompleteInput location={location} setLocation={setLocation} />
+          </div>
 
           <div className="relative flex items-center justify-center">
             <hr className="absolute w-full border-gray-200 z-10" />            <hr className="absolute w-full border-gray-200 z-10" />
             <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
           </div>
 
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col space-y-3 px-6">
             <label className="text-sm font-medium text-[#2C3C4E]">Nearest intersection</label>
             <textarea
               placeholder="Main St & Danforth"
@@ -171,10 +173,11 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={handleContinue}
-          type="button"
-          className="
+        <div className="px-6">
+          <button
+            onClick={handleContinue}
+            type="button"
+            className="
             bg-black
             text-white
             w-full
@@ -187,9 +190,10 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             focus:ring-2
             focus:ring-black
           "
-        >
-          Continue
-        </button>
+          >
+            Continue
+          </button>
+        </div>
       </div>
     </div>
   );

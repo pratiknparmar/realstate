@@ -65,10 +65,10 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
 
   return (
     <div className="bg-white rounded-t-[2rem] h-full overflow-y-auto">
-      <div className="p-6 max-w-md mx-auto w-full flex flex-col space-y-6">
+      <div className=" max-w-md mx-auto w-full flex flex-col space-y-6">
 
         {/* 1) Description */}
-        <div className="flex flex-col space-y-4">
+        <div className="flex flex-col space-y-4 px-6 pt-6">
           <label className="text-sm font-medium text-[#2C3C4E]">Description:</label>
 
           {descriptionPoints.map((point, index) => {
@@ -167,8 +167,10 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
           </button>
         </div>
 
+        <hr />
+
         {/* 2) Walking Distance */}
-        <div className="flex flex-col space-y-4">
+        <div className="flex flex-col space-y-4 px-6">
           <label className="text-sm font-medium text-[#2C3C4E]">Walking Distance to:</label>
 
           {(walkingDistancePoints.length > 0 ? walkingDistancePoints : ['']).map((point, index) => {
@@ -267,7 +269,8 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
         </div>
 
 
-        <button
+        <div className=' px-6 pb-6'>
+          <button
           onClick={handleContinue}
           className="
             bg-black
@@ -284,6 +287,7 @@ const PropertyDescription: React.FC<PropertyDescriptionProps> = ({
         >
           Continue
         </button>
+        </div>
       </div>
     </div>
   );

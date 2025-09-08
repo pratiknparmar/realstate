@@ -30,12 +30,13 @@ const LanguageFilterModal: React.FC<LanguageFilterModalProps> = ({ isOpen, onClo
   const { gender, languages, sortBy, resultsCount } = useSelector((state: RootState) => state.candidateFilter);
   
   // Languages available for selection
-  const availableLanguages = [
-    "English", "French", "Hindi", "Gujarati", 
-    "Punjabi", "Mandarin", "Telugu", "Urdu",
-    "Spanish", "Korean", "Russian", "Filipino",
-    "Tamil", "Malayalam"
-  ];
+const availableLanguages = [
+  "English", "French", "Hindi", "Tamil",
+  "Telugu", "Urdu", "Korean", "Russian",
+  "Punjabi", "Gujarati", "Spanish", "Filipino",
+  "Mandarin", "Malayalam"
+];
+
 
   // Update event handlers to use Redux actions
   const handleSetGender = (gender: string) => {
