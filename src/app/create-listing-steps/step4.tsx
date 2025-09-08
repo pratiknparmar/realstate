@@ -292,7 +292,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
           </div>
 
           {/* Amenities grid */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-y-2 gap-x-[7px]">
             {[...availableAmenities]
               // .sort((a, b) => a.title.length - b.title.length)
               .map((amenity) => {
@@ -302,7 +302,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
                     key={amenity.title}
                     type="button"
                     onClick={() => handleAmenityToggle(amenity.title)}
-                    className={`px-2 h-9 py-1 flex items-center justify-center space-x-1 transition border text-[12px] font-normal font-[Inter] rounded-[42px] ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}`}
+                    className={`px-[10px] h-9 py-1 flex items-center justify-center space-x-[9px] transition border text-[12px] font-normal font-[Inter] rounded-[42px] ${isSelected ? "bg-[#0A84FF] text-white border-[#0A84FF]" : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"}`}
                   >
                     <Image
                       alt={amenity.title}
