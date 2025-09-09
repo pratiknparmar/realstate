@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react";
-import { X , ChevronDown } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 
 interface Landlord {
     _id: string;
@@ -72,18 +72,19 @@ export const EditModal: React.FC<{
         }));
     };
 
-    const availableAmenities = [
-        { title: "Pet Friendly", icon: '/icons/petfriendly.svg' },
-        { title: "Parking", icon: '/icons/amenetiesparking.svg' },
-        { title: "Utilities", icon: '/icons/amenetiesutilities.svg' },
-        { title: "Wi-Fi", icon: '/icons/amenetieswifi.svg' },
-        { title: "Laundry", icon: '/icons/amenetieslaundry.svg' },
-        { title: "Air Conditioning", icon: '/icons/amenetiesac.svg' },
-        { title: "Furnished", icon: '/icons/amenetiesfurnished.svg' },
-        { title: "Storage", icon: '/icons/amenetiesstorage.svg' },
-        { title: "Balcony", icon: '/icons/amenetiesbalconies.svg' },
-        { title: "Heating", icon: '/icons/amenetiesheating.svg' },
-        { title: "Dishwasher", icon: '/icons/amenetiesdishwasher.svg' },
+   const availableAmenities = [
+        { title: "Pet Friendly", icon: '/icons/amenities/petfriendly.svg' },
+        { title: "Parking", icon: '/icons/amenities/amenetiesparking.svg' },
+        { title: "Utilities", icon: '/icons/amenities/amenetiesutilities.svg' },
+        { title: "Wi-Fi", icon: '/icons/amenities/amenetieswifi.svg' },
+        { title: "Gym", icon: 'icons/amenities/Gym.svg' },
+        { title: "Air Conditioning", icon: '/icons/amenities/amenetiesac.svg' },
+        { title: "Laundry", icon: '/icons/amenities/amenetieslaundry.svg' },
+        { title: "Furnished", icon: '/icons/amenities/amenetiesfurnished.svg' },
+        { title: "Storage", icon: '/icons/amenities/amenetiesstorage.svg' },
+        { title: "Balcony", icon: '/icons/amenities/amenetiesbalconies.svg' },
+        { title: "Heating", icon: '/icons/amenities/amenetiesheating.svg' },
+        { title: "Dishwasher", icon: '/icons/amenities/amenetiesdishwasher.svg' },
     ];
 
     const leaseDurationOptions = Array.from({ length: 13 }, (_, i) =>
@@ -250,27 +251,43 @@ export const EditModal: React.FC<{
 
                         {/* Bedrooms */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Number of Bedrooms</label>
-                            <input
-                                type="number"
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Number of Bedrooms
+                            </label>
+                            <select
                                 value={formData.numberOfBedrooms}
                                 onChange={(e) => handleInputChange('numberOfBedrooms', Number(e.target.value))}
-                                min={0}
                                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            />
+                            >
+                                <option value="">Select bedrooms</option>
+                                {[1, 2, 3, 4, 5].map((num) => (
+                                    <option key={num} value={num}>
+                                        {num} {num === 1 ? 'Bedroom' : 'Bedrooms'}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
+
 
                         {/* Bathrooms */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Number of Bathrooms</label>
-                            <input
-                                type="number"
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Number of Bathrooms
+                            </label>
+                            <select
                                 value={formData.numberOfBathrooms}
                                 onChange={(e) => handleInputChange('numberOfBathrooms', Number(e.target.value))}
-                                min={0}
                                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            />
+                            >
+                                <option value="">Select bathrooms</option>
+                                {[1, 2, 3, 4, 5].map((num) => (
+                                    <option key={num} value={num}>
+                                        {num} {num === 1 ? 'Bathroom' : 'Bathrooms'}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
+
 
                         {/* Start Date */}
                         <div>

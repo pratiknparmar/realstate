@@ -107,7 +107,12 @@ const LandlordManagement: React.FC = () => {
     if (!selectedLandlord) return;
 
     try {
-      const payload = { fullName: editFormData.fullName };
+      const payload = {
+  fullName: editFormData.fullName,
+  email: editFormData.email,
+  phoneNumber: editFormData.phoneNumber,
+};
+
 
       const response = await api.put(
         `/api/admin/landlord-details/${selectedLandlord._id}`,

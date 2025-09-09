@@ -348,11 +348,11 @@ const PropertiesModal = ({ landlord, setOpenPropertiesModal }: ComponentModalPro
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center space-x-3 pt-4 border-t border-gray-200">
-            {/* <button className="flex items-center px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors">
+          {/* <div className="flex items-center space-x-3 pt-4 border-t border-gray-200">
+            <button className="flex items-center px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors">
               <Eye className="h-4 w-4 mr-2" />
               View Details
-            </button> */}
+            </button>
             <button
               onClick={() => handleEditClick(property)}
               className="flex items-center px-3 py-2 text-sm bg-gray-50 text-gray-700 rounded-md hover:bg-gray-100 transition-colors"
@@ -360,7 +360,7 @@ const PropertiesModal = ({ landlord, setOpenPropertiesModal }: ComponentModalPro
               <Edit className="h-4 w-4 mr-2" />
               Edit Property
             </button>
-          </div>
+          </div> */}
         </div>
       </>
     );

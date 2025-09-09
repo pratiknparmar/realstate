@@ -484,7 +484,6 @@ const PropertyManagement: React.FC = () => {
                       <td className="px-6 py-4">
                         <div className="text-sm">
                           <p className="text-sm text-gray-900 flex items-center font-medium">
-                            <MapPin className="h-3 w-3 mr-1" />
                             {property.location}
                           </p>
                           {property.nearestIntersection && (
@@ -581,15 +580,6 @@ const PropertyManagement: React.FC = () => {
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
-                          {property.images.length > 0 && (
-                            <button
-                              onClick={() => window.open(property.images[0], '_blank')}
-                              className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
-                              title="View Image"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </button>
-                          )}
                         </div>
                       </td>
                     </tr>
