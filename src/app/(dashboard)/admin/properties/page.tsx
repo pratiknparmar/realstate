@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { EditModal } from '../../components/EditPropertiesModal';
 import api from '@/lib/axios';
-import { Edit2, X, Trash2, Eye, MapPin, Calendar, DollarSign, Home, Users, Search, Filter, RefreshCw, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Edit2, Trash2, Calendar, DollarSign, Home, Users, Search, Filter, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Landlord {
   _id: string;
@@ -50,102 +50,6 @@ interface EditFormData {
 
 type FilterStatus = 'all' | 'available' | 'rented';
 
-const availableAmenities = [
-  { title: "Pet Friendly", icon: '/icons/petfriendly.svg' },
-  { title: "Parking", icon: '/icons/amenetiesparking.svg' },
-  { title: "Utilities", icon: '/icons/amenetiesutilities.svg' },
-  { title: "Wi-Fi", icon: '/icons/amenetieswifi.svg' },
-  { title: "Laundry", icon: '/icons/amenetieslaundry.svg' },
-  { title: "Air Conditioning", icon: '/icons/amenetiesac.svg' },
-  { title: "Furnished", icon: '/icons/amenetiesfurnished.svg' },
-  { title: "Storage", icon: '/icons/amenetiesstorage.svg' },
-  { title: "Balcony", icon: '/icons/amenetiesbalconies.svg' },
-  { title: "Heating", icon: '/icons/amenetiesheating.svg' },
-  { title: "Dishwasher", icon: '/icons/amenetiesdishwasher.svg' },
-];
-
-const leaseDurationOptions = Array.from({ length: 13 }, (_, i) =>
-  i === 0
-    ? { value: 'Month-To-Month / Flexible', label: 'Month-to-Month / Flexible' }
-    : i === 1
-      ? { value: '1 Months', label: '1 Month' }
-      : { value: `${i} Months`, label: `${i} Months` }
-);
-
-const MultiSelectDropdown: React.FC<{
-  options: { title: string; icon?: string }[];
-  selectedValues: string[];
-  onChange: (values: string[]) => void;
-  placeholder: string;
-}> = ({ options, selectedValues, onChange, placeholder }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const toggleOption = (value: string) => {
-    const newValues = selectedValues.includes(value)
-      ? selectedValues.filter(v => v !== value)
-      : [...selectedValues, value];
-    onChange(newValues);
-  };
-
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-left focus:ring-2 focus:ring-blue-500 focus:border-blue-500 flex items-center justify-between"
-      >
-        <span className={selectedValues.length === 0 ? "text-gray-500" : "text-gray-900"}>
-          {selectedValues.length === 0
-            ? placeholder
-            : `${selectedValues.length} selected`}
-        </span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      {isOpen && (
-        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-          {options.map((option) => (
-            <label
-              key={option.title}
-              className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={selectedValues.includes(option.title)}
-                onChange={() => toggleOption(option.title)}
-                className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              />
-              {option.icon && (
-                <img src={option.icon} alt={option.title} className="w-4 h-4 mr-2" />
-              )}
-              <span className="text-sm text-gray-900">{option.title}</span>
-            </label>
-          ))}
-        </div>
-      )}
-
-      {selectedValues.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {selectedValues.map((value) => (
-            <span
-              key={value}
-              className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-            >
-              {value}
-              <button
-                type="button"
-                onClick={() => toggleOption(value)}
-                className="ml-1 text-blue-600 hover:text-blue-800"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 const ImageCarousel: React.FC<{ images: string[]; propertyId: string }> = ({ images }) => {
   const [currentIndex, setCurrentIndex] = useState(0);

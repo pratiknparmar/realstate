@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import PropertiesModal from '../../components/propertiesModal';
 import WishlistModal from '../../components/wishlistModal';
 import api from '@/lib/axios';
-import { Search, Edit, Eye, Trash2, Phone, Mail, Heart, Building, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Edit, Trash2, Phone, Mail, Heart, Building, ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Types based on your API structure
 interface Listing {

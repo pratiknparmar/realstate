@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react";
-import { X, ChevronDown } from "lucide-react";
+import { X } from "lucide-react";
 
 interface PropertyResponse {
   id: string;

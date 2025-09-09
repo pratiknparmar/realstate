@@ -11,8 +11,6 @@ import {
   Trash2,
   Shield,
   User,
-  LogOut,
-  Bell,
   Search,
   Eye,
   EyeOff,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Building, X, MapPin, DollarSign, Calendar, Edit, Save, Cross } from 'lucide-react';
+import {  Building, X, MapPin, DollarSign, Calendar,Save, Cross } from 'lucide-react';
 
 interface Listing {
   _id: string;
@@ -40,15 +40,6 @@ const PropertiesModal = ({ landlord, setOpenPropertiesModal }: ComponentModalPro
   const [editingProperty, setEditingProperty] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<Listing | null>(null);
 
-  const handleEditClick = (property: Listing) => {
-    setEditingProperty(property._id);
-    setEditFormData({
-      ...property,
-      // Convert description array to fullDescription string for editing
-      fullDescription: property.description?.join('\n') || property.fullDescription || ''
-    });
-  };
-
   const handleCancelEdit = () => {
     setEditingProperty(null);
     setEditFormData(null);
@@ -66,6 +57,7 @@ const PropertiesModal = ({ landlord, setOpenPropertiesModal }: ComponentModalPro
     alert('Property saved successfully!');
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleInputChange = (field: keyof Listing, value: any) => {
     if (!editFormData) return;
     
