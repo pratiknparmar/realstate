@@ -43,35 +43,43 @@ exports.getAllLandlords = async (req, res) => {
 exports.updateLandlord = async (req, res) => {
   try {
     const { landlordId } = req.params;
-    const { fullName } = req.body;
+    const { fullName, email, phoneNumber } = req.body;
 
-    if (!fullName) {
+    if (!fullName && !email && !phoneNumber) {
       return res.status(400).json({
         success: false,
-        message: 'Full name is required'
+        message: "At least one field is required"
       });
     }
 
     const updatedLandlord = await User.findByIdAndUpdate(
       landlordId,
-      { $set: { fullName } },
-      { new: true, runValidators: true }
-    ).select('-password');
+      { fullName, email, phoneNumber }, // 👈 include all fields
+      { new: true, runValidators: true, select: "-password" }
+    );
 
     if (!updatedLandlord) {
-      return res.status(404).json({ success: false, message: 'Landlord not found' });
+      return res.status(404).json({
+        success: false,
+        message: "Landlord not found"
+      });
     }
 
     res.status(200).json({
       success: true,
-      message: 'Landlord updated successfully',
+      message: "Landlord updated successfully",
       landlord: updatedLandlord
     });
   } catch (error) {
-    console.error('Error updating landlord:', error);
-    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+    console.error("Error updating landlord:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message
+    });
   }
 };
+
 
 exports.deleteLandlord = async (req, res) => {
   try {
