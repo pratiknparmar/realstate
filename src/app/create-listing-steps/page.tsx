@@ -43,8 +43,8 @@ const apartmentItems: TypeItem[] = [
             <Image
                 src={"/icons/building1a.svg"}
                 alt="apartment / condo"
-                height={30}
-                width={30}
+                height={28}
+                width={28}
             />
         ),
     },
@@ -80,14 +80,14 @@ const houseItems: TypeItem[] = [
         title: "House / Townhouse",
         description: "Entire place available for rent",
         icon: (
-            <Image src={"/icons/home1a.svg"} alt="townhouse" height={30} width={30} />
+            <Image src={"/icons/home1a.svg"} alt="townhouse" height={28} width={28} />
         ),
     },
     {
         title: "Basement",
         description: "Basement for rent",
         icon: (
-            <Image src={"icons/home2a.svg"} alt="basement" height={30} width={30} />
+            <Image src={"icons/home2a.svg"} alt="basement" height={28} width={28} />
         ),
     },
     {

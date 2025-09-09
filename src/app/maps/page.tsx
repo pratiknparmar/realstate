@@ -89,7 +89,7 @@ const PageContent = () => {
 
  function formatCategoryLabel(category: CategoryType): string {
   const mapping: Record<CategoryType, string> = {
-    privateRoom: "Private Room",
+    privateRoom: "Private room",
     apartments: "Apartment",
     houses: "Houses",
     sharing: "Sharing",
@@ -326,7 +326,7 @@ const PageContent = () => {
         <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
           <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
             <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
-              {properties.length} {formatCategoryLabel(selectedCategory)}{properties.length > 1 && !selectedCategory.endsWith('s') ? 's' : ''}
+              {properties.length} {formatCategoryLabel(selectedCategory)}
             </div>
           </div>
           <button
