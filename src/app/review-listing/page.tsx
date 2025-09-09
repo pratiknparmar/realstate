@@ -344,7 +344,7 @@ export default function ShowListing() {
             icon: property.propertyType.includes("Shared Room in Apartment")
                 ? "/icons/handshake1a.svg"
                 : property.propertyType.includes("Basement")
-                    ? "/icons/home2a.svg"
+                    ? "/icons/smallBasement.svg"
                     : property.propertyType.includes("House")
                         ? "/icons/house.svg"
                         : property.propertyType.includes("room")
@@ -664,7 +664,7 @@ export default function ShowListing() {
                                         alt={`${feature.name} icon`}
                                         width={12}
                                         height={12}
-                                        className='object-scale-down brightness-0 invert'
+                                        className='object-scale-down'
                                     />
                                     {feature.name}
                                 </span>

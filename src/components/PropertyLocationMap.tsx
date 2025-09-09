@@ -23,7 +23,7 @@ const Marker = () => {
       style={{ cursor: 'pointer', fontSize: '2rem', position: 'relative' }}
     >
       <Image
-        src="/icons/Location-spot.svg"
+        src="/icons/logo2.svg"
         alt="property location"
         height={30}
         width={30}

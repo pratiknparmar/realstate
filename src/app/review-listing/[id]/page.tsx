@@ -344,7 +344,7 @@ export default function ShowListing() {
             icon: property.propertyType.includes("Shared Room in Apartment")
                 ? "/icons/handshake1a.svg"
                 : property.propertyType.includes("Basement")
-                    ? "/icons/home2a.svg"
+                    ? "/icons/smallBasement.svg"
                     : property.propertyType.includes("House")
                         ? "/icons/house.svg"
                         : property.propertyType.includes("room")

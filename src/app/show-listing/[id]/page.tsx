@@ -442,7 +442,7 @@ export default function ShowListing() {
             icon: property.propertyType.includes("Shared Room in Apartment")
                 ? "/icons/handshake1a.svg"
                 : property.propertyType.includes("Basement")
-                    ? "/icons/home2a.svg"
+                    ? "/icons/smallBasement.svg"
                     : property.propertyType.includes("House")
                         ? "/icons/house.svg"
                         : property.propertyType.includes("room")
@@ -801,7 +801,7 @@ export default function ShowListing() {
                                         alt={`${feature.name} icon`}
                                         width={12}
                                         height={12}
-                                        className='object-scale-down brightness-0 invert'
+                                        className='object-scale-down '
                                     />
                                     {feature.name}
                                 </span>
@@ -879,9 +879,9 @@ export default function ShowListing() {
                             }}
                         />
                     </div>
-                    <hr className="my-4" />
+                    {/* <hr className="my-4" /> */}
                     {/* Hosted By Section */}
-                    <div className="flex items-center space-x-3 text-[#2C3C4E]">
+                    <div className="flex items-center space-x-3 text-[#2C3C4E] py-2">
                         {/* Avatar Placeholder */}
                         {property.listedBy.profilePicture ? (
                             <Image
@@ -904,7 +904,7 @@ export default function ShowListing() {
                             <div className="text-xs">Listed on {listedOn}</div>
                         </div>
                     </div>
-                    <hr className="my-4" />
+                    {/* <hr className="my-4" /> */}
 
                     {/* Similar Listings Title */}
                     <div className="text-sm font-semibold text-center text-[#2C3C4E]">
@@ -917,7 +917,7 @@ export default function ShowListing() {
                             similarProperties.map((similarProperty) => (
                                 <div
                                     key={similarProperty._id}
-                                    className="flex-shrink-0 flex flex-row w-80 h-24 border rounded-md bg-white"
+                                    className="flex-shrink-0 flex flex-row w-80 h-24 rounded-[12px] overflow-hidden bg-white"
                                     onClick={() => window.location.href = `/show-listing/${similarProperty._id}`}
                                 >
                                     {/* Left side: Image */}

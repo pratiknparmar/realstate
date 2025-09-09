@@ -915,8 +915,8 @@ export default function ChatList() {
                               }
                               alt="Thumbnail"
                               width={40}
-                              height={40}
-                              className="rounded-full w-9 h-9 mr-3 flex-shrink-0"
+                                height={40}
+                                className="rounded-full h-10 w-10 mr-3 object-cover"
                             />
 
                             <div className="flex flex-col space-y-2 flex-1 min-w-0">

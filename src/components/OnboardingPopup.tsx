@@ -108,7 +108,7 @@ const OnBoardingPopup: React.FC = () => {
           {/* Apple */}
           <div className="flex flex-col items-center">
             <button className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition">
-              <Image src="/icons/applelogo.svg" alt="Apple" height={24} width={24} />
+              <Image src="/icons/apple-fill.svg" alt="Apple" height={24} width={24} />
             </button>
             <span className="text-sm text-[#2C3C4E] mt-1">Apple</span>
           </div>
@@ -178,27 +178,36 @@ const OnBoardingPopup: React.FC = () => {
         {/* Title */}
         <div className="mb-6 text-center">
           <h2 className="text-base font-medium mb-2 text-[#2C3C4E]">
-            Log in or sign up to continue:
+            Log in or sign up to continue
           </h2>
-          <p className="text-sm font-normal text-[rgba(44,60,78,0.80)]">
-            To send your message, please log in or <br /> create an account.
-          </p>
+          {/* <p className="text-sm font-normal text-[rgba(44,60,78,0.80)]">
+            To send your message
+          </p> */}
         </div>
 
         {/* Google Sign In Button */}
-        <button onClick={() => handleGoogleLogin()} className="w-full flex items-center justify-center space-x-2 rounded-full bg-[#1F1F21] text-white py-3 px-4 mb-8">
-          <span className="bg-white rounded-full p-1">
+        <button
+          onClick={() => handleGoogleLogin()}
+          className="relative w-full flex items-center justify-center rounded-full bg-[#1F1F21] text-white py-4 px-4 mb-8"
+        >
+          {/* Google Icon fixed to the left */}
+          <span className="absolute left-4 bg-white rounded-full p-1">
             <Image src={'/icons/googlelogo.svg'} alt="google Logo" height={24} width={24} />
           </span>
-          <span className="text-sm w-full font-semibold text-white">Continue with Google</span>
+
+          {/* Text stays centered */}
+          <p className="text-sm font-semibold text-white">
+            Continue with Google
+          </p>
         </button>
+
 
         {/* Other Login Options */}
         <div className="flex justify-center space-x-6 mb-8">
           {/* Apple */}
           <div className="flex flex-col items-center">
             <button className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition">
-              <Image src={'/icons/applelogo.svg'} alt="google Logo" height={24} width={24} />
+              <Image src={'/icons/apple-fill.svg'} alt="google Logo" height={24} width={24} />
             </button>
             <span className="text-sm text-[#2C3C4E] mt-1">Apple</span>
           </div>

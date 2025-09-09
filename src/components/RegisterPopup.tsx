@@ -183,7 +183,7 @@ const SignUpModal: React.FC = () => {
                         <div className="flex flex-col items-center space-y-1">
                             <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
                                 <Image
-                                    src="/icons/applelogo.svg"
+                                    src="/icons/apple-fill.svg"
                                     alt="Apple"
                                     width={24}
                                     height={24}
@@ -337,7 +337,7 @@ const SignUpModal: React.FC = () => {
                                         <div className="flex flex-col items-center space-y-1">
                                             <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
                                                 <Image
-                                                    src="/icons/applelogo.svg"
+                                                    src="/icons/apple-fill.svg"
                                                     alt="Apple"
                                                     width={24}
                                                     height={24}
