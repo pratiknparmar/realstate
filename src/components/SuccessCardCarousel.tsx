@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 interface SuccessCardCarouselProps {
     onClick?: () => void;
     images: string[];
-    address: string;
+    streetName: string;
     price: number;
     date: Date;
     propertyId?: string;
@@ -15,7 +15,7 @@ interface SuccessCardCarouselProps {
 export default function SuccessCardCarousel({
     onClick,
     images,
-    address,
+    streetName,
     price,
     date,
 }: SuccessCardCarouselProps) {
@@ -73,7 +73,7 @@ export default function SuccessCardCarousel({
             {/* Property Info */}
             <div className="py-5 px-4">
                 <div className="flex justify-between items-center">
-                    <h2 className="font-medium text-[#2C3C4E] text-sm">{address}</h2>
+                    <h2 className="font-medium text-[#2C3C4E] text-sm">{streetName}</h2>
                     <p className="font-medium text-[#2C3C4E] text-sm">
                         ${price}<span className="font-light text-xs">/month</span>
                     </p>

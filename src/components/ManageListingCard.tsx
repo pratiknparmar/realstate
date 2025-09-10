@@ -9,6 +9,7 @@ interface ManageLIstingCardProps {
     onEditListing?: () => void;
     images: string[];
     address: string;
+    streetName?:string;
     price: number;
     date: Date;
     isRented: boolean;
@@ -20,7 +21,7 @@ interface ManageLIstingCardProps {
 export default function ManageLIstingCard({
     onEditListing,
     images,
-    address,
+    streetName,
     price,
     date,
     isRented,
@@ -153,7 +154,7 @@ export default function ManageLIstingCard({
                 {/* Info */}
                 <div className="py-5 px-4">
                     <div className="flex justify-between items-center">
-                        <h2 className="font-medium text-[#2C3C4E] text-sm">{address}</h2>
+                        <h2 className="font-medium text-[#2C3C4E] text-sm">{streetName}</h2>
                         <p className="font-medium text-[#2C3C4E] text-sm">
                             ${price}<span className="font-light text-xs">/month</span>
                         </p>

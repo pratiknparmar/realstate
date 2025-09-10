@@ -147,6 +147,7 @@ export default function Page() {
     // Step 3 state
     const [location, setLocation] = useState("");
     const [intersection, setIntersection] = useState("");
+    const [streetName, setStreetName] = useState("")
 
     // Step 4 state
     const [bedrooms, setBedrooms] = useState("");
@@ -331,6 +332,7 @@ export default function Page() {
                 startDate: new Date(startDate).toISOString(),
                 leaseDuration: leaseDuration,
                 location: location,
+                streetName:streetName,
                 nearestIntersection: intersection,
                 numberOfBedrooms: Number(bedrooms),
                 numberOfBathrooms: Number(bathrooms),
@@ -473,6 +475,8 @@ export default function Page() {
                     {activeStep === 3 && (
                         <LocationSelector
                             setActiveStep={setActiveStep}
+                            streetName={streetName}
+                            setStreetName={setStreetName}
                             location={location}
                             setLocation={setLocation}
                             intersection={intersection}

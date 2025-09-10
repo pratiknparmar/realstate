@@ -24,6 +24,7 @@ interface PropertyType {
     monthlyPrice: number;
     _id: string;
     location: string;
+    streetName?:string,
     nearestIntersection?: string;
     numberOfBedrooms: number;
     numberOfBathrooms: number;
@@ -165,6 +166,7 @@ export default function ShowListing() {
                 startDate: property.startDate,
                 leaseDuration: property.leaseDuration,
                 location: property.location,
+                streetName:property.streetName,
                 nearestIntersection: property.nearestIntersection,
                 numberOfBedrooms: property.numberOfBedrooms,
                 numberOfBathrooms: property.numberOfBathrooms,
@@ -640,7 +642,7 @@ export default function ShowListing() {
                     <div className="px-4 pt-6 pb-4 bg-[#1F1F21] text-[#FFFFFF]">
                         {/* Address & Price */}
                         <div className="flex justify-between mb-2 items-center">
-                            <h2 className="font-semibold text-base">{property.location}</h2>
+                            <h2 className="font-semibold text-base">{property.streetName}</h2>
                             <p className="font-semibold text-base">${property.monthlyPrice}
                                 <span className='text-xs font-light'>/month</span>
                             </p>

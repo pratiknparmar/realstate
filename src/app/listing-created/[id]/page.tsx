@@ -22,6 +22,7 @@ interface PropertyType {
     _id: string;
     propertyType: string;
     monthlyPrice: number;
+    streetName:string,
     location: string;
     nearestIntersection?: string;
     numberOfBedrooms: number;
@@ -76,6 +77,7 @@ export default function ReviewListing() {
                 }
                 const result = await response.json();
                 if (result.success && result.data) {
+                    console.log(result.data)
                     setProperty(result.data as PropertyType);
                 } else {
                     throw new Error(result.message || 'Failed to fetch listing data');
@@ -118,6 +120,7 @@ export default function ReviewListing() {
                 startDate: property.startDate,
                 leaseDuration: property.leaseDuration,
                 location: property.location,
+                streetName:property.streetName,
                 nearestIntersection: property.nearestIntersection,
                 numberOfBedrooms: property.numberOfBedrooms,
                 numberOfBathrooms: property.numberOfBathrooms,
@@ -558,7 +561,7 @@ export default function ReviewListing() {
                 </div>
 
                 <div className="bg-[#FFF] rounded-t-3xl p-6 h-full flex flex-col">
-                    <SuccessCardCarousel address={property.location} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
+                    <SuccessCardCarousel streetName={property.streetName} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
 
                     <div className={`mt-8 ${inter.className}`}>
                         <h2 className="text-sm font-medium text-[#2C3C4E] mb-4">What&apos;s next?</h2>
@@ -618,7 +621,7 @@ export default function ReviewListing() {
                     </div>
 
                     <div className="rounded-t-xl px-6 h-full flex flex-col">
-                        <SuccessCardCarousel address={property.location} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
+                        <SuccessCardCarousel streetName={property.streetName} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
 
                         <div className={` mt-4 ${inter.className}`}>
                             <h2 className="text-sm font-medium text-[#2C3C4E] mb-4">What&apos;s next?</h2>

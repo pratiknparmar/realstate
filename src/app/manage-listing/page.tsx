@@ -9,6 +9,7 @@ import api from '@/lib/axios'
 interface Listing {
   _id: string
   location: string
+  streetName:string
   createdAt: string
   images: string[]
   monthlyPrice: number
@@ -91,6 +92,7 @@ export default function ManageListingPage() {
                 .map((listing) => (
                   <ManageLIstingCard
                     key={listing._id}
+                    streetName={listing.streetName}
                     address={listing.location}
                     date={new Date(listing.createdAt)}
                     images={listing.images}

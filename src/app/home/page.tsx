@@ -459,6 +459,7 @@ export default function Home() {
                                                             : ["https://i.pinimg.com/736x/c8/42/c8/c842c87b22e9b538c8b6fe5024029f46.jpg"]
                                                     }
                                                     address={property.location || "No address provided"}
+                                                    streetName = {property.streetName}
                                                     initialIsWishlisted={isWishlisted}
                                                     price={property.monthlyPrice || 0}
                                                     date={property.startDate ? new Date(property.startDate) : new Date()}

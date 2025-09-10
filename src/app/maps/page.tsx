@@ -22,6 +22,7 @@ interface PropertyType {
   propertyType: string;
   monthlyPrice: number;
   location: string;
+  streetName:string;
   numberOfBedrooms: number;
   numberOfBathrooms: number;
   coupleFriendly: boolean;
@@ -360,6 +361,7 @@ const PageContent = () => {
               return (
                 <PropertyCardCarousel
                   key={property._id}
+                  streetName={property.streetName}
                   propertyId={property._id}
                   images={property.images}
                   address={property.location}

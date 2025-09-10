@@ -2,10 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import usePlacesAutocomplete, { getGeocode, getLatLng } from "use-places-autocomplete";
+import usePlacesAutocomplete, { getGeocode } from "use-places-autocomplete";
 
 interface LocationSelectorProps {
   setActiveStep: (step: number) => void;
+  streetName: string;
+  setStreetName: (streetName: string) => void;
   location: string;
   setLocation: (location: string) => void;
   intersection: string;
@@ -18,10 +20,13 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   setLocation,
   intersection,
   setIntersection,
+  streetName,
+  setStreetName
 }) => {
   const locRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [disableNext, setDisableNext] = useState(true)
 
   // Load Google Maps Places API script once
   useEffect(() => {
@@ -66,17 +71,53 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [clearSuggestions]);
 
-  const handleSelect =
-    ({ description }: { description: string }) =>
-      () => {
-        setValue(description, false);
-        setLocation(description);
-        clearSuggestions();
-        getGeocode({ address: description }).then((results) => {
-          const { lat, lng } = getLatLng(results[0]);
-          console.log("Coordinates:", { lat, lng });
+  const handleStreetname = async (description: string) => {
+    try {
+      const results = await getGeocode({ address: description });
+      if (!results[0]) {
+        toast("Please enter a valid full address.", {
+          icon: (
+            <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full flex items-center justify-center">
+              <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+            </div>
+          ),
+          duration: 3000,
+          position: "bottom-right",
+          style: { background: "rgba(31,31,33,1)", color: "#fff" }
         });
-      };
+        return "";
+      }
+
+      const components = results[0].address_components;
+
+      const number =
+        components.find((c) => c.types.includes("street_number"))?.long_name || "";
+      const name =
+        components.find((c) => c.types.includes("route"))?.long_name || "";
+
+      if (!name || !number) {
+        toast.error("Please enter your full street address (e.g., 123 Main St).");
+        return "";
+      }
+
+      setDisableNext(false)
+      const streetName = number && name ? `${number}, ${name}` : number || name;
+      console.log(streetName)
+      setStreetName(streetName)
+    } catch (error) {
+      console.error("Error getting street name:", error);
+      return "";
+    }
+  };
+
+  const handleSelect = ({ description }: { description: string }) => async () => {
+    setValue(description, false);
+    setLocation(description);
+    clearSuggestions();
+    await handleStreetname(description);
+  };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
@@ -84,7 +125,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   };
 
   const handleContinue = () => {
-    if (!location.trim() && !intersection.trim()) {
+    if (!location.trim() && !intersection.trim() && !streetName) {
       toast("Please provide either your location or nearest intersection", {
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center justify-center flex">
@@ -110,6 +151,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       });
       return;
     }
+    if(!disableNext)
     setActiveStep(4);
   };
 

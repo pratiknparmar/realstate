@@ -28,6 +28,7 @@ interface PropertyType {
     propertyType: string;
     monthlyPrice: number;
     location: string;
+    streetName?:string;
     nearestIntersection?: string;
     numberOfBedrooms: number;
     numberOfBathrooms: number;
@@ -777,7 +778,7 @@ export default function ShowListing() {
                                     // Example action: navigate to a filtered search by location
                                     router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
                                 }}
-                            >{property.location}</h2>
+                            >{property.streetName}</h2>
                             <p className="font-semibold text-base">${property.monthlyPrice}
                                 <span className='text-xs font-light'>/month</span>
                             </p>
