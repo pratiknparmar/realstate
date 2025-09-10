@@ -53,6 +53,10 @@ const rentalPropertySchema = new Schema({
     required: [true, 'Location is required'],
     trim: true
   },
+    streetName: {
+    type: String,
+    trim: true
+  },
   nearestIntersection: {
     type: String,
     trim: true
