@@ -106,6 +106,7 @@ export default function PersonalDetails() {
             if (response.data.success) {
                 setShowDeleteAccountPopup(false)
                 localStorage.removeItem('token');
+                localStorage.removeItem('user');
                 toast("Profile deleted successfully!", {
                     icon: (
                         <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full items-center text-center justify-center flex">

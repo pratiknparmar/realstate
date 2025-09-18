@@ -368,7 +368,7 @@ export default function ChatList() {
     } catch (error) {
       console.error("Error fetching chats:", error);
       if (retryCount < 3) {
-        setTimeout(() => fetchChats(retryCount + 1), 2000);
+        setTimeout(() => fetchChats(retryCount + 1), 15000);
       }
     } finally {
       setLoading(false);
@@ -408,7 +408,7 @@ export default function ChatList() {
       if (selectedChat?._id) {
         fetchMessages(selectedChat._id);
       }
-    }, 1000);
+    }, 15000);
 
     return () => clearInterval(interval);
   }, [currentUserId, isFilterApplied, gender, languages, sortBy, chatFilter, roleFilter, selectedChat, searchQuery]);

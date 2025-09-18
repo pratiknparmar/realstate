@@ -70,6 +70,9 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const lastNotifiedTimesRef = useRef<Record<string, string>>({});
 
   const checkForNewMessages = async () => {
+    
+    if (!isAuthenticated) return;
+
     try {
       const response = await api.get("/api/chats", {
         headers: {
@@ -124,7 +127,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   useEffect(() => {
     checkForNewMessages(); // run on mount
-    const intervalId = setInterval(checkForNewMessages, 5000);
+    const intervalId = setInterval(checkForNewMessages, 15000);
     return () => clearInterval(intervalId);
   }, []);
 

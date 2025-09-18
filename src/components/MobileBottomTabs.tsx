@@ -4,55 +4,57 @@ import { Inter } from "next/font/google";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/axios";
 
 const inter = Inter({ subsets: ["latin"] });
 interface User {
-  _id: string;
-  fullName: string;
-  email?: string;
-  profilePicture?: string;
+    _id: string;
+    fullName: string;
+    email?: string;
+    profilePicture?: string;
 }
 
 interface Message {
-  _id: string;
-  sender: User;
-  receiver: User;
-  content: string;
-  image?: string;
-  time: Date;
+    _id: string;
+    sender: User;
+    receiver: User;
+    content: string;
+    image?: string;
+    time: Date;
 }
 
 interface RentalProperty {
-  _id: string;
-  listedBy: User;
-  propertyType: string;
-  location: string;
-  images: string[];
-  monthlyPrice: number;
+    _id: string;
+    listedBy: User;
+    propertyType: string;
+    location: string;
+    images: string[];
+    monthlyPrice: number;
 }
 
 interface Chat {
-  _id: string;
-  users: User[];
-  otherUsers: User[];
-  messages: Message[];
-  lastMessage: {
-    content: string;
-    sender: string | User;
-    time: Date;
-  };
-  rentalProperty?: RentalProperty;
-  unreadCount: number;
-  createdAt: string;
-  updatedAt: string;
-  starred?: boolean; // UI state property
-  isStarred?: boolean; // Backend property
+    _id: string;
+    users: User[];
+    otherUsers: User[];
+    messages: Message[];
+    lastMessage: {
+        content: string;
+        sender: string | User;
+        time: Date;
+    };
+    rentalProperty?: RentalProperty;
+    unreadCount: number;
+    createdAt: string;
+    updatedAt: string;
+    starred?: boolean; // UI state property
+    isStarred?: boolean; // Backend property
 }
 
 export default function MobileBottomTabs() {
     const router = useRouter();
     const pathname = usePathname();
+    const { isAuthenticated } = useAuth();
 
     const isActive = (path: string) => {
         return pathname === path;
@@ -89,12 +91,18 @@ export default function MobileBottomTabs() {
     };
 
     useEffect(() => {
+        if (!isAuthenticated) return;
+
         const intervalId = setInterval(() => {
             fetchChats();
         }, 15000);
 
+        // run immediately on mount (optional)
+        fetchChats();
+
         return () => clearInterval(intervalId);
-    }, []);
+    }, [isAuthenticated]);
+
 
     return (
         <div
@@ -160,12 +168,12 @@ export default function MobileBottomTabs() {
                     className="mb-2"
                 />
                 <div className="flex items-center gap-1">
-                                    {
-                    hasUnread && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#0A84FF]"></span>
-                    )
-                }
-                <span className={`text-white text-xs leading-[151.688%] ${isActive('/messages') ? "font-bold" : "font-light"}`}>Messages</span>
+                    {
+                        hasUnread && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#0A84FF]"></span>
+                        )
+                    }
+                    <span className={`text-white text-xs leading-[151.688%] ${isActive('/messages') ? "font-bold" : "font-light"}`}>Messages</span>
                 </div>
             </button>
 
