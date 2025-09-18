@@ -53,7 +53,7 @@ const DeleteListingModal: React.FC<DeleteListingModalProps> = ({
 
         {/* Trash Icon */}
         <div className="flex items-center justify-center mb-4 mt-6">
-          <Image src="/icons/trash.png" alt="Trash" width={140} height={140} />
+          <Image src="/icons/DeleteLisitng.svg" alt="Trash" width={140} height={140} />
         </div>
 
         {/* Heading */}
@@ -105,7 +105,7 @@ const DeleteListingModal: React.FC<DeleteListingModalProps> = ({
 
         {/* Trash Icon */}
         <div className="flex items-center justify-center mt-10 mb-6">
-          <Image src="/icons/trash.png" alt="Trash" width={134} height={134} />
+          <Image src="/icons/DeleteLisitng.svg" alt="Trash" width={134} height={134} />
         </div>
 
         {/* Heading */}

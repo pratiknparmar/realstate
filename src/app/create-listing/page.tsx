@@ -17,21 +17,21 @@ const steps = [
         title: "Tell us about your rental",
         description:
             "Share some basic details such as rental cost, location, and description.",
-        imgSrc: "/icons/bedroomcreatelisting.png",
+        imgSrc: "/icons/House_lisiting.svg",
         imgAlt: "bedroom image",
     },
     {
         step: "Step 2",
         title: "Make it stand out",
         description: "Click some beauty shots of your space and upload them.",
-        imgSrc: "/icons/plant.png",
-        imgAlt: "plant image",
+        imgSrc: "/icons/hat.svg",
+        imgAlt: "hat image",
     },
     {
         step: "Step 3",
         title: "Publish and make it live",
         description: "Review all your details and publish the listing.",
-        imgSrc: "/icons/mailbox.png",
+        imgSrc: "/icons/Publsih_Lisitng.svg",
         imgAlt: "mailbox image",
     },
 ];
