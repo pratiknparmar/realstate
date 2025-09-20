@@ -41,6 +41,12 @@ router.get(
   authController.getCurrentUser
 );
 
+router.delete(
+  '/delete-user',
+  authMiddleware,
+  authController.deleteUser
+)
+
 
 router.get(
   '/wishlist',
