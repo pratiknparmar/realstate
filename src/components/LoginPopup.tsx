@@ -384,9 +384,9 @@ const LoginModal: React.FC = () => {
         {/* Terms & Privacy */}
         <p className="mt-6 text-center text-xs text-gray-500">
           By continuing, you agree to our{" "}
-          <a href="#" className="underline">
+          <Link href="terms-and-conditions" className="underline">
             Terms of Service
-          </a>{" "}
+          </Link>{" "}
           and{" "}
           <Link href="/privacy-policy" className="underline text-blue-600 hover:text-blue-800">
             Privacy Policy
@@ -546,9 +546,9 @@ const LoginModal: React.FC = () => {
                 {/* Terms & Privacy */}
                 <p className="mt-2 text-center text-xs text-gray-500">
                   By continuing, you agree to our{" "}
-                  <a href="#" className="underline">
+                  <Link href="terms-and-conditions" className="underline">
                     Terms of Service
-                  </a>{" "}
+                  </Link>{" "}
                   and{" "}
                   <a href="#" className="underline">
                     Privacy Policy
