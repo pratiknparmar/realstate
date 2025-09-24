@@ -116,10 +116,10 @@ export default function HelpFeedback() {
                         <br />
                         Reach-out:{" "}
                         <a
-                            href="mailto:customerservice@fmr.ca"
+                            href="mailto:findmyrentals.ca@gmail.com"
                             className="text-[#0A84FF] underline"
                         >
-                            customerservice@fmr.ca
+                            findmyrentals.ca@gmail.com
                         </a>
                         <br />
                         We will try our best to get back to you as <br /> soon as possible.

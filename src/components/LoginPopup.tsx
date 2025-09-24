@@ -40,15 +40,15 @@ const LoginModal: React.FC = () => {
   const router = useRouter();
 
   // Handle close action
-const handleClose = () => {
-  // remove pending data
-  localStorage.removeItem("pendingMessage");
-  localStorage.removeItem("pendingPropertyId");
-  localStorage.removeItem("pendingReceiverId");
+  const handleClose = () => {
+    // remove pending data
+    localStorage.removeItem("pendingMessage");
+    localStorage.removeItem("pendingPropertyId");
+    localStorage.removeItem("pendingReceiverId");
 
-  // then close the popup
-  dispatch(closePopup("login"));
-};
+    // then close the popup
+    dispatch(closePopup("login"));
+  };
 
 
   // Handle opening signup modal
@@ -199,7 +199,7 @@ const handleClose = () => {
             } else {
               // For other pages, just redirect without token in URL
               if (redirectUrl === '/messages' || redirectUrl.startsWith('/messages')) {
-                  await handleCreateChat(response.data.token)
+                await handleCreateChat(response.data.token)
               }
               else
                 router.replace(redirectUrl);
@@ -388,9 +388,9 @@ const handleClose = () => {
             Terms of Service
           </a>{" "}
           and{" "}
-          <a href="#" className="underline">
+          <Link href="/privacy-policy" className="underline text-blue-600 hover:text-blue-800">
             Privacy Policy
-          </a>
+          </Link>
           .
         </p>
       </div>

@@ -648,7 +648,7 @@ export default function ChatList() {
           {/* Locked messages content */}
           <div className="flex-grow rounded-t-3xl flex bg-white flex-col items-center p-6">
             <div className="">
-              <Image alt="keylock" src={"/icons/message.svg"} height={20} width={200} className="" />
+              <Image alt="keylock" src={"/icons/message.svg"} height={15} width={130} className=" mb-5" />
             </div>
             <h3 className="text-xl font-semibold text-[#2C3C4E] mb-2">Log in to see messages</h3>
             <p className="text-[#2C3C4E] text-center font-light mb-8">

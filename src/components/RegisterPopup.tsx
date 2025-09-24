@@ -10,6 +10,7 @@ import { closePopup, selectIsPopupOpen } from "@/redux/slices/showPopups";
 import { RootState } from "@/redux/store/store";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
+import Link from "next/link";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -71,7 +72,7 @@ const SignUpModal: React.FC = () => {
                     router.push(`/home?token=${response.data.token}`);
                 }, 3000); // match the toast duration
             }
-        } 
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         catch (err: any) {
             const message =
@@ -223,9 +224,9 @@ const SignUpModal: React.FC = () => {
                         Terms of Service
                     </a>{" "}
                     and{" "}
-                    <a href="#" className="underline">
+                    <Link href="/privacy-policy" className="underline">
                         Privacy Policy
-                    </a>
+                    </Link>
                     .
                 </p>
             </div>

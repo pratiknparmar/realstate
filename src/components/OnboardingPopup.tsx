@@ -6,6 +6,7 @@ import { Inter, Knewave } from "next/font/google";
 import Image from "next/image";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
+import Link from "next/link";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -140,8 +141,9 @@ const OnBoardingPopup: React.FC = () => {
 
         {/* Terms & Privacy */}
         <p className="text-xs text-[#2C3C4E] font-light text-center mt-6">
-          By continuing in, you agree to our <a href="#" className="text-gray-500">Terms of Service</a> and <a href="#" className="text-gray-500">Privacy Policy</a>.
+          By continuing in, you agree to our <a href="#" className="text-gray-500">Terms of Service</a> and <Link href="/privacy-policy" className="text-gray-500">Privacy Policy</Link>.
         </p>
+        
       </div>
 
       {/* =======================
@@ -243,7 +245,7 @@ const OnBoardingPopup: React.FC = () => {
 
         {/* Terms & Privacy */}
         <p className="text-[10px] text-[#2C3C4E] font-light text-center mt-6">
-          By continuing in, you agree to our <a href="#" className="text-gray-500">Terms of Service</a> and <a href="#" className="text-gray-500">Privacy Policy</a>.
+          By continuing in, you agree to our <a href="#" className="text-gray-500">Terms of Service</a> and <Link href="privacy-policy" className="text-gray-500">Privacy Policy</Link>.
         </p>
       </div>
     </div>

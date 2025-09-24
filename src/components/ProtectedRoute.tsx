@@ -62,7 +62,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const dispatch = useDispatch();
 
   // Define public routes that don't require authentication
-  const publicRoutes = ['/home', '/show-listing', '/messages', '/profile', "/wishlist", "/reset-password", "/maps"];
+  const publicRoutes = ['/home', '/show-listing', '/messages', '/profile', "/wishlist", "/reset-password", "/maps","/terms-and-conditions","/privacy-policy"];
   const isPublicRoute = publicRoutes.some(route =>
     pathname === route || pathname.startsWith(`${route}/`)
   );
