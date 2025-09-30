@@ -34,6 +34,19 @@ router.get(
   authController.googleCallback
 );
 
+router.get(
+  '/facebook',
+  passport.authenticate('facebook', {
+    scope: ['email', 'public_profile'],
+    session: false
+  })
+);
+
+router.get(
+  '/facebook/callback',
+  authController.facebookCallback
+);
+
 // Get current user (protected route)
 router.get(
   '/get-details',

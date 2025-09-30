@@ -635,6 +635,39 @@ exports.googleCallback = (req, res, next) => {
   })(req, res, next);
 };
 
+// Add this function alongside your googleCallback function in authController.js
+
+// Facebook auth callback
+exports.facebookCallback = (req, res, next) => {
+  console.log('Facebook callback triggered');
+
+  passport.authenticate('facebook', { session: false }, (err, user) => {
+    console.log('Authentication result:', { error: err ? err.message : null, hasUser: !!user });
+
+    if (err) {
+      console.error('Facebook authentication error:', err);
+      return res.redirect(`${process.env.FRONTEND_URL}/login?error=server_error`);
+    }
+
+    if (!user) {
+      console.log('No user returned from Facebook authentication');
+      return res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);
+    }
+
+    try {
+      console.log('Generating token for Facebook user:', user.email);
+      const token = generateToken(user); // Use your existing token generator
+
+      const redirectUrl = `${process.env.FRONTEND_URL}/home?token=${token}`;
+      console.log('Redirecting to:', redirectUrl);
+      return res.redirect(redirectUrl);
+    } catch (tokenError) {
+      console.error('Token generation error:', tokenError);
+      return res.redirect(`${process.env.FRONTEND_URL}/login?error=token_generation`);
+    }
+  })(req, res, next);
+};
+
 
 // Get user profile by ID
 exports.getUserById = async (req, res) => {
