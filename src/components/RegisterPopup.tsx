@@ -102,6 +102,11 @@ const SignUpModal: React.FC = () => {
         }
     }
 
+    const handleFacebookLogin = () => {
+        // Simply redirect the user to the backend's authentication route
+        window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/auth/facebook`;
+    };
+
     return (
         <div
             className={`fixed inset-0 z-50 flex items-center justify-center ${inter.className}`}
@@ -193,7 +198,9 @@ const SignUpModal: React.FC = () => {
                             <span className="text-[#2C3C4E] text-[0.875rem]">Apple</span>
                         </div>
                         <div className="flex flex-col items-center space-y-1">
-                            <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
+                            <button
+                                onClick={handleFacebookLogin}
+                                className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
                                 <Image
                                     src="/icons/facebooklogo.svg"
                                     alt="Facebook"
@@ -347,7 +354,9 @@ const SignUpModal: React.FC = () => {
                                             <span className="text-[#2C3C4E] text-[0.875rem]">Apple</span>
                                         </div>
                                         <div className="flex flex-col items-center space-y-1">
-                                            <button className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
+                                            <button
+                                                onClick={handleFacebookLogin}
+                                                className="border border-[#E3E2E0] w-[3.813rem] h-[3rem] rounded-3xl flex items-center justify-center hover:opacity-80 transition">
                                                 <Image
                                                     src="/icons/facebooklogo.svg"
                                                     alt="Facebook"
