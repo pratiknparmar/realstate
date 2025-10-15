@@ -96,7 +96,7 @@ exports.createRental = async (req, res) => {
     // Add image URLs from Cloudinary (from the uploadImages middleware)
     if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
       console.log(`Adding ${req.cloudinaryImages.length} Cloudinary image URLs`);
-      rentalData.images = req.cloudinaryImages;
+      rentalData.images = [...(rentalData.images || []), ...req.cloudinaryImages];
     } else {
       console.log("No Cloudinary images found");
       rentalData.images = [];
@@ -173,8 +173,8 @@ exports.editRental = async (req, res) => {
 
     // Add Cloudinary images (optional update)
     if (req.cloudinaryImages && req.cloudinaryImages.length > 0) {
-      console.log(`Updating images with ${req.cloudinaryImages.length} Cloudinary URLs`);
-      rentalData.images = req.cloudinaryImages;
+      // MERGE existing images (from frontend) with new images (from middleware)
+      rentalData.images = [...(rentalData.images || []), ...req.cloudinaryImages];
     }
 
     // Find rental and ensure it belongs to the user
