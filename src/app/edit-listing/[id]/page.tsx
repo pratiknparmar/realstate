@@ -165,6 +165,7 @@ export default function Page() {
                 if (!response.ok) {
                     throw new Error('Failed to fetch listing data');
                 }
+                console.log(response)
                 const result = await response.json();
                 const data = result.data;
 

@@ -213,7 +213,10 @@ export default function ShowListing() {
 
                         // Append to FormData with field name 'images'
                         formData.append('images', file);
-                    } else if (!imageUrl.includes('cloudinary.com')) {
+                    } else if (imageUrl.includes('cloudinary.com')) {
+                        formData.append('images', imageUrl);
+                    }
+                     else if (!imageUrl.includes('cloudinary.com')) {
                         console.warn('Image URL format not supported:', imageUrl);
                     }
                 } catch (error) {
