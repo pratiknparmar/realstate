@@ -28,7 +28,8 @@ const uploadOnCloudinary = async (localFilePath) => {
         console.log(`File size: ${stats.size} bytes`);
 
         const response = await v2.uploader.upload(localFilePath, {
-            resource_type: "auto"
+            resource_type: "auto",
+            fetch_format: "auto"
         });
 
         console.log("Cloudinary upload successful:", response.secure_url);

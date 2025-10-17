@@ -21,20 +21,24 @@ const storage = multer.diskStorage({
 
 // ✅ Add this fileFilter function
 const fileFilter = (req, file, cb) => {
+
+    console.log("Multer received file with MIME type:", file.mimetype);
     
     // Define the allowed MIME types
     const allowedMimeTypes = [
         'image/jpeg',
         'image/png',
         'image/gif',
-        'image/svg+xml' // <-- The essential addition for SVGs
+        'image/svg+xml' ,
+        'image/heic',
+        'image/heif'  
     ];
 
     if (allowedMimeTypes.includes(file.mimetype)) {
         cb(null, true); // Accept the file
     } else {
         // Reject the file and provide a specific error
-        cb(new Error('Unsupported file type. Only JPG, PNG, GIF, and SVG are allowed.'), false);
+        cb(new Error('Unsupported file type. Only JPG, PNG, GIF, SVG and heif are allowed.'), false);
     }
 };
 

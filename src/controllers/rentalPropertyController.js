@@ -1,5 +1,6 @@
 const RentalProperty = require('../models/listingModal');
 const User = require('../models/userModal');
+const convert = require('heic-convert');
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
@@ -11,33 +12,50 @@ require("dotenv").config()
 
 exports.uploadImages = async (req, res, next) => {
   try {
-    console.log("Processing images middleware");
-    console.log("Request files:", req.files); // Shows all files
-
-    // Important: After multer.array('images'), the files are available directly in req.files
-    // Not inside req.files.images
     const imageFiles = req.files || [];
+    const imageUrls = [];
 
-    if (imageFiles.length === 0) {
-      console.log("No images to process");
-      return next();
+    // ① Collect URLs (if any sent in multipart/form-data)
+    if (req.body.images) {
+      if (Array.isArray(req.body.images)) {
+        imageUrls.push(...req.body.images.filter(url => url.startsWith('https://')));
+      } else if (typeof req.body.images === 'string' && req.body.images.startsWith('https://')) {
+        imageUrls.push(req.body.images);
+      }
     }
 
-    console.log(`Processing ${imageFiles.length} images`);
+    // ② Upload any new files from multer
+    const uploadPromises = imageFiles.map(async (file) => {
+      let filePathToUpload = file.path;
+      let finalFilePathToDelete = file.path;
 
-    // Upload each image to Cloudinary
-    const uploadPromises = imageFiles.map(file => uploadOnCloudinary(file.path));
-    const uploadResults = await Promise.all(uploadPromises);
+      if (file.mimetype === 'image/heic' || file.mimetype === 'image/heif') {
+        const inputBuffer = await fs.promises.readFile(file.path);
+        const outputBuffer = await convert({
+          buffer: inputBuffer,
+          format: 'JPEG',
+          quality: 0.8
+        });
 
-    // Filter out any failed uploads
-    const imageUrls = uploadResults
-      .filter(result => result !== null)
-      .map(result => result.secure_url);
+        const newFileName = `${path.basename(file.filename, path.extname(file.filename))}.jpeg`;
+        const newFilePath = path.join(path.dirname(file.path), newFileName);
 
-    console.log(`Successfully uploaded ${imageUrls.length} images to Cloudinary:`, imageUrls);
+        await fs.promises.writeFile(newFilePath, outputBuffer);
+        filePathToUpload = newFilePath;
+      }
 
-    // Attach the image URLs to the request for the next middleware
-    req.cloudinaryImages = imageUrls;
+      const result = await uploadOnCloudinary(filePathToUpload);
+      await fs.promises.unlink(finalFilePathToDelete).catch(() => { });
+      if (filePathToUpload !== finalFilePathToDelete)
+        await fs.promises.unlink(filePathToUpload).catch(() => { });
+
+      return result.secure_url;
+    });
+
+    const newUploads = await Promise.all(uploadPromises);
+
+    // ③ Combine both URLs and uploaded image links
+    req.cloudinaryImages = [...imageUrls, ...newUploads];
 
     next();
   } catch (error) {
@@ -49,6 +67,7 @@ exports.uploadImages = async (req, res, next) => {
     });
   }
 };
+
 // Middleware to handle file uploads
 
 
