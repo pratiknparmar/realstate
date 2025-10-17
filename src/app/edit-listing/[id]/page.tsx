@@ -13,6 +13,7 @@ import LocationSelector from "../step3";
 import PropertyFeatures from "../step4";
 import PropertyDescription from "../step5";
 import PropertyPhotos from "../step6";
+import heic2any from "heic2any";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -280,7 +281,7 @@ export default function Page() {
                 startDate: new Date(startDate).toISOString(),
                 leaseDuration: leaseDuration,
                 location: location,
-                streetName:streetName,
+                streetName: streetName,
                 nearestIntersection: intersection,
                 numberOfBedrooms: Number(bedrooms),
                 numberOfBathrooms: Number(bathrooms),
@@ -352,13 +353,41 @@ export default function Page() {
         setImages((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
+
         const file = e.target.files[0];
-        const fileUrl = URL.createObjectURL(file);
+        let fileForPreview: File = file;
+
+        // ✅ Convert HEIC/HEIF to JPEG
+        if (file.name.match(/\.(heic|heif)$/i)) {
+            try {
+                const convertedBlob = await heic2any({
+                    blob: file,
+                    toType: "image/jpeg",
+                    quality: 0.9,
+                });
+                fileForPreview = new File(
+                    [convertedBlob as Blob],
+                    file.name.replace(/\.(heic|heif)$/i, ".jpg"),
+                    { type: "image/jpeg" }
+                );
+            } catch (err) {
+                console.error("Error converting HEIC:", err);
+                return; // skip file if conversion fails
+            }
+        }
+
+        // ✅ Create object URL for preview
+        const fileUrl = URL.createObjectURL(fileForPreview);
+        console.log("urlFile", fileUrl);
+
         setImages((prev) => [...prev, fileUrl]);
+
+        // Reset input
         e.target.value = "";
     };
+
 
     // const totalSlots = images.length < 6 ? 6 : images.length + 1;
 

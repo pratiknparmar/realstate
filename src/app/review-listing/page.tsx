@@ -154,7 +154,7 @@ export default function ShowListing() {
                 return;
             }
 
-            localStorage.removeItem('pendingListing')
+            // localStorage.removeItem('pendingListing')
 
             // Create a FormData object for multipart form submission
             const formData = new FormData();
@@ -197,6 +197,7 @@ export default function ShowListing() {
 
                         // Create a File object from the blob
                         const file = new File([blob], fileName, { type: blob.type });
+                        console.log("blobFile",file)
 
                         // Append to FormData with field name 'images'
                         formData.append('images', file);

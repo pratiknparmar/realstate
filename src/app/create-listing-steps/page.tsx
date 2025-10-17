@@ -13,6 +13,7 @@ import LocationSelector from "./step3";
 import PropertyFeatures from "./step4";
 import PropertyDescription from "./step5";
 import PropertyPhotos from "./step6";
+import heic2any from "heic2any";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -332,7 +333,7 @@ export default function Page() {
                 startDate: new Date(startDate).toISOString(),
                 leaseDuration: leaseDuration,
                 location: location,
-                streetName:streetName,
+                streetName: streetName,
                 nearestIntersection: intersection,
                 numberOfBedrooms: Number(bedrooms),
                 numberOfBathrooms: Number(bathrooms),
@@ -404,21 +405,27 @@ export default function Page() {
         setImages((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (!e.target.files || e.target.files.length === 0) return;
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
 
         const selectedFiles = Array.from(e.target.files);
+        const newImages: { file: File; previewUrl: string }[] = [];
 
-        if (images.length + selectedFiles.length > 6) {
-            alert("You can only upload up to 6 images.");
-            e.target.value = "";
-            return;
+        for (const file of selectedFiles) {
+            if (file.name.match(/\.(heic|heif)$/i)) {
+                const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+                const convertedFile = new File([convertedBlob as Blob], file.name.replace(/\.(heic|heif)$/i, ".jpg"), {
+                    type: "image/jpeg",
+                });
+                newImages.push({ file: convertedFile, previewUrl: URL.createObjectURL(convertedFile) });
+            } else {
+                newImages.push({ file, previewUrl: URL.createObjectURL(file) });
+            }
         }
 
-        const newFileUrls = selectedFiles.map((file) => URL.createObjectURL(file));
-        setImages((prev) => [...prev, ...newFileUrls]);
-        e.target.value = "";
+        setImages((prev) => [...prev, ...newImages.map((img) => img.previewUrl)]);
     };
+
 
 
     // const totalSlots = images.length < 6 ? 6 : images.length + 1;
