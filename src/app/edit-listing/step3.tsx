@@ -57,6 +57,8 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     if (scriptLoaded && location !== value) {
       // 'true' tells the hook to fetch suggestions for this value
       setValue(location, true);
+      if(location)
+        handleStreetname(location)
     }
   }, [location, scriptLoaded, setValue, value]);
 
@@ -122,6 +124,8 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
     setLocation(e.target.value);
+    setDisableNext(true); 
+    setStreetName("");
   };
 
   const handleContinue = () => {
