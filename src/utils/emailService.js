@@ -89,7 +89,7 @@ const sendEmailNotification = async (
       // --- End Dynamic Content ---
 
       mailOptions = {
-        from: `"Find My Rentals" <${process.env.EMAIL_USER}>`,
+        from: `"FindMyRentals" <${process.env.EMAIL_USER}>`,
         to: recipientEmail,
         subject: subject, // Use dynamic subject
         text: `Hi ${recipientName}, ${senderName} responded to your inquiry about ${propertyLocation}. Message: "${preview}" View the message here: ${chatLink}`,
@@ -174,7 +174,7 @@ const sendEmailNotification = async (
       };
     } else {
       mailOptions = {
-        from: `"Find My Rentals" <${process.env.EMAIL_USER}>`,
+        from: `"FindMyRentals" <${process.env.EMAIL_USER}>`,
         to: recipientEmail,
         subject: `You've got a new message waiting from ${senderName}`,
         text: `Hi ${recipientName}, ${senderName} just reached out about one of your listings. Message: "${preview}" View the message here: ${chatLink}`,
