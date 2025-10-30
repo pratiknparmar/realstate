@@ -5,469 +5,655 @@ const mongoose = require("mongoose");
 const { sendEmailNotification } = require("../utils/emailService");
 
 // UPDATED: Define your frontend base URL for email deep linking
-const FRONTEND_BASE_URL = "http://localhost:3000/messages/";
+const FRONTEND_BASE_URL = "https://findmyrentals.ca/messages";
 
 // --- Get all chats for the current user ---
 exports.getChats = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const { gender, languages, sortBy } = req.query;
+  try {
+    const userId = req.user.id;
+    const { gender, languages, sortBy } = req.query;
 
-    let chats = await Chat.find({ users: userId })
-      .populate({
-        path: "users",
-        select: "fullName profilePicture email gender languages age", // Added age here just in case
-      })
-      .populate("rentalProperty", "propertyType location images monthlyPrice")
-      .populate("lastMessage.sender", "fullName")
-      .sort({ updatedAt: -1 });
+    let chats = await Chat.find({ users: userId })
+      .populate({
+        path: "users",
+        select: "fullName profilePicture email gender languages age", // Added age here just in case
+      })
+      .populate("rentalProperty", "propertyType location images monthlyPrice")
+      .populate("lastMessage.sender", "fullName")
+      .sort({ updatedAt: -1 });
 
-    let formattedChats = chats.map((chat) => {
-      const unreadInfo = chat.unreadMessages.find(
-        (um) => um.user.toString() === userId.toString()
-      );
-      const otherUsers = chat.users.filter(
-        (u) => u._id.toString() !== userId.toString()
-      );
-      const starredInfo = chat.starred.find(
-        (s) => s.user.toString() === userId.toString()
-      );
-      return {
-        _id: chat._id,
-        users: chat.users,
-        otherUsers,
-        lastMessage: chat.lastMessage,
-        rentalProperty: chat.rentalProperty,
-        updatedAt: chat.updatedAt,
-        createdAt: chat.createdAt,
-        unreadCount: unreadInfo ? unreadInfo.count : 0,
-        isStarred: starredInfo ? starredInfo.isStarred : false,
-      };
-    });
+    let formattedChats = chats.map((chat) => {
+      const unreadInfo = chat.unreadMessages.find(
+        (um) => um.user.toString() === userId.toString()
+      );
+      const otherUsers = chat.users.filter(
+        (u) => u._id.toString() !== userId.toString()
+      );
+      const starredInfo = chat.starred.find(
+        (s) => s.user.toString() === userId.toString()
+      );
+      return {
+        _id: chat._id,
+        users: chat.users,
+        otherUsers,
+        lastMessage: chat.lastMessage,
+        rentalProperty: chat.rentalProperty,
+        updatedAt: chat.updatedAt,
+        createdAt: chat.createdAt,
+        unreadCount: unreadInfo ? unreadInfo.count : 0,
+        isStarred: starredInfo ? starredInfo.isStarred : false,
+      };
+    }); // --- Filtering ---
 
-    // --- Filtering ---
-    if (gender && gender !== "any") {
-      formattedChats = formattedChats.filter((chat) =>
-        chat.otherUsers.some(
-          (u) => u.gender?.toLowerCase() === gender.toLowerCase()
-        )
-      );
-    }
+    if (gender && gender !== "any") {
+      formattedChats = formattedChats.filter((chat) =>
+        chat.otherUsers.some(
+          (u) => u.gender?.toLowerCase() === gender.toLowerCase()
+        )
+      );
+    }
 
-    if (languages && languages.length > 0) {
-      const languageList = Array.isArray(languages)
-        ? languages
-        : languages.split(",");
-      formattedChats = formattedChats.filter((chat) =>
-        chat.otherUsers.some((user) => {
-          if (!user.languages || !Array.isArray(user.languages)) return false;
-          const parsedLanguages = user.languages.flatMap((l) => {
-            try { return JSON.parse(l); } catch (err) { return l; }
-          });
-          return parsedLanguages.some((lang) => languageList.includes(lang));
-        })
-      );
-    }
+    if (languages && languages.length > 0) {
+      const languageList = Array.isArray(languages)
+        ? languages
+        : languages.split(",");
+      formattedChats = formattedChats.filter((chat) =>
+        chat.otherUsers.some((user) => {
+          if (!user.languages || !Array.isArray(user.languages)) return false;
+          const parsedLanguages = user.languages.flatMap((l) => {
+            try {
+              return JSON.parse(l);
+            } catch (err) {
+              return l;
+            }
+          });
+          return parsedLanguages.some((lang) => languageList.includes(lang));
+        })
+      );
+    } // --- Sorting ---
 
-    // --- Sorting ---
-    if (sortBy === "star") {
-      formattedChats.sort((a, b) => {
-        if (a.isStarred && !b.isStarred) return -1;
-        if (!a.isStarred && b.isStarred) return 1;
-        return 0;
-      });
-    }
+    if (sortBy === "star") {
+      formattedChats.sort((a, b) => {
+        if (a.isStarred && !b.isStarred) return -1;
+        if (!a.isStarred && b.isStarred) return 1;
+        return 0;
+      });
+    }
 
-    res.status(200).json({
-      success: true,
-      count: formattedChats.length,
-      data: formattedChats,
-    });
-  } catch (error) {
-    console.error("Error in getChats:", error);
-    res.status(500).json({ success: false, message: "Error fetching chats", error: error.message });
-  }
+    res.status(200).json({
+      success: true,
+      count: formattedChats.length,
+      data: formattedChats,
+    });
+  } catch (error) {
+    console.error("Error in getChats:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error fetching chats",
+      error: error.message,
+    });
+  }
 };
 
 // --- Star a chat ---
 exports.starChat = async (req, res) => {
-  try {
-    const { chatId } = req.params;
-    const userId = req.user._id;
-    const chat = await Chat.findById(chatId);
+  try {
+    const { chatId } = req.params;
+    const userId = req.user._id;
+    const chat = await Chat.findById(chatId);
 
-    if (!chat) return res.status(404).json({ message: "Chat not found" });
-    if (!chat.users.includes(userId)) return res.status(403).json({ message: "User not authorized" });
+    if (!chat) return res.status(404).json({ message: "Chat not found" });
+    if (!chat.users.includes(userId))
+      return res.status(403).json({ message: "User not authorized" });
 
-    const existingStarIndex = chat.starred.findIndex( (star) => star.user.toString() === userId.toString() );
+    const existingStarIndex = chat.starred.findIndex(
+      (star) => star.user.toString() === userId.toString()
+    );
 
-    if (existingStarIndex > -1) {
-      chat.starred[existingStarIndex].isStarred = !chat.starred[existingStarIndex].isStarred;
-    } else {
-      chat.starred.push({ user: userId, isStarred: true });
-    }
+    if (existingStarIndex > -1) {
+      chat.starred[existingStarIndex].isStarred =
+        !chat.starred[existingStarIndex].isStarred;
+    } else {
+      chat.starred.push({ user: userId, isStarred: true });
+    }
 
-    await chat.save();
-    return res.status(200).json({
-      success: true,
-      isStarred: existingStarIndex > -1 ? chat.starred[existingStarIndex].isStarred : true,
-    });
-  } catch (error) {
-    console.error("Error starring chat:", error);
-    return res.status(500).json({ message: "Server error", error: error.message });
-  }
+    await chat.save();
+    return res.status(200).json({
+      success: true,
+      isStarred:
+        existingStarIndex > -1
+          ? chat.starred[existingStarIndex].isStarred
+          : true,
+    });
+  } catch (error) {
+    console.error("Error starring chat:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
+  }
 };
 
 // --- Get a single chat ---
 exports.getChat = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const chatId = req.params.id;
+  try {
+    const userId = req.user.id;
+    const chatId = req.params.id;
 
-    if (!mongoose.Types.ObjectId.isValid(chatId)) {
-      return res.status(400).json({ success: false, message: "Invalid chat ID format" });
-    }
+    if (!mongoose.Types.ObjectId.isValid(chatId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid chat ID format" });
+    }
 
-    const chat = await Chat.findById(chatId)
-      .populate("users", "fullName email profilePicture age gender") // Added age/gender
-      .populate("messages.sender", "fullName profilePicture")
-      .populate("messages.receiver", "fullName")
-      .populate({
-        path: "rentalProperty",
-        select: "propertyType location images monthlyPrice listedBy",
-        populate: { path: "listedBy", select: "fullName email profilePicture" },
-      });
+    const chat = await Chat.findById(chatId)
+      .populate("users", "fullName email profilePicture age gender") // Added age/gender
+      .populate("messages.sender", "fullName profilePicture")
+      .populate("messages.receiver", "fullName")
+      .populate({
+        path: "rentalProperty",
+        select: "propertyType location images monthlyPrice listedBy",
+        populate: { path: "listedBy", select: "fullName email profilePicture" },
+      });
 
-    if (!chat) return res.status(404).json({ success: false, message: "Chat not found" });
-    if (!chat.users.some((u) => u._id.toString() === userId)) {
-      return res.status(403).json({ success: false, message: "Not authorized" });
-    }
+    if (!chat)
+      return res
+        .status(404)
+        .json({ success: false, message: "Chat not found" });
+    if (!chat.users.some((u) => u._id.toString() === userId)) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Not authorized" });
+    }
 
-    await chat.markAsRead(userId);
-    res.status(200).json({ success: true, data: chat });
-  } catch (error) {
-    console.error("Error fetching chat:", error);
-    res.status(500).json({ success: false, message: "Error fetching chat", error: error.message });
-  }
+    await chat.markAsRead(userId);
+    res.status(200).json({ success: true, data: chat });
+  } catch (error) {
+    console.error("Error fetching chat:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error fetching chat",
+      error: error.message,
+    });
+  }
 };
 
 // --- Start a new chat ---
 exports.startChat = async (req, res) => {
-  try {
-    const { receiverId, initialMessage, rentalPropertyId, image } = req.body;
-    const senderId = req.user.id;
+  try {
+    const { receiverId, initialMessage, rentalPropertyId, image } = req.body;
+    const senderId = req.user.id;
 
-    if (!mongoose.Types.ObjectId.isValid(receiverId)) {
-      return res.status(400).json({ success: false, message: "Invalid recipient ID" });
-    }
-    if (senderId === receiverId) {
-      return res.status(400).json({ success: false, message: "Cannot start chat with yourself" });
-    }
+    if (!mongoose.Types.ObjectId.isValid(receiverId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid recipient ID" });
+    }
+    if (senderId === receiverId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Cannot start chat with yourself" });
+    } // Fetch recipient (including required fields for email check)
 
-    // Fetch recipient (including required fields for email check)
-    const recipient = await User.findById(receiverId).select('email fullName MessagesNotifications');
-    if (!recipient) {
-      return res.status(404).json({ success: false, message: "Recipient not found" });
-    }
+    const recipient = await User.findById(receiverId).select(
+      "email fullName MessagesNotifications"
+    );
+    if (!recipient) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Recipient not found" });
+    } // CORRECTED: Fetch sender details including age, gender, profilePicture
 
-    // CORRECTED: Fetch sender details including age, gender, profilePicture
-    const sender = await User.findById(senderId).select('fullName age gender profilePicture');
-    const messageContent = initialMessage || (image ? 'Sent an image' : 'New chat started');
+    const sender = await User.findById(senderId).select(
+      "fullName age gender profilePicture"
+    );
+    const messageContent =
+      initialMessage || (image ? "Sent an image" : "New chat started"); // Construct sender profile object
 
-    // Construct sender profile object
     const senderProfile = {
-        fullName: sender.fullName,
-        age: sender.age,
-        gender: sender.gender,
-        profilePicture: sender.profilePicture
+      fullName: sender.fullName,
+      age: sender.age,
+      gender: sender.gender,
+      profilePicture: sender.profilePicture,
     };
 
-    if (rentalPropertyId && !mongoose.Types.ObjectId.isValid(rentalPropertyId)) {
-      return res.status(400).json({ success: false, message: "Invalid rental property ID" });
-    }
+    if (
+      rentalPropertyId &&
+      !mongoose.Types.ObjectId.isValid(rentalPropertyId)
+    ) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid rental property ID" });
+    }
 
-    let query = { users: { $all: [senderId, receiverId] } };
-    if (rentalPropertyId) {
-      query.rentalProperty = rentalPropertyId;
-    } else {
-      query.rentalProperty = { $exists: false };
-    }
+    let query = { users: { $all: [senderId, receiverId] } };
+    if (rentalPropertyId) {
+      query.rentalProperty = rentalPropertyId;
+    } else {
+      query.rentalProperty = { $exists: false };
+    }
 
-    let existingChat = await Chat.findOne(query);
+    let existingChat = await Chat.findOne(query);
 
-    if (existingChat) {
-      await existingChat.addMessage(senderId, receiverId, initialMessage, image);
+    if (existingChat) {
+      await existingChat.addMessage(
+        senderId,
+        receiverId,
+        initialMessage,
+        image
+      ); // EMAIL NOTIFICATION LOGIC (Existing Chat)
 
-      // EMAIL NOTIFICATION LOGIC (Existing Chat)
-      console.log(`Email Check (Existing): Recipient Email: ${recipient.email}`);
+      console.log(
+        `Email Check (Existing): Recipient Email: ${recipient.email}`
+      );
       console.log(`Email Check (Existing): Message Content: ${messageContent}`);
-      console.log(`Email Check (Existing): Notifications Enabled: ${recipient.MessagesNotifications}`);
-      console.log(`Final Condition Check (Existing): ${!!(recipient.email && messageContent && recipient.MessagesNotifications)}`);
+      console.log(
+        `Email Check (Existing): Notifications Enabled: ${recipient.MessagesNotifications}`
+      );
+      console.log(
+        `Final Condition Check (Existing): ${!!(
+          recipient.email &&
+          messageContent &&
+          recipient.MessagesNotifications
+        )}`
+      );
 
-      if (recipient.email && messageContent && recipient.MessagesNotifications) {
-        sendEmailNotification(
-          recipient.email,
-          recipient.fullName, // Pass recipient's name
-          senderProfile,      // Pass sender's profile object
-          `${FRONTEND_BASE_URL}${existingChat._id}`
-        );
-      }
+      if (
+        recipient.email &&
+        messageContent &&
+        recipient.MessagesNotifications
+      ) {
+        sendEmailNotification(
+          recipient.email,
+          recipient.fullName, // Pass recipient's name
+          senderProfile, // Pass sender's profile object
+          `${FRONTEND_BASE_URL}?chatId=${existingChat._id}`
+        );
+      }
 
-      const updatedChat = await Chat.findById(existingChat._id)
-        .populate("users", "fullName profilePicture age gender") // Added age/gender
-        .populate("messages.sender", "fullName")
-        .populate("messages.receiver", "fullName")
-        .populate("rentalProperty", "propertyType location images");
+      const updatedChat = await Chat.findById(existingChat._id)
+        .populate("users", "fullName profilePicture age gender") // Added age/gender
+        .populate("messages.sender", "fullName")
+        .populate("messages.receiver", "fullName")
+        .populate("rentalProperty", "propertyType location images");
 
-      return res.status(200).json({ success: true, message: "Message sent to existing chat", data: updatedChat });
-    }
+      return res.status(200).json({
+        success: true,
+        message: "Message sent to existing chat",
+        data: updatedChat,
+      });
+    } // Create a new chat if none exists
 
-    // Create a new chat if none exists
-    const newChat = new Chat({
-      users: [senderId, receiverId],
-      rentalProperty: rentalPropertyId || undefined,
-      messages: [{ sender: senderId, receiver: receiverId, content: initialMessage, image: image || undefined, time: new Date() }],
-      lastMessage: { content: initialMessage, sender: senderId, time: new Date() },
-      unreadMessages: [{ user: receiverId, count: 1 }],
-    });
-    await newChat.save();
+    const newChat = new Chat({
+      users: [senderId, receiverId],
+      rentalProperty: rentalPropertyId || undefined,
+      messages: [
+        {
+          sender: senderId,
+          receiver: receiverId,
+          content: initialMessage,
+          image: image || undefined,
+          time: new Date(),
+        },
+      ],
+      lastMessage: {
+        content: initialMessage,
+        sender: senderId,
+        time: new Date(),
+      },
+      unreadMessages: [{ user: receiverId, count: 1 }],
+    });
+    await newChat.save(); // EMAIL NOTIFICATION LOGIC (New Chat)
 
-    // EMAIL NOTIFICATION LOGIC (New Chat)
     console.log(`Email Check (New): Recipient Email: ${recipient.email}`);
     console.log(`Email Check (New): Message Content: ${messageContent}`);
-    console.log(`Email Check (New): Notifications Enabled: ${recipient.MessagesNotifications}`);
-    console.log(`Final Condition Check (New): ${!!(recipient.email && messageContent && recipient.MessagesNotifications)}`);
+    console.log(
+      `Email Check (New): Notifications Enabled: ${recipient.MessagesNotifications}`
+    );
+    console.log(
+      `Final Condition Check (New): ${!!(
+        recipient.email &&
+        messageContent &&
+        recipient.MessagesNotifications
+      )}`
+    );
 
-    if (recipient.email && messageContent && recipient.MessagesNotifications) {
-      sendEmailNotification(
-        recipient.email,
-        recipient.fullName, // Pass recipient's name
-        senderProfile,      // Pass sender's profile object
-        `${FRONTEND_BASE_URL}${newChat._id}`
-      );
-    }
+    if (recipient.email && messageContent && recipient.MessagesNotifications) {
+      sendEmailNotification(
+        recipient.email,
+        recipient.fullName, // Pass recipient's name
+        senderProfile, // Pass sender's profile object
+        `${FRONTEND_BASE_URL}${newChat._id}`
+      );
+    }
 
-    const populatedChat = await Chat.findById(newChat._id)
-      .populate("users", "fullName profilePicture age gender") // Added age/gender
-      .populate("messages.sender", "fullName")
-      .populate("messages.receiver", "fullName")
-      .populate("rentalProperty", "propertyType location images");
+    const populatedChat = await Chat.findById(newChat._id)
+      .populate("users", "fullName profilePicture age gender") // Added age/gender
+      .populate("messages.sender", "fullName")
+      .populate("messages.receiver", "fullName")
+      .populate("rentalProperty", "propertyType location images");
 
-    res.status(201).json({ success: true, message: "New chat started", data: populatedChat });
-  } catch (error) {
-    console.error("Error starting chat:", error);
-    res.status(500).json({ success: false, message: "Error starting chat", error: error.message });
-  }
+    res.status(201).json({
+      success: true,
+      message: "New chat started",
+      data: populatedChat,
+    });
+  } catch (error) {
+    console.error("Error starting chat:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error starting chat",
+      error: error.message,
+    });
+  }
 };
 
 // --- Send a message to an existing chat ---
 exports.sendMessage = async (req, res) => {
-  try {
-    console.log("Send message request received");
-    console.log("Request body:", req.body);
-    console.log("Request file:", req.file);
+  try {
+    console.log("Send message request received");
+    console.log("Request body:", req.body);
+    console.log("Request file:", req.file);
 
-    const { content } = req.body;
-    const chatId = req.params.id;
-    const senderId = req.user.id;
-    const messageContent = content || (req.file ? "Sent an image" : "Error: No content");
+    const { content } = req.body;
+    const chatId = req.params.id;
+    const senderId = req.user.id;
+    const messageContent =
+      content || (req.file ? "Sent an image" : "Error: No content");
 
-    if (!req.file && (!content || content.trim() === "")) {
-      return res.status(400).json({ success: false, message: "Message content or image is required" });
-    }
+    if (!req.file && (!content || content.trim() === "")) {
+      return res.status(400).json({
+        success: false,
+        message: "Message content or image is required",
+      });
+    } // --- MODIFICATION 1 --- // Populate the rentalProperty to get its location and landlord (listedBy)
 
-    const chat = await Chat.findById(chatId);
-    if (!chat) return res.status(404).json({ success: false, message: "Chat not found" });
-    if (!chat.users.includes(senderId)) return res.status(403).json({ success: false, message: "Not authorized" });
+    const chat = await Chat.findById(chatId).populate(
+      "rentalProperty",
+      "location listedBy"
+    );
+    if (!chat)
+      return res
+        .status(404)
+        .json({ success: false, message: "Chat not found" });
+    if (!chat.users.includes(senderId))
+      return res
+        .status(403)
+        .json({ success: false, message: "Not authorized" });
 
-    let receiverId;
-    if (chat.users.length < 2) return res.status(400).json({ success: false, message: "Chat needs two participants" });
-    receiverId = chat.users.find((userId) => userId && userId.toString() !== senderId.toString());
-    if (!receiverId) return res.status(400).json({ success: false, message: "Could not identify recipient" });
+    let receiverId;
+    if (chat.users.length < 2)
+      return res
+        .status(400)
+        .json({ success: false, message: "Chat needs two participants" });
+    receiverId = chat.users.find(
+      (userId) => userId && userId.toString() !== senderId.toString()
+    );
+    if (!receiverId)
+      return res
+        .status(400)
+        .json({ success: false, message: "Could not identify recipient" });
 
-    let imageUrl = null;
-    if (req.file) {
-      console.log("Processing image upload:", req.file.path);
-      try {
-        const uploadOnCloudinary = require("../utils/cloudinary");
-        const result = await uploadOnCloudinary(req.file.path);
-        if (result && result.secure_url) {
-          imageUrl = result.secure_url;
-          console.log("Image uploaded to Cloudinary:", imageUrl);
-        } else { console.log("Failed to upload image to Cloudinary"); }
-      } catch (uploadError) { console.error("Error uploading to Cloudinary:", uploadError); }
-    }
+    let imageUrl = null;
+    if (req.file) {
+      console.log("Processing image upload:", req.file.path);
+      try {
+        const uploadOnCloudinary = require("../utils/cloudinary");
+        const result = await uploadOnCloudinary(req.file.path);
+        if (result && result.secure_url) {
+          imageUrl = result.secure_url;
+          console.log("Image uploaded to Cloudinary:", imageUrl);
+        } else {
+          console.log("Failed to upload image to Cloudinary");
+        }
+      } catch (uploadError) {
+        console.error("Error uploading to Cloudinary:", uploadError);
+      }
+    } // Note: We get data *before* addMessage, as addMessage updates lastMessage // --- MODIFICATION 2: Define the new variables ---
 
-    await chat.addMessage(senderId, receiverId, content || "Image", imageUrl);
+    const isReply = !!chat.lastMessage;
+    const propertyLocation = chat.rentalProperty?.location || "N/A";
+    const isFromLandlord =
+      chat.rentalProperty &&
+      chat.rentalProperty.listedBy &&
+      chat.rentalProperty.listedBy.toString() === senderId.toString(); // --- End of new variables ---
+    await chat.addMessage(senderId, receiverId, content || "Image", imageUrl);
 
-    // CORRECTED: Fetch sender and receiver details including age, gender, profilePicture
-    const [sender, receiver] = await Promise.all([
-      User.findById(senderId).select('fullName age gender profilePicture'),
-      User.findById(receiverId).select('email fullName MessagesNotifications')
-    ]);
+    const [sender, receiver] = await Promise.all([
+      User.findById(senderId).select("fullName age gender profilePicture"),
+      User.findById(receiverId).select("email fullName MessagesNotifications"),
+    ]);
 
-    // Construct sender profile object
     const senderProfile = {
-        fullName: sender.fullName,
-        age: sender.age,
-        gender: sender.gender,
-        profilePicture: sender.profilePicture
+      fullName: sender.fullName,
+      age: sender.age,
+      gender: sender.gender,
+      profilePicture: sender.profilePicture,
     };
 
-    // EMAIL NOTIFICATION LOGIC (Reply)
-    console.log(`Email Check (Reply): Receiver Email: ${receiver.email}`);
-    console.log(`Email Check (Reply): Message Content: ${messageContent}`);
-    console.log(`Email Check (Reply): Notifications Enabled: ${receiver.MessagesNotifications}`);
-    console.log(`Final Condition Check (Reply): ${!!(receiver.email && messageContent && receiver.MessagesNotifications)}`);
+    console.log(`Email Check (Reply): Receiver Email: ${receiver.email}`); // ... (rest of your logs) ...
+    // --- ADD THIS DEBUG BLOCK ---
+    console.log("--- DEBUGGING EMAIL 'IF' CHECK ---");
+    console.log("1. Receiver Has Email:", !!receiver.email);
+    console.log("2. Has MessageContent:", !!messageContent);
+    console.log(
+      "3. Receiver Notifications Enabled:",
+      receiver.MessagesNotifications
+    );
+    console.log("--- END DEBUG ---");
+    // --- END OF DEBUG BLOCK ---
 
-    if (receiver.email && messageContent && receiver.MessagesNotifications) {
-      sendEmailNotification(
-        receiver.email,
-        receiver.fullName, // Pass recipient's name
-        senderProfile,     // Pass sender's profile object
-        `${FRONTEND_BASE_URL}${chatId}`
-      );
-    }
+    if (receiver.email && messageContent && receiver.MessagesNotifications) {
+      console.log(
+        `Notification Data: isReply(${isReply}), isFromLandlord(${isFromLandlord}), location(${propertyLocation})`
+      ); // --- MODIFICATION 3: Pass all 8 variables to the function ---
 
-    const updatedChat = await Chat.findById(chatId)
-      .populate("users", "fullName profilePicture age gender") // Added age/gender
-      .populate("messages.sender", "fullName")
-      .populate("messages.receiver", "fullName");
+      sendEmailNotification(
+        receiver.email,
+        receiver.fullName,
+        senderProfile,
+        `${FRONTEND_BASE_URL}${chatId}`,
+        isReply,
+        isFromLandlord,
+        propertyLocation,
+        messageContent // <-- THIS WAS THE MISSING PARAMETER
+      );
+    }
 
-    res.status(200).json({ success: true, message: "Message sent", data: updatedChat });
-  } catch (error) {
-    console.error("Error sending message:", error);
-    res.status(500).json({ success: false, message: "Error sending message", error: error.message });
-  }
+    const updatedChat = await Chat.findById(chatId)
+      .populate("users", "fullName profilePicture age gender")
+      .populate("messages.sender", "fullName")
+      .populate("messages.receiver", "fullName");
+
+    res
+      .status(200)
+      .json({ success: true, message: "Message sent", data: updatedChat });
+  } catch (error) {
+    console.error("Error sending message:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error sending message",
+      error: error.message,
+    });
+  }
 };
 
 // --- Mark chat as read ---
 exports.markAsRead = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const chatId = req.params.id;
-    const chat = await Chat.findById(chatId);
+  try {
+    const userId = req.user.id;
+    const chatId = req.params.id;
+    const chat = await Chat.findById(chatId);
 
-    if (!chat) return res.status(404).json({ success: false, message: "Chat not found" });
-    if (!chat.users.some((id) => id.toString() === userId.toString())) {
-      return res.status(403).json({ success: false, message: "Not authorized" });
-    }
+    if (!chat)
+      return res
+        .status(404)
+        .json({ success: false, message: "Chat not found" });
+    if (!chat.users.some((id) => id.toString() === userId.toString())) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Not authorized" });
+    }
 
-    await chat.markAsRead(userId);
-    res.status(200).json({ success: true, message: "Chat marked as read" });
-  } catch (error) {
-    console.error("Error marking chat as read:", error);
-    res.status(500).json({ success: false, message: "Error marking chat as read", error: error.message });
-  }
+    await chat.markAsRead(userId);
+    res.status(200).json({ success: true, message: "Chat marked as read" });
+  } catch (error) {
+    console.error("Error marking chat as read:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error marking chat as read",
+      error: error.message,
+    });
+  }
 };
 
 // --- Get chats by role ---
 exports.getChatsByRole = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const { role, gender, languages, sortBy } = req.query;
+  try {
+    const userId = req.user.id;
+    const { role, gender, languages, sortBy } = req.query;
 
-    if (!role || !["renter", "landlord"].includes(role)) {
-      return res.status(400).json({ success: false, message: "Invalid or missing role" });
-    }
+    if (!role || !["renter", "landlord"].includes(role)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid or missing role" });
+    }
 
-    const userProperties = await RentalProperty.find({ listedBy: userId }).select("_id");
-    const userPropertyIds = userProperties.map((p) => p._id.toString());
+    const userProperties = await RentalProperty.find({
+      listedBy: userId,
+    }).select("_id");
+    const userPropertyIds = userProperties.map((p) => p._id.toString());
 
-    let chats = await Chat.find({ users: userId })
-      .populate({ path: "users", select: "fullName profilePicture email gender languages age" }) // Added age
-      .populate("rentalProperty", "propertyType location images monthlyPrice")
-      .populate("lastMessage.sender", "fullName")
-      .sort({ updatedAt: -1 });
+    let chats = await Chat.find({ users: userId })
+      .populate({
+        path: "users",
+        select: "fullName profilePicture email gender languages age",
+      }) // Added age
+      .populate("rentalProperty", "propertyType location images monthlyPrice")
+      .populate("lastMessage.sender", "fullName")
+      .sort({ updatedAt: -1 });
 
-    chats = chats.filter((chat) => {
-      if (!chat.rentalProperty) return false;
-      const isUserListed = userPropertyIds.includes(chat.rentalProperty._id.toString());
-      return role === "landlord" ? isUserListed : !isUserListed;
-    });
+    chats = chats.filter((chat) => {
+      if (!chat.rentalProperty) return false;
+      const isUserListed = userPropertyIds.includes(
+        chat.rentalProperty._id.toString()
+      );
+      return role === "landlord" ? isUserListed : !isUserListed;
+    });
 
-    let formattedChats = chats.map((chat) => {
-      const unreadInfo = chat.unreadMessages.find( (um) => um.user.toString() === userId.toString() );
-      const otherUsers = chat.users.filter( (user) => user._id.toString() !== userId.toString() );
-      const starredInfo = chat.starred.find( (star) => star.user.toString() === userId.toString() );
-      const isStarred = starredInfo ? starredInfo.isStarred : false;
-      return { /* ... formatted chat object ... */ }; // (Same formatting as getChats)
-    });
+    let formattedChats = chats.map((chat) => {
+      const unreadInfo = chat.unreadMessages.find(
+        (um) => um.user.toString() === userId.toString()
+      );
+      const otherUsers = chat.users.filter(
+        (user) => user._id.toString() !== userId.toString()
+      );
+      const starredInfo = chat.starred.find(
+        (star) => star.user.toString() === userId.toString()
+      );
+      const isStarred = starredInfo ? starredInfo.isStarred : false;
+      return {
+        /* ... formatted chat object ... */
+      }; // (Same formatting as getChats)
+    }); // Apply filters (gender, languages) and sorting (sortBy) as in getChats...
 
-    // Apply filters (gender, languages) and sorting (sortBy) as in getChats...
-
-    return res.status(200).json({ success: true, data: formattedChats });
-  } catch (err) {
-    console.error("Error in getChatsByRole:", err);
-    return res.status(500).json({ success: false, message: "Server error" });
-  }
+    return res.status(200).json({ success: true, data: formattedChats });
+  } catch (err) {
+    console.error("Error in getChatsByRole:", err);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
 };
 
 // --- Get unread message count ---
 exports.getUnreadCount = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const chats = await Chat.find({ users: userId });
-    let totalUnread = 0;
-    chats.forEach((chat) => {
-      const unreadInfo = chat.unreadMessages.find((um) => um.user.toString() === userId.toString());
-      if (unreadInfo) { totalUnread += unreadInfo.count; }
-    });
-    res.status(200).json({ success: true, data: { unreadCount: totalUnread } });
-  } catch (error) {
-    console.error("Error getting unread count:", error);
-    res.status(500).json({ success: false, message: "Error getting unread count", error: error.message });
-  }
+  try {
+    const userId = req.user.id;
+    const chats = await Chat.find({ users: userId });
+    let totalUnread = 0;
+    chats.forEach((chat) => {
+      const unreadInfo = chat.unreadMessages.find(
+        (um) => um.user.toString() === userId.toString()
+      );
+      if (unreadInfo) {
+        totalUnread += unreadInfo.count;
+      }
+    });
+    res.status(200).json({ success: true, data: { unreadCount: totalUnread } });
+  } catch (error) {
+    console.error("Error getting unread count:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error getting unread count",
+      error: error.message,
+    });
+  }
 };
 
 // --- Search chats ---
 exports.searchChats = async (req, res) => {
-  try {
-    const { q, gender, languages, sortBy, role } = req.query;
-    const userId = req.user.id;
+  try {
+    const { q, gender, languages, sortBy, role } = req.query;
+    const userId = req.user.id;
 
-    if (!q || q.trim() === "") {
-      return res.status(400).json({ success: false, message: "Search query required" });
-    }
+    if (!q || q.trim() === "") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Search query required" });
+    } // Step 1: Get all chats where user is participant
 
-    // Step 1: Get all chats where user is participant
-    let chats = await Chat.find({ users: userId })
-      .populate({ path: "users", select: "fullName email profilePicture gender languages age" }) // Added age
-      .populate("rentalProperty", "propertyType location images monthlyPrice listedBy")
-      .populate({ path: "messages.sender messages.receiver", select: "fullName profilePicture" })
-      .populate("lastMessage.sender", "fullName")
-      .sort({ updatedAt: -1 });
+    let chats = await Chat.find({ users: userId })
+      .populate({
+        path: "users",
+        select: "fullName email profilePicture gender languages age",
+      }) // Added age
+      .populate(
+        "rentalProperty",
+        "propertyType location images monthlyPrice listedBy"
+      )
+      .populate({
+        path: "messages.sender messages.receiver",
+        select: "fullName profilePicture",
+      })
+      .populate("lastMessage.sender", "fullName")
+      .sort({ updatedAt: -1 }); // Step 2: Filter by search query
 
-    // Step 2: Filter by search query
-    const qLower = q.toLowerCase();
-    let filtered = chats.filter((chat) => {
-      const userMatch = chat.users.some((u) => u.fullName.toLowerCase().includes(qLower));
-      const propertyMatch = chat.rentalProperty?.location?.toLowerCase().includes(qLower) || chat.rentalProperty?.name?.toLowerCase().includes(qLower);
-      const lastMessageMatch = chat.lastMessage?.content?.toLowerCase().includes(qLower);
-      const messagesMatch = chat.messages.some((m) => m.content.toLowerCase().includes(qLower));
-      return userMatch || propertyMatch || lastMessageMatch || messagesMatch;
-    });
+    const qLower = q.toLowerCase();
+    let filtered = chats.filter((chat) => {
+      const userMatch = chat.users.some((u) =>
+        u.fullName.toLowerCase().includes(qLower)
+      );
+      const propertyMatch =
+        chat.rentalProperty?.location?.toLowerCase().includes(qLower) ||
+        chat.rentalProperty?.name?.toLowerCase().includes(qLower);
+      const lastMessageMatch = chat.lastMessage?.content
+        ?.toLowerCase()
+        .includes(qLower);
+      const messagesMatch = chat.messages.some((m) =>
+        m.content.toLowerCase().includes(qLower)
+      );
+      return userMatch || propertyMatch || lastMessageMatch || messagesMatch;
+    }); // Step 3: Format chats
 
-    // Step 3: Format chats
-    let formattedChats = filtered.map((chat) => { /* ... formatting logic as in getChats ... */ });
+    let formattedChats = filtered.map((chat) => {
+      /* ... formatting logic as in getChats ... */
+    }); // Steps 4-7: Apply role, gender, language filters and sorting logic as in getChats...
 
-    // Steps 4-7: Apply role, gender, language filters and sorting logic as in getChats...
-
-    res.json({ success: true, data: formattedChats });
-  } catch (err) {
-    console.error("Search error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
+    res.json({ success: true, data: formattedChats });
+  } catch (err) {
+    console.error("Search error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 };
 
 // --- Check if user has sent any message ---
 exports.hasSentMessage = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const hasMessage = await Chat.exists({ "messages.sender": userId });
-    res.status(200).json({ success: true, hasSentMessage: !!hasMessage });
-  } catch (error) {
-    console.error("Error checking if user has sent message:", error);
-    res.status(500).json({ success: false, message: "Server error", error: error.message });
-  }
+  try {
+    const userId = req.user.id;
+    const hasMessage = await Chat.exists({ "messages.sender": userId });
+    res.status(200).json({ success: true, hasSentMessage: !!hasMessage });
+  } catch (error) {
+    console.error("Error checking if user has sent message:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Server error", error: error.message });
+  }
 };
