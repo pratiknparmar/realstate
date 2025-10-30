@@ -164,7 +164,7 @@ const sendEmailNotification = async (
           </p>
           <p style="font-size:13px;color:#666;margin:0;">
             Not expecting this?
-            <a href="http://localhost:3000/settings" target="_blank" style="color:#007bff;text-decoration:underline;">Manage your notification settings</a>.
+            <a href="https://www.findmyrentals.ca/notifications" target="_blank" style="color:#007bff;text-decoration:underline;">Manage your notification settings</a>.
           </p>
         </td>
       </tr>
@@ -237,7 +237,7 @@ const sendEmailNotification = async (
                   </p>
                   <p style="font-size:13px;color:#666;margin:0;">
                     Not expecting this? 
-                    <a href="http://localhost:3000/settings" target="_blank" style="color:#007bff;text-decoration:underline;">
+                    <a href="https://www.findmyrentals.ca/notifications" target="_blank" style="color:#007bff;text-decoration:underline;">
                       Manage your notification settings
                     </a>
                   </p>
