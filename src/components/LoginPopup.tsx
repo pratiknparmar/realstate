@@ -20,6 +20,64 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+export interface User {
+    _id: string;
+    email: string;
+    fullName: string;
+    profilePicture: string;
+    wishlist: string[]; // Assuming IDs of wishlisted items
+    listingsCreated: string[]; // Assuming IDs of created listings
+    accountActivity: boolean;
+    listingActivity: boolean;
+    phoneNumber: number;
+    messages: boolean;
+    languages: string[];
+    gender: 'male' | 'female' | 'rather not say' | string;
+    role: 'user' | 'admin' | string;
+    isActive: boolean;
+    lastLogin: string; // ISO date string
+    createdAt: string; // ISO date string
+    updatedAt: string; // ISO date string
+    __v: number; // MongoDB version key
+    displayName: string;
+}
+
+interface Message {
+  _id: string;
+  sender: User;
+  receiver: User;
+  content: string;
+  image?: string;
+  time: Date;
+}
+
+interface RentalProperty {
+    _id: string;
+    listedBy: User;
+    propertyType: string;
+    location: string;
+    images: string[];
+    monthlyPrice: number;
+}
+
+interface Chat {
+  _id: string;
+  users: User[];
+  otherUsers: User[];
+  messages: Message[];
+  lastMessage: {
+    content: string;
+    sender: string | User;
+    time: Date;
+  };
+  rentalProperty: RentalProperty;
+  unreadCount: number;
+  createdAt: string;
+  updatedAt: string;
+  starred?: boolean; // UI state property
+  isStarred?: boolean; // Backend property
+}
+
 const LoginModal: React.FC = () => {
   const dispatch = useDispatch();
   const isOpen = useSelector((state: RootState) =>
@@ -96,13 +154,11 @@ const LoginModal: React.FC = () => {
 
       if (!receiverId || !parsedUser || !propertyId) {
         console.error("Missing receiver, user, or property info");
-        clearPendingMessage(); // Clear data even on error
         return;
       } // 1. 🚫 Prevent self-chat
 
       if (receiverId === parsedUser.id) {
         console.log("Receiver is the same as sender, not creating chat");
-        clearPendingMessage(); // Optionally redirect or show a message
         router.replace("/messages");
         return;
       } // 2. 🔍 Check for an existing chat
@@ -127,10 +183,10 @@ const LoginModal: React.FC = () => {
 
       if (chatData.success && Array.isArray(chatData.data)) {
         const existingChat = chatData.data.find(
-          (chat: any) =>
+          (chat: Chat) =>
             chat.rentalProperty &&
             chat.rentalProperty._id === propertyId &&
-            chat.otherUsers.some((user: any) => user._id === receiverId)
+            chat.otherUsers.some((user: User) => user._id === receiverId)
         );
 
         if (existingChat) {
@@ -140,7 +196,6 @@ const LoginModal: React.FC = () => {
 
       if (existingChatId) {
         console.log("Found existing chat, redirecting...");
-        clearPendingMessage();
         router.replace(`${returnUrl}?chatId=${existingChatId}`);
       } else {
         console.log("No existing chat found, creating new one...");

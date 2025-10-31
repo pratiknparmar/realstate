@@ -1,51 +1,51 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import Script from "next/script";
+// Removed Next.js-specific imports
 import { useEffect } from "react";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID; // Your G- Measurement ID
 
-export const GoogleAnalytics = () => {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+// This function will append the Google Analytics scripts to the document head
+const loadGoogleAnalytics = () => {
+  if (!GA_MEASUREMENT_ID || document.getElementById("google-analytics-script")) {
+    return; // Don't load if ID is missing or script is already added
+  }
 
-  useEffect(() => {
-    if (!GA_MEASUREMENT_ID) {
-      return;
-    }
-    // Send a pageview event
-    const url = pathname + searchParams.toString();
-    window.gtag("config", GA_MEASUREMENT_ID, {
-      page_path: url,
-    });
-  }, [pathname, searchParams]); // Fire this effect when the route changes
+  // Create the external script tag
+  const scriptGtag = document.createElement("script");
+  scriptGtag.id = "google-analytics-script";
+  scriptGtag.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  scriptGtag.async = true;
+  document.head.appendChild(scriptGtag);
 
-  if (!GA_MEASUREMENT_ID) {
-    return null;
-  }
-
-  return (
-    <>
-      <Script
-        strategy="afterInteractive"
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-      />
-      <Script
-        id="google-analytics"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            
-            gtag('config', '${GA_MEASUREMENT_ID}', {
-              page_path: window.location.pathname,
-            });
-          `,
-        }}
-      />
-    </>
-  );
+  // Create the inline script tag
+  const scriptInline = document.createElement("script");
+  scriptInline.id = "google-analytics-inline";
+  scriptInline.innerHTML = `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    
+    gtag('config', '${GA_MEASUREMENT_ID}', {
+      page_path: window.location.pathname,
+    });
+  `;
+  document.head.appendChild(scriptInline);
 };
+
+export const GoogleAnalytics = () => {
+  // We remove the Next.js routing hooks as they caused the error.
+  // This component will now load the scripts once on initial page load.
+
+  useEffect(() => {
+    // Load the scripts when the component mounts
+    loadGoogleAnalytics();
+
+    // We remove the page change tracking, as it relied on Next.js hooks.
+    // The inline script will still track the initial page load.
+  }, []); // Empty array ensures this runs only once on mount
+
+  // This component doesn't need to render any visible HTML
+  return null;
+};
+

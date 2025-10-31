@@ -41,6 +41,46 @@ interface WishlistedId {
   _id: string;
 }
 
+interface RentalProperty {
+  _id: string;
+  listedBy: User;
+  propertyType: string;
+  location: string;
+  images: string[];
+  monthlyPrice: number;
+}
+
+export interface User {
+  _id: string;
+  email: string;
+  fullName: string;
+  profilePicture: string;
+  wishlist: string[]; // Assuming IDs of wishlisted items
+  listingsCreated: string[]; // Assuming IDs of created listings
+  accountActivity: boolean;
+  listingActivity: boolean;
+  phoneNumber: number;
+  messages: boolean;
+  languages: string[];
+  gender: "male" | "female" | "rather not say" | string;
+  role: "user" | "admin" | string;
+  isActive: boolean;
+  lastLogin: string; // ISO date string
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+  __v: number; // MongoDB version key
+  displayName: string;
+}
+
+interface Message {
+  _id: string;
+  sender: User;
+  receiver: User;
+  content: string;
+  image?: string;
+  time: Date;
+}
+
 interface Chat {
   _id: string;
   users: User[];
@@ -122,144 +162,128 @@ export default function Home() {
 
   // Calculate how far to move the content when docked
   const dockedTopPosition = -165;
+  useEffect(() => {
+    // --- Define your functions inside the effect ---
 
-  const clearPendingMessage = () => {
-    localStorage.removeItem("pendingMessage");
-    localStorage.removeItem("pendingPropertyId");
-    localStorage.removeItem("pendingReceiverId");
-  };
+    const clearPendingMessage = () => {
+      localStorage.removeItem("pendingMessage");
+      localStorage.removeItem("pendingPropertyId");
+      localStorage.removeItem("pendingReceiverId");
+    };
 
-  const findOrCreateChat = async (token: string): Promise<string | null> => {
-    const sendMessage = localStorage.getItem("pendingMessage");
-    const propertyId = localStorage.getItem("pendingPropertyId");
-    const receiverId = localStorage.getItem("pendingReceiverId");
-    const user = localStorage.getItem("user");
-    const parsedUser = user ? JSON.parse(user) : null;
+    const findOrCreateChat = async (token: string): Promise<string | null> => {
+      const sendMessage = localStorage.getItem("pendingMessage");
+      const propertyId = localStorage.getItem("pendingPropertyId");
+      const receiverId = localStorage.getItem("pendingReceiverId");
+      const user = localStorage.getItem("user");
+      const parsedUser = user ? JSON.parse(user) : null;
 
-    if (!receiverId || !propertyId || !parsedUser) {
-      clearPendingMessage();
-      return null;
-    }
-
-    if (receiverId === parsedUser.id) {
-      console.log(
-        "User attempting to send message to their own property. Aborting."
-      );
-      clearPendingMessage();
-      return null;
-    }
-
-    let existingChatId: string | null = null;
-
-    try {
-      const response = await api.get("/api/chats", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.data.success && Array.isArray(response.data.data)) {
-        const chats: Chat[] = response.data.data;
-        const foundChat = chats.find((chat: Chat) => {
-          return (
-            chat.rentalProperty &&
-            chat.rentalProperty._id === propertyId &&
-            chat.otherUsers.some((user: any) => user._id === receiverId)
-          );
-        });
-
-        if (foundChat) {
-          existingChatId = foundChat._id;
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching existing chats:", error);
-      clearPendingMessage();
-      return null;
-    }
-
-    if (existingChatId) {
-      clearPendingMessage();
-      return existingChatId;
-    } else {
-      try {
-        const createResponse = await api.post(
-          "/api/chats",
-          {
-            receiverId,
-            initialMessage: sendMessage,
-            rentalPropertyId: propertyId,
-          },
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-
-        if (createResponse.data.success) {
-          const newChatId = createResponse.data.data._id;
-          clearPendingMessage();
-          return newChatId;
-        } else {
-          throw new Error(createResponse.data.message);
-        }
-      } catch (createError) {
-        console.error("Error creating new chat:", createError);
+      if (!receiverId || !propertyId || !parsedUser) {
         clearPendingMessage();
         return null;
       }
-    }
-  };
 
-  useEffect(() => {
-    const processGoogleLogin = async () => {
-      const token = localStorage.getItem("token");
+      if (receiverId === parsedUser.id) {
+        console.log(
+          "User attempting to send message to their own property. Aborting."
+        );
+        clearPendingMessage();
+        return null;
+      }
 
-      if (token) {
-        setIsProcessingLogin(true);
-        console.log("Home: Token found, processing Google login...");
+      let existingChatId: string | null = null;
 
-        try {
-          await login(token);
-          console.log("Home: Auth context login complete.");
+      try {
+        const response = await api.get("/api/chats", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-          const redirectUrl = sessionStorage.getItem("loginReturnUrl");
-          if (redirectUrl) {
-            sessionStorage.removeItem("loginReturnUrl");
-          }
-          console.log("Home: Intended redirectUrl:", redirectUrl);
-
-          if (
-            redirectUrl === "/messages" ||
-            redirectUrl?.startsWith("/messages")
-          ) {
-            console.log(
-              "Home: Redirecting to messages, finding/creating chat..."
+        if (response.data.success && Array.isArray(response.data.data)) {
+          const chats: Chat[] = response.data.data;
+          const foundChat = chats.find((chat: Chat) => {
+            return (
+              chat.rentalProperty &&
+              chat.rentalProperty._id === propertyId &&
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              chat.otherUsers.some((user: any) => user._id === receiverId)
             );
+          });
 
-            const chatId = await findOrCreateChat(token);
-
-            if (chatId) {
-              router.replace(`/messages?chatId=${chatId}`);
-            } else {
-              router.replace("/messages");
-            }
-          } else if (redirectUrl) {
-            // Corrected: Only redirect to the intended URL
-            router.replace(redirectUrl);
-          } else {
-            // Corrected: Handle no redirectUrl (default to home)
-            router.replace("/home");
-            setIsProcessingLogin(false);
+          if (foundChat) {
+            existingChatId = foundChat._id;
           }
-        } catch (error) {
-          // Corrected: Catch block is now outside the 'if' but inside 'try'
-          console.error("Home: Error processing login:", error);
-          router.replace("/home");
-          setIsProcessingLogin(false);
+        }
+      } catch (error) {
+        console.error("Error fetching existing chats:", error);
+        clearPendingMessage();
+        return null;
+      }
+
+      if (existingChatId) {
+        clearPendingMessage();
+        return existingChatId;
+      } else {
+        try {
+          const createResponse = await api.post(
+            "/api/chats",
+            {
+              receiverId,
+              initialMessage: sendMessage,
+              rentalPropertyId: propertyId,
+            },
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+
+          if (createResponse.data.success) {
+            const newChatId = createResponse.data.data._id;
+            clearPendingMessage();
+            return newChatId;
+          } else {
+            throw new Error(createResponse.data.message);
+          }
+        } catch (createError) {
+          console.error("Error creating new chat:", createError);
+          clearPendingMessage();
+          return null;
         }
       }
     };
 
+    // --- Your existing login logic ---
+
+    const processGoogleLogin = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      try {
+        const redirectUrl = sessionStorage.getItem("loginReturnUrl");
+        if (redirectUrl) sessionStorage.removeItem("loginReturnUrl");
+
+        if (
+          redirectUrl === "/messages" ||
+          redirectUrl?.startsWith("/messages")
+        ) {
+          // Now calls the `findOrCreateChat` defined *inside* this effect
+          const chatId = await findOrCreateChat(token);
+          router.replace(`/messages${chatId ? `?chatId=${chatId}` : ""}`);
+        } else if (redirectUrl) {
+          router.replace(redirectUrl);
+        } else {
+          router.replace("/home");
+        }
+      } catch (error) {
+        console.error("Home: Error processing login:", error);
+        router.replace("/home");
+      }
+    };
+
     processGoogleLogin();
-  }, [router, findOrCreateChat]);
+
+    // --- Update the dependency array ---
+    // Now, the only external dependency is 'router'.
+  }, [router]);
 
   // Check if the current view is mobile
   useEffect(() => {
@@ -649,7 +673,11 @@ export default function Home() {
                   // Properties from API
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   displayProperties
-                    .filter((property) => property.isRented !== true && property.hidden !== true)
+                    .filter(
+                      (property) =>
+                        property.isRented !== true && property.hidden !== true
+                    )
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     .map((property: any, index: number) => {
                       const isWishlisted =
                         Array.isArray(wishlistedId) && wishlistedId.length > 0

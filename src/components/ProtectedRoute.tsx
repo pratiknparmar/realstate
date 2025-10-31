@@ -33,6 +33,15 @@ interface RentalProperty {
   monthlyPrice: number;
 }
 
+interface RentalProperty {
+  _id: string;
+  listedBy: User;
+  propertyType: string;
+  location: string;
+  images: string[];
+  monthlyPrice: number;
+}
+
 interface Chat {
   _id: string;
   users: User[];
