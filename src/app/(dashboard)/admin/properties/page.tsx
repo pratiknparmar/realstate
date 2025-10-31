@@ -20,9 +20,11 @@ interface Property {
   startDate: string;
   leaseDuration: string;
   location: string;
+  streetName:string;
   nearestIntersection: string;
   numberOfBedrooms: number;
   numberOfBathrooms: number;
+  hidden:boolean;
   coupleFriendly: boolean;
   amenities: string[];
   description: string[];
