@@ -179,78 +179,80 @@ const sendEmailNotification = async (
         subject: `You've got a new message waiting from ${senderName}`,
         text: `Hi ${recipientName}, ${senderName} just reached out about one of your listings. Message: "${preview}" View the message here: ${chatLink}`,
         html: `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-      <title>New message from ${senderName}</title>
-    </head>
-    <body style="margin:0;padding:0;background-color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-        <tr>
-          <td align="center" style="padding:24px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;background:#fff;">
-              
-              <!-- Header -->
-              <tr>
-                <td align="center" style="padding:28px 0 20px 0;">
-                  <img src="${LOGO_URL}" alt="FindMyRentals" style="width:56px;height:auto;margin-bottom:8px;" />
-                  <div style="font-size:15px;font-weight:600;color:#0078ff;">Findmyrentals</div>
-                </td>
-              </tr>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>New message from ${senderName}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f9f9f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tr>
+      <td align="center" style="padding:24px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#fff;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;">
+          
+          <!-- Header -->
+          <tr>
+            <td align="center" style="padding:28px 0 20px 0;">
+              <img src="${LOGO_URL}" alt="FindMyRentals" style="width:56px;height:auto;margin-bottom:8px;" />
+              <div style="font-size:15px;font-weight:600;color:#0078ff;">FindMyRentals</div>
+            </td>
+          </tr>
 
-              <!-- Body -->
-              <tr>
-                <td style="padding:10px 40px 36px 40px;">
-                  <h2 style="font-size:20px;font-weight:600;color:#111;margin:0 0 24px 0;text-align:center;">
-                    Good news, you’ve got a new message!
-                  </h2>
+          <!-- Divider -->
+          <tr><td style="border-top:1px solid #e0e0e0;"></td></tr>
 
-                  <p style="font-size:16px;color:#333;margin:0 0 4px 0;">Hi ${recipientName},</p>
-                  <p style="font-size:16px;color:#333;margin:0 0 28px 0;">
-                    <strong>${senderName}</strong> just reached out about one of your listings on FindMyRentals.
-                  </p>
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px 40px;text-align:left;">
+              <h2 style="font-size:20px;font-weight:600;color:#111;margin:0 0 24px 0;text-align:center;">
+                Good news — you’ve got a new message!
+              </h2>
 
-                  <!-- Message Bubble -->
-                  <div style="display:flex;align-items:center;gap:10px;border-radius:14px;padding:14px 18px;margin-bottom:32px;border:1px solid #eee;">
-                   <div style="width:38px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;">
-                    <img src="https://res.cloudinary.com/dzmnqr025/image/upload/v1761816419/personaldetailplaceholder_z03caf.png" alt="Profile" style="width:56px;height:auto;" />
-                    </div>
-                  <p style="font-size:16px;color:#333;margin-left:20px">${preview}</p>
-                </div>
-                  </div>
+              <p style="font-size:16px;color:#333;margin:0 0 4px 0;">Hi ${recipientName},</p>
+              <p style="font-size:16px;color:#333;margin:0 0 24px 0;">
+                <strong>${senderName}</strong> just reached out about one of your listings on FindMyRentals.
+              </p>
 
-                  <!-- Button -->
-                  <a href="${chatLink}" target="_blank" style="display:block;width:100%;text-align:center;background:#000;color:#fff;text-decoration:none;font-size:16px;font-weight:600;border-radius:24px;padding:14px 0;">
-                    View Message
-                  </a>
-                </td>
-              </tr>
+              <!-- Message Preview -->
+              <div style="display:flex;align-items:center;gap:12px;border:1px solid #eee;border-radius:10px;padding:14px 18px;margin-bottom:24px;">
+                <img src="https://res.cloudinary.com/dzmnqr025/image/upload/v1761816419/personaldetailplaceholder_z03caf.png" alt="Profile" style="width:48px;height:auto;border-radius:50%;" />
+                <p style="font-size:16px;color:#333;margin:0;">${preview}</p>
+              </div>
 
-              <!-- Footer -->
-              <tr>
-                <td style="background:#f9f9f9;padding:24px 40px;border-top:1px solid #e0e0e0;text-align:left;">
-                  <p style="font-size:13px;color:#666;margin:0 0 8px 0;">
-                    <strong style="color:#444;">Why you're getting this email:</strong><br />
-                    You're receiving this notification because you're part of the Find My Rentals community. Your conversations are private and secure.
-                  </p>
-                  <p style="font-size:13px;color:#666;margin:0;">
-                    Not expecting this? 
-                    <a href="https://www.findmyrentals.ca/notifications" target="_blank" style="color:#007bff;text-decoration:underline;">
-                      Manage your notification settings
-                    </a>
-                  </p>
-                </td>
-              </tr>
+              <!-- Button -->
+              <div style="text-align:center;">
+                <a href="${chatLink}" target="_blank" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:16px;font-weight:600;width:80%">
+                  View Message
+                </a>
+              </div>
+            </td>
+          </tr>
 
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
-    `,
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f9f9f9;padding:24px 40px;border-top:1px solid #e0e0e0;text-align:left;">
+              <p style="font-size:13px;color:#666;margin:0 0 8px 0;">
+                <strong style="color:#444;">Why you're getting this email:</strong><br />
+                You're receiving this notification because you're part of the FindMyRentals community. Your conversations are private and secure.
+              </p>
+              <p style="font-size:13px;color:#666;margin:0;">
+                Not expecting this?
+                <a href="https://www.findmyrentals.ca/notifications" target="_blank" style="color:#007bff;text-decoration:underline;">
+                  Manage your notification settings
+                </a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`,
       };
     }
 

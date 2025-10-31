@@ -232,57 +232,6 @@ exports.startChat = async (req, res) => {
       query.rentalProperty = { $exists: false };
     }
 
-    let existingChat = await Chat.findOne(query);
-
-    if (existingChat) {
-      await existingChat.addMessage(
-        senderId,
-        receiverId,
-        initialMessage,
-        image
-      ); // EMAIL NOTIFICATION LOGIC (Existing Chat)
-
-      console.log(
-        `Email Check (Existing): Recipient Email: ${recipient.email}`
-      );
-      console.log(`Email Check (Existing): Message Content: ${messageContent}`);
-      console.log(
-        `Email Check (Existing): Notifications Enabled: ${recipient.MessagesNotifications}`
-      );
-      console.log(
-        `Final Condition Check (Existing): ${!!(
-          recipient.email &&
-          messageContent &&
-          recipient.MessagesNotifications
-        )}`
-      );
-
-      if (
-        recipient.email &&
-        messageContent &&
-        recipient.MessagesNotifications
-      ) {
-        sendEmailNotification(
-          recipient.email,
-          recipient.fullName, // Pass recipient's name
-          senderProfile, // Pass sender's profile object
-          `${FRONTEND_BASE_URL}?chatId=${existingChat._id}`
-        );
-      }
-
-      const updatedChat = await Chat.findById(existingChat._id)
-        .populate("users", "fullName profilePicture age gender") // Added age/gender
-        .populate("messages.sender", "fullName")
-        .populate("messages.receiver", "fullName")
-        .populate("rentalProperty", "propertyType location images");
-
-      return res.status(200).json({
-        success: true,
-        message: "Message sent to existing chat",
-        data: updatedChat,
-      });
-    } // Create a new chat if none exists
-
     const newChat = new Chat({
       users: [senderId, receiverId],
       rentalProperty: rentalPropertyId || undefined,
@@ -317,12 +266,19 @@ exports.startChat = async (req, res) => {
       )}`
     );
 
+    const isReply = null;
+    const isFromLandlord = false;
+
     if (recipient.email && messageContent && recipient.MessagesNotifications) {
       sendEmailNotification(
         recipient.email,
         recipient.fullName, // Pass recipient's name
         senderProfile, // Pass sender's profile object
-        `${FRONTEND_BASE_URL}${newChat._id}`
+        `${FRONTEND_BASE_URL}${newChat._id}`,
+        isReply,
+        isFromLandlord,
+        null,
+        messageContent,
       );
     }
 
