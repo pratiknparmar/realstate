@@ -23,6 +23,9 @@ const OnBoardingPopup: React.FC = () => {
   const isOpen = useSelector((state: RootState) => selectIsPopupOpen(state, 'onboarding'));
 
   const handleClose = () => {
+    localStorage.removeItem("pendingMessage");
+    localStorage.removeItem("pendingPropertyId");
+    localStorage.removeItem("pendingReceiverId");
     dispatch(closePopup('onboarding'));
   };
 
@@ -167,7 +170,7 @@ const OnBoardingPopup: React.FC = () => {
         </div>
 
         <div className="absolute top-7 left-7">
-          <button onClick={handleClose} aria-label="Close" className="text-gray-500 hover:text-gray-800">
+          <button aria-label="Close" className="text-gray-500 hover:text-gray-800">
             <Image src={'/icons/Shining.svg'} alt="close" height={28} width={28} />
           </button>
         </div>

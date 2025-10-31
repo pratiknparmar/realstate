@@ -76,14 +76,14 @@ export default function ShowListing() {
     const dispatch = useDispatch();
     const router = useRouter();
 
-    const [property, setProperty] = useState<PropertyType | null>(null);
+    const [property, setProperty] = useState < PropertyType | null > (null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [sendMessage, setSendMessage] = useState<string>("Hello, is this available?");
+    const [error, setError] = useState < string | null > (null);
+    const [sendMessage, setSendMessage] = useState < string > ("Hello, is this available?");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [similarProperties, setSimilarProperties] = useState<any[]>([]);
+    const [similarProperties, setSimilarProperties] = useState < any[] > ([]);
     console.log(similarProperties);
-    const [isPreview, setIsPreview] = useState<boolean>(false);
+    const [isPreview, setIsPreview] = useState < boolean > (false);
 
 
 
