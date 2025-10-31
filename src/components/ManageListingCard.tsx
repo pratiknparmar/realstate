@@ -40,6 +40,7 @@ export default function ManageLIstingCard({
                 id: propertyId,
                 rented: true,
             });
+            await api.delete(`/api/chats/property/${propertyId}`);
         } catch (error) {
             console.error("Error marking as rented:", error);
         }

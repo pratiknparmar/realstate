@@ -4,6 +4,7 @@ import { Providers } from "@/redux/Provider";
 import '@mantine/core/styles.css';
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import "./globals.css";
 
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
@@ -40,6 +41,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <GoogleAnalytics/>
         <MantineProvider>
           <Providers>
             <AuthProvider>

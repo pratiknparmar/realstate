@@ -649,7 +649,7 @@ export default function Home() {
                   // Properties from API
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   displayProperties
-                    .filter((property) => property.isRented !== true)
+                    .filter((property) => property.isRented !== true && property.hidden !== true)
                     .map((property: any, index: number) => {
                       const isWishlisted =
                         Array.isArray(wishlistedId) && wishlistedId.length > 0
