@@ -253,7 +253,7 @@ const PropertyManagement: React.FC = () => {
   const handleDelete = async (propertyId: string): Promise<void> => {
     if (window.confirm('Are you sure you want to delete this property?')) {
       try {
-        await api.delete(`/api/admin/properties/${propertyId}`);
+        await api.delete(`/api/rentals/${propertyId}`);
         setProperties(prev => prev.filter(prop => prop._id !== propertyId));
       } catch (err) {
         console.log(err)
