@@ -613,3 +613,31 @@ exports.hasSentMessage = async (req, res) => {
       .json({ success: false, message: "Server error", error: error.message });
   }
 };
+
+exports.deleteChatsByPropertyId = async (req, res) => {
+  try {
+    const { propertyId } = req.params;
+
+    // Find and delete all chats linked to the property
+    const result = await Chat.deleteMany({ property: propertyId });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No chats found for this property",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Deleted ${result.deletedCount} chat(s) for property ${propertyId}`,
+    });
+  } catch (error) {
+    console.error("Error deleting chats:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while deleting chats",
+      error: error.message,
+    });
+  }
+};

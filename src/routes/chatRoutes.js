@@ -35,6 +35,8 @@ router.put('/:id/read', chatController.markAsRead);
 // Star a message
 router.post('/:chatId/star', chatController.starChat);
 
+router.delete('/property/:propertyId',chatController.deleteChatsByPropertyId)
+
 
 
 module.exports = router;
