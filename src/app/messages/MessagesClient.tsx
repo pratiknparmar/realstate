@@ -281,13 +281,11 @@ export default function ChatList() {
           console.log(`User authenticated with ID: ${response.data.user._id}`);
         } else {
           setIsAuthenticated(false);
-          localStorage.removeItem('auth_token'); // Clear invalid token
           console.log('Invalid token - removed from localStorage');
         }
       } catch (error) {
         console.error("Error checking authentication:", error);
         setIsAuthenticated(false);
-        localStorage.removeItem('token'); // Clear invalid token
       } finally {
         setCheckingAuth(false);
       }

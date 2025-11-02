@@ -133,6 +133,9 @@ export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [, setCheckingAuth] = useState<boolean>(true);
   const [wishlistedId, setWishlistedId] = useState<WishlistedId[]>([]);
+  // const [currentUserId, setCurrentUserId] = useState<string>("");
+  // const [chatExists, setChatExists] = useState<boolean>(false);
+  // const [chatId, setChatId] = useState<string>("");
 
   // Get location state from Redux
   const { selectedLocation } = useSelector(
@@ -160,12 +163,9 @@ export default function Home() {
     (state: RootState) => state.filterModal.isOpen
   );
 
-  // Calculate how far to move the content when docked
-  const dockedTopPosition = -165;
   useEffect(() => {
-    // --- Define your functions inside the effect ---
-
     const clearPendingMessage = () => {
+      console.log("🧹 Clearing pending message data from localStorage");
       localStorage.removeItem("pendingMessage");
       localStorage.removeItem("pendingPropertyId");
       localStorage.removeItem("pendingReceiverId");
@@ -175,115 +175,123 @@ export default function Home() {
       const sendMessage = localStorage.getItem("pendingMessage");
       const propertyId = localStorage.getItem("pendingPropertyId");
       const receiverId = localStorage.getItem("pendingReceiverId");
-      const user = localStorage.getItem("user");
-      const parsedUser = user ? JSON.parse(user) : null;
 
-      if (!receiverId || !propertyId || !parsedUser) {
-        clearPendingMessage();
+      console.log("📩 Pending message details:", {
+        sendMessage,
+        propertyId,
+        receiverId,
+      });
+
+      if (!sendMessage || !propertyId || !receiverId) {
+        console.warn("⚠️ Missing one of the pending message items.");
         return null;
       }
-
-      if (receiverId === parsedUser.id) {
-        console.log(
-          "User attempting to send message to their own property. Aborting."
-        );
-        clearPendingMessage();
-        return null;
-      }
-
-      let existingChatId: string | null = null;
 
       try {
-        const response = await api.get("/api/chats", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        console.log("🔑 Verifying token...");
+        const userResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
 
-        if (response.data.success && Array.isArray(response.data.data)) {
-          const chats: Chat[] = response.data.data;
-          const foundChat = chats.find((chat: Chat) => {
-            return (
-              chat.rentalProperty &&
-              chat.rentalProperty._id === propertyId &&
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              chat.otherUsers.some((user: any) => user._id === receiverId)
-            );
-          });
-
-          if (foundChat) {
-            existingChatId = foundChat._id;
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching existing chats:", error);
-        clearPendingMessage();
-        return null;
-      }
-
-      if (existingChatId) {
-        clearPendingMessage();
-        return existingChatId;
-      } else {
-        try {
-          const createResponse = await api.post(
-            "/api/chats",
-            {
-              receiverId,
-              initialMessage: sendMessage,
-              rentalPropertyId: propertyId,
-            },
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          );
-
-          if (createResponse.data.success) {
-            const newChatId = createResponse.data.data._id;
-            clearPendingMessage();
-            return newChatId;
-          } else {
-            throw new Error(createResponse.data.message);
-          }
-        } catch (createError) {
-          console.error("Error creating new chat:", createError);
+        if (!userResponse.ok) {
+          console.error("❌ Token verification failed");
           clearPendingMessage();
           return null;
         }
-      }
-    };
 
-    // --- Your existing login logic ---
+        const userData = await userResponse.json();
+        const currentUserId = userData.user?._id;
+        console.log("👤 Current user ID:", currentUserId);
 
-    const processGoogleLogin = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      try {
-        const redirectUrl = sessionStorage.getItem("loginReturnUrl");
-        if (redirectUrl) sessionStorage.removeItem("loginReturnUrl");
-
-        if (
-          redirectUrl === "/messages" ||
-          redirectUrl?.startsWith("/messages")
-        ) {
-          // Now calls the `findOrCreateChat` defined *inside* this effect
-          const chatId = await findOrCreateChat(token);
-          router.replace(`/messages${chatId ? `?chatId=${chatId}` : ""}`);
-        } else if (redirectUrl) {
-          router.replace(redirectUrl);
-        } else {
-          router.replace("/home");
+        if (receiverId === currentUserId) {
+          console.warn("🚫 Receiver ID equals current user ID — skipping.");
+          clearPendingMessage();
+          return null;
         }
+
+        console.log("💬 Fetching existing chats...");
+        const chatsResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/chats`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const chatData = await chatsResponse.json();
+        const existingChat = chatData.data?.find(
+          (chat: Chat) =>
+            chat.rentalProperty?._id === propertyId &&
+            chat.otherUsers.some((user: User) => user._id === receiverId)
+        );
+
+        if (existingChat) {
+          console.log("✅ Existing chat found:", existingChat._id);
+          clearPendingMessage();
+          return existingChat._id;
+        }
+
+        console.log("🆕 Creating new chat...");
+        const createChatResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/chats`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              receiverId,
+              initialMessage: sendMessage,
+              rentalPropertyId: propertyId,
+            }),
+          }
+        );
+
+        const newChat = await createChatResponse.json();
+        console.log("🎉 New chat created:", newChat.data._id);
+
+        clearPendingMessage();
+        return newChat.data._id;
       } catch (error) {
-        console.error("Home: Error processing login:", error);
-        router.replace("/home");
+        console.error("💥 Error in findOrCreateChat:", error);
+        clearPendingMessage();
+        return null;
       }
     };
 
-    processGoogleLogin();
+    const processPendingMessage = async () => {
+      let token = localStorage.getItem("token");
+      let retries = 0;
 
-    // --- Update the dependency array ---
-    // Now, the only external dependency is 'router'.
+      while (!token && retries < 10) {
+        console.log(`⏳ Waiting for token... attempt ${retries + 1}`);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        token = localStorage.getItem("token");
+        retries++;
+      }
+
+      if (!token) {
+        console.error("❌ No token found after waiting — aborting");
+        return;
+      }
+
+      console.log("✅ Token found:", token);
+      const chatId = await findOrCreateChat(token);
+      console.log("➡️ Final chatId result:", chatId);
+
+      if (chatId) {
+        console.log("📨 Redirecting to:", `/messages/${chatId}`);
+        router.push(`/messages?chatId=${chatId}`);
+      } else {
+        console.warn("⚠️ No chatId found, not redirecting.");
+      }
+    };
+
+    console.log("🚀 useEffect mounted: starting pending message check...");
+    processPendingMessage();
   }, [router]);
+
+  // Calculate how far to move the content when docked
+  const dockedTopPosition = -165;
 
   // Check if the current view is mobile
   useEffect(() => {
