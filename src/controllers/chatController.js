@@ -619,7 +619,7 @@ exports.deleteChatsByPropertyId = async (req, res) => {
     const { propertyId } = req.params;
 
     // Find and delete all chats linked to the property
-    const result = await Chat.deleteMany({ property: propertyId });
+    const result = await Chat.deleteMany({ rentalProperty: propertyId });
 
     if (result.deletedCount === 0) {
       return res.status(404).json({

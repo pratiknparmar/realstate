@@ -103,26 +103,6 @@ const sendEmailNotification = async (
   <body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
     <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:auto;border-collapse:collapse;">
 
-      <!-- Header -->
-      <tr>
-        <td style="padding:20px 24px;text-align:left;">
-          <p style="font-size:14px;color:#555;margin:0 0 12px 0;">
-            ${
-              isFromLandlord
-                ? `Your landlord replied about <strong>${propertyLocation}</strong>.`
-                : `You've got a new message from <strong>${senderName}</strong>.`
-            }
-          </p>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${LOGO_URL}" alt="FindMyRentals" style="height:28px;width:auto;" />
-            <span style="font-weight:600;color:#333;font-size:15px;">FindMyRentals</span>
-          </div>
-        </td>
-      </tr>
-
-      <!-- Divider -->
-      <tr><td style="border-top:1px solid #e5e5e5;"></td></tr>
-
       <!-- Body -->
       <tr>
         <td style="padding:32px 24px;text-align:center;">

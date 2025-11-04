@@ -1,30 +1,20 @@
-const User = require('../models/userModal');
-const jwt = require('jsonwebtoken');
-const passport = require('passport');
-const bcrypt = require('bcrypt');
-const nodemailer = require('nodemailer');
-const crypto = require('crypto');
-require('dotenv').config()
-const uploadOnCloudinary = require("../utils/cloudinary")
-
-
+const User = require("../models/userModal");
+const jwt = require("jsonwebtoken");
+const passport = require("passport");
+const bcrypt = require("bcrypt");
+const nodemailer = require("nodemailer");
+const crypto = require("crypto");
+require("dotenv").config();
+const uploadOnCloudinary = require("../utils/cloudinary");
 
 // Configure nodemailer
 const transporter = nodemailer.createTransport({
-  service: process.env.EMAIL_SERVICE || 'gmail',
+  service: process.env.EMAIL_SERVICE || "gmail",
   auth: {
     user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASSWORD
-  }
+    pass: process.env.EMAIL_PASSWORD,
+  },
 });
-
-
-
-
-
-
-
-
 
 // ______________________________________________________________________________________
 
@@ -39,7 +29,9 @@ exports.forgotPassword = async (req, res) => {
 
     // Validate email
     if (!email) {
-      return res.status(400).json({ success: false, message: 'Email is required' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is required" });
     }
 
     // Find user by email
@@ -48,18 +40,19 @@ exports.forgotPassword = async (req, res) => {
       // For security reasons, always return success even if user not found
       return res.status(200).json({
         success: true,
-        message: 'If your email is registered, you will receive a password reset link shortly'
+        message:
+          "If your email is registered, you will receive a password reset link shortly",
       });
     }
 
     // Generate reset token
-    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetToken = crypto.randomBytes(32).toString("hex");
 
     // Hash token before saving for security
     const hashedToken = crypto
-      .createHash('sha256')
+      .createHash("sha256")
       .update(resetToken)
-      .digest('hex');
+      .digest("hex");
 
     // Save token and expiry to user document (valid for 1 hour)
     user.resetPasswordToken = hashedToken;
@@ -71,9 +64,9 @@ exports.forgotPassword = async (req, res) => {
 
     // Prepare email
     const mailOptions = {
-      from: process.env.EMAIL_FROM || 'maharajamemesh@gmail.com',
+      from: process.env.EMAIL_FROM || "maharajamemesh@gmail.com",
       to: user.email,
-      subject: 'Password Reset Request',
+      subject: "Password Reset Request",
       html: `
          <!DOCTYPE html>
     <html>
@@ -298,7 +291,7 @@ exports.forgotPassword = async (req, res) => {
       </div>
     </body>
     </html>
-      `
+      `,
     };
 
     // Send email
@@ -306,11 +299,13 @@ exports.forgotPassword = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Password reset link has been sent to your email'
+      message: "Password reset link has been sent to your email",
     });
   } catch (error) {
-    console.error('Forgot password error:', error);
-    res.status(500).json({ success: false, message: 'Error processing your request' });
+    console.error("Forgot password error:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error processing your request" });
   }
 };
 
@@ -324,21 +319,18 @@ exports.verifyResetToken = async (req, res) => {
     const { token } = req.params;
 
     // Hash the token from the URL
-    const hashedToken = crypto
-      .createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
     // Find user with valid token and not expired
     const user = await User.findOne({
       resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: Date.now() }
+      resetPasswordExpires: { $gt: Date.now() },
     });
 
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: 'Password reset link is invalid or has expired'
+        message: "Password reset link is invalid or has expired",
       });
     }
 
@@ -346,12 +338,14 @@ exports.verifyResetToken = async (req, res) => {
     // This is typically handled on the frontend, but we can confirm token validity
     res.status(200).json({
       success: true,
-      message: 'Token is valid',
-      email: user.email // Optionally return the email for display
+      message: "Token is valid",
+      email: user.email, // Optionally return the email for display
     });
   } catch (error) {
-    console.error('Verify reset token error:', error);
-    res.status(500).json({ success: false, message: 'Error processing your request' });
+    console.error("Verify reset token error:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error processing your request" });
   }
 };
 
@@ -368,26 +362,23 @@ exports.resetPassword = async (req, res) => {
     if (!token || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Reset token and new password are required'
+        message: "Reset token and new password are required",
       });
     }
 
     // Hash the token to find the user
-    const hashedToken = crypto
-      .createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
     // Find user with valid token and not expired
     const user = await User.findOne({
       resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: Date.now() }
+      resetPasswordExpires: { $gt: Date.now() },
     });
 
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: 'Password reset link is invalid or has expired'
+        message: "Password reset link is invalid or has expired",
       });
     }
 
@@ -402,29 +393,17 @@ exports.resetPassword = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Password has been reset successfully'
+      message: "Password has been reset successfully",
     });
   } catch (error) {
-    console.error('Reset password error:', error);
-    res.status(500).json({ success: false, message: 'Error processing your request' });
+    console.error("Reset password error:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error processing your request" });
   }
 };
 
-
-
-
-
-
-
-
-
-
-
-
 // _______________________________________________________________________________________
-
-
-
 
 // Utility to generate JWT token
 const generateToken = (user) => {
@@ -432,105 +411,108 @@ const generateToken = (user) => {
     {
       id: user._id,
       email: user.email,
-      role: user.role
+      role: user.role,
     },
     process.env.JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: "7d" }
   );
 };
 
 exports.updateUserProfile = async (req, res) => {
   try {
-    // Get user id from auth middleware
     const userId = req.user.id;
 
-    // Fields that are allowed to be updated
+    // ✅ Allowed fields to update
     const allowedUpdates = [
-      'fullName',
-      'displayName',
-      'profilePicture',
-      'languages',
-      'gender',
-      'phoneNumber',
-      'aboutYou',
-      // Add notification preferences fields
-      'NewListingNotification',
-      'MessagesNotifications',
-      'RemainderNotifications',
-      'SoldOutNotifications'
+      "fullName",
+      "displayName",
+      "profilePicture",
+      "languages",
+      "gender",
+      "phoneNumber",
+      "aboutYou",
+      "NewListingNotification",
+      "MessagesNotifications",
+      "RemainderNotifications",
+      "SoldOutNotifications",
+      "password", // ✅ add password here
     ];
 
-    // Process profile picture if it exists
-    let profilePictureUrl = undefined;
+    let profilePictureUrl;
 
-    // Check if we have a profile picture file in the request
+    // ✅ Handle profile picture upload
     if (req.file) {
-      console.log("Processing profile picture upload:", req.file.path);
-
       try {
-        // Upload to Cloudinary
         const result = await uploadOnCloudinary(req.file.path);
-        console.log(result)
-
-        if (result && result.secure_url) {
-          console.log("Profile picture uploaded to Cloudinary:", result.secure_url);
+        if (result?.secure_url) {
           profilePictureUrl = result.secure_url;
-          console.log(`Profile Picture URI : ${profilePictureUrl}`)
-        } else {
-          console.log("Failed to upload profile picture to Cloudinary");
         }
       } catch (uploadError) {
         console.error("Error uploading to Cloudinary:", uploadError);
       }
     }
 
-    // Filter out fields that aren't allowed to be updated
     const updates = {};
-    Object.keys(req.body).forEach(key => {
+
+    // ✅ Process other allowed fields
+    for (const key of Object.keys(req.body)) {
       if (allowedUpdates.includes(key)) {
         updates[key] = req.body[key];
       }
-    });
+    }
 
-    // Add profile picture URL if we have one
+    // ✅ If password is being updated, hash it
+    if (updates.password) {
+      if (updates.password.length < 8) {
+        return res.status(400).json({
+          success: false,
+          message: "Password must be at least 8 characters long",
+        });
+      }
+
+      updates.password = await bcrypt.hash(updates.password, 10);
+    }
+
+    // ✅ Add uploaded picture
     if (profilePictureUrl) {
       updates.profilePicture = profilePictureUrl;
     }
 
-    // If no valid fields to update
-    if (Object.keys(updates).length === 0 && !profilePictureUrl) {
+    // ✅ If nothing to update
+    if (Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
-        message: 'No valid fields to update'
+        message: "No valid fields to update",
       });
     }
 
-    // Update the user in the database
+    // ✅ Update user safely
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { $set: updates },
-      { new: true, runValidators: true } // Return updated user and run schema validators
-    ).select('-password'); // Don't return the password
+      { new: true, runValidators: true }
+    ).select("-password");
 
     if (!updatedUser) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     return res.json({
       success: true,
-      message: 'Profile updated successfully',
-      user: updatedUser
+      message: updates.password
+        ? "Password updated successfully"
+        : "Profile updated successfully",
+      user: updatedUser,
     });
-
   } catch (error) {
-    console.error('Error updating profile:', error);
+    console.error("Error updating profile:", error);
     return res.status(500).json({
       success: false,
-      message: 'Server error',
-      error: error.message
+      message: "Server error",
+      error: error.message,
     });
   }
 };
@@ -543,7 +525,9 @@ exports.register = async (req, res) => {
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ success: false, message: 'Email already in use' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Email already in use" });
     }
 
     // Create new user
@@ -553,7 +537,7 @@ exports.register = async (req, res) => {
       fullName,
       accountActivity: true,
       listingActivity: true,
-      messages: true
+      messages: true,
     });
 
     await newUser.save();
@@ -569,19 +553,23 @@ exports.register = async (req, res) => {
         id: newUser._id,
         email: newUser.email,
         fullName: newUser.fullName,
-        profilePicture: newUser.profilePicture
-      }
+        profilePicture: newUser.profilePicture,
+      },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+    res
+      .status(500)
+      .json({ success: false, message: "Server error", error: error.message });
   }
 };
 
 // Login with email/password
 exports.login = (req, res, next) => {
-  passport.authenticate('local', { session: false }, (err, user, info) => {
+  passport.authenticate("local", { session: false }, (err, user, info) => {
     if (err) {
-      return res.status(500).json({ success: false, message: 'Server error', error: err.message });
+      return res
+        .status(500)
+        .json({ success: false, message: "Server error", error: err.message });
     }
 
     if (!user) {
@@ -598,39 +586,48 @@ exports.login = (req, res, next) => {
         id: user._id,
         email: user.email,
         fullName: user.fullName,
-        profilePicture: user.profilePicture
-      }
+        profilePicture: user.profilePicture,
+      },
     });
   })(req, res, next);
 };
 
 // Google auth callback
 exports.googleCallback = (req, res, next) => {
-  console.log('Google callback triggered');
+  console.log("Google callback triggered");
 
-  passport.authenticate('google', { session: false }, (err, user) => {
-    console.log('Authentication result:', { error: err ? err.message : null, hasUser: !!user });
+  passport.authenticate("google", { session: false }, (err, user) => {
+    console.log("Authentication result:", {
+      error: err ? err.message : null,
+      hasUser: !!user,
+    });
 
     if (err) {
-      console.error('Authentication error:', err);
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=server_error`);
+      console.error("Authentication error:", err);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=server_error`
+      );
     }
 
     if (!user) {
-      console.log('No user returned from authentication');
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);
+      console.log("No user returned from authentication");
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=auth_failed`
+      );
     }
 
     try {
-      console.log('Generating token for user:', user.email);
+      console.log("Generating token for user:", user.email);
       const token = generateToken(user);
 
       const redirectUrl = `${process.env.FRONTEND_URL}/home?token=${token}`;
-      console.log('Redirecting to:', redirectUrl);
+      console.log("Redirecting to:", redirectUrl);
       return res.redirect(redirectUrl);
     } catch (tokenError) {
-      console.error('Token generation error:', tokenError);
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=token_generation`);
+      console.error("Token generation error:", tokenError);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=token_generation`
+      );
     }
   })(req, res, next);
 };
@@ -639,35 +636,43 @@ exports.googleCallback = (req, res, next) => {
 
 // Facebook auth callback
 exports.facebookCallback = (req, res, next) => {
-  console.log('Facebook callback triggered');
+  console.log("Facebook callback triggered");
 
-  passport.authenticate('facebook', { session: false }, (err, user) => {
-    console.log('Authentication result:', { error: err ? err.message : null, hasUser: !!user });
+  passport.authenticate("facebook", { session: false }, (err, user) => {
+    console.log("Authentication result:", {
+      error: err ? err.message : null,
+      hasUser: !!user,
+    });
 
     if (err) {
-      console.error('Facebook authentication error:', err);
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=server_error`);
+      console.error("Facebook authentication error:", err);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=server_error`
+      );
     }
 
     if (!user) {
-      console.log('No user returned from Facebook authentication');
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);
+      console.log("No user returned from Facebook authentication");
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=auth_failed`
+      );
     }
 
     try {
-      console.log('Generating token for Facebook user:', user.email);
+      console.log("Generating token for Facebook user:", user.email);
       const token = generateToken(user); // Use your existing token generator
 
       const redirectUrl = `${process.env.FRONTEND_URL}/home?token=${token}`;
-      console.log('Redirecting to:', redirectUrl);
+      console.log("Redirecting to:", redirectUrl);
       return res.redirect(redirectUrl);
     } catch (tokenError) {
-      console.error('Token generation error:', tokenError);
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=token_generation`);
+      console.error("Token generation error:", tokenError);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/login?error=token_generation`
+      );
     }
   })(req, res, next);
 };
-
 
 // Get user profile by ID
 exports.getUserById = async (req, res) => {
@@ -675,12 +680,12 @@ exports.getUserById = async (req, res) => {
     const { userId } = req.params;
 
     // Find the user without returning the password
-    const user = await User.findById(userId).select('-password');
+    const user = await User.findById(userId).select("-password");
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -695,36 +700,37 @@ exports.getUserById = async (req, res) => {
         languages: user.languages,
         aboutYou: user.aboutYou,
         // Add any other fields you want to expose
-      }
+      },
     });
-
   } catch (error) {
-    console.error('Error fetching user profile:', error);
+    console.error("Error fetching user profile:", error);
     return res.status(500).json({
       success: false,
-      message: 'Server error',
-      error: error.message
+      message: "Server error",
+      error: error.message,
     });
   }
 };
 
-
-
 // Get current user
 exports.getCurrentUser = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user.id).select("-password");
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     res.json({
       success: true,
-      user
+      user,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+    res
+      .status(500)
+      .json({ success: false, message: "Server error", error: error.message });
   }
 };
 
@@ -733,23 +739,24 @@ exports.deleteUser = async (req, res) => {
     const deletedUser = await User.findByIdAndDelete(req.user.id);
 
     if (!deletedUser) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
-    res.json({ success: true, message: 'User deleted successfully' });
-
+    res.json({ success: true, message: "User deleted successfully" });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+    res
+      .status(500)
+      .json({ success: false, message: "Server error", error: error.message });
   }
 };
-
 
 // Logout - Client-side only for JWT
 exports.logout = (req, res) => {
   // JWT is stateless, so we just tell the client it was successful
-  res.json({ success: true, message: 'Logged out successfully' });
+  res.json({ success: true, message: "Logged out successfully" });
 };
-
 
 // Add these functions to your authController.js
 
@@ -759,41 +766,45 @@ exports.getUserWishlist = async (req, res) => {
     const userId = req.user.id;
 
     // Find user and populate the wishlist properties with needed fields
-    const user = await User.findById(userId)
-      .populate({
-        path: 'wishlist',
-        model: 'RentalProperty',
-        select: 'images propertyType monthlyPrice location nearestIntersection numberOfBedrooms numberOfBathrooms amenities createdAt listedBy'
-      });
+    const user = await User.findById(userId).populate({
+      path: "wishlist",
+      model: "RentalProperty",
+      select:
+        "images propertyType monthlyPrice location nearestIntersection numberOfBedrooms numberOfBathrooms amenities createdAt listedBy",
+    });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     // Format the wishlist items to match the expected format in frontend
-    const formattedWishlist = user.wishlist.map(property => ({
+    const formattedWishlist = user.wishlist.map((property) => ({
       _id: property._id,
       images: property.images,
-      address: property.location + (property.nearestIntersection ? ` (Near ${property.nearestIntersection})` : ''),
+      address:
+        property.location +
+        (property.nearestIntersection
+          ? ` (Near ${property.nearestIntersection})`
+          : ""),
       price: property.monthlyPrice,
       createdAt: property.createdAt,
       title: `${property.numberOfBedrooms} Bed, ${property.numberOfBathrooms} Bath ${property.propertyType}`,
-      amenities: property.amenities
+      amenities: property.amenities,
     }));
 
     return res.json({
       success: true,
-      wishlist: formattedWishlist || []
+      wishlist: formattedWishlist || [],
     });
   } catch (error) {
-    console.error('Error fetching wishlist:', error);
+    console.error("Error fetching wishlist:", error);
     return res.status(500).json({
       success: false,
-      message: 'Server error',
-      error: error.message
+      message: "Server error",
+      error: error.message,
     });
   }
 };
@@ -806,7 +817,7 @@ exports.addToWishlist = async (req, res) => {
     if (!propertyId) {
       return res.status(400).json({
         success: false,
-        message: 'Property ID is required'
+        message: "Property ID is required",
       });
     }
 
@@ -815,7 +826,7 @@ exports.addToWishlist = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -823,7 +834,7 @@ exports.addToWishlist = async (req, res) => {
     if (user.hasInWishlist(propertyId)) {
       return res.status(400).json({
         success: false,
-        message: 'Property already in wishlist'
+        message: "Property already in wishlist",
       });
     }
 
@@ -833,14 +844,14 @@ exports.addToWishlist = async (req, res) => {
 
     return res.json({
       success: true,
-      message: 'Property added to wishlist successfully'
+      message: "Property added to wishlist successfully",
     });
   } catch (error) {
-    console.error('Error adding to wishlist:', error);
+    console.error("Error adding to wishlist:", error);
     return res.status(500).json({
       success: false,
-      message: 'Server error',
-      error: error.message
+      message: "Server error",
+      error: error.message,
     });
   }
 };
@@ -854,7 +865,7 @@ exports.removeFromWishlist = async (req, res) => {
     if (!propertyId) {
       return res.status(400).json({
         success: false,
-        message: 'Property ID is required'
+        message: "Property ID is required",
       });
     }
 
@@ -863,7 +874,7 @@ exports.removeFromWishlist = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -871,24 +882,24 @@ exports.removeFromWishlist = async (req, res) => {
     if (!user.hasInWishlist(propertyId)) {
       return res.status(400).json({
         success: false,
-        message: 'Property not in wishlist'
+        message: "Property not in wishlist",
       });
     }
 
     // Remove from wishlist
-    user.wishlist = user.wishlist.filter(item => !item.equals(propertyId));
+    user.wishlist = user.wishlist.filter((item) => !item.equals(propertyId));
     await user.save();
 
     return res.json({
       success: true,
-      message: 'Property removed from wishlist successfully'
+      message: "Property removed from wishlist successfully",
     });
   } catch (error) {
-    console.error('Error removing from wishlist:', error);
+    console.error("Error removing from wishlist:", error);
     return res.status(500).json({
       success: false,
-      message: 'Server error',
-      error: error.message
+      message: "Server error",
+      error: error.message,
     });
   }
 };

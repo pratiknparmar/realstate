@@ -252,6 +252,8 @@ exports.getRentals = async (req, res) => {
     // Build query based on request parameters
     let query = {};
 
+    query.hidden = { $ne: true };
+
     // Filter by propertyType - support multiple property types
     if (req.query.propertyType) {
       // Check if it's an array (multiple property types)
@@ -466,8 +468,11 @@ exports.getRentalsByPropertyType = async (req, res) => {
   try {
     const propertyType = req.params.propertyType;
 
-    // Execute query
-    const rentals = await RentalProperty.find({ propertyType })
+    // Execute query and exclude hidden listings
+    const rentals = await RentalProperty.find({
+      propertyType,
+      hidden: { $ne: true } 
+    })
       .populate('listedBy', 'fullName email profilePicture')
       .sort({ createdAt: -1 });
 
@@ -484,6 +489,7 @@ exports.getRentalsByPropertyType = async (req, res) => {
     });
   }
 };
+
 
 
 exports.markRented = async (req, res) => {
