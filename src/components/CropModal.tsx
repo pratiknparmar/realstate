@@ -1,8 +1,8 @@
-"use client";
-import React, { useState, useCallback } from "react";
-import Cropper from "react-easy-crop";
-import { getCroppedImg } from "@/utils/cropImage";
-import { motion } from "framer-motion";
+'use client';
+import React, { useState, useCallback } from 'react';
+import Cropper from 'react-easy-crop';
+import { getCroppedImg } from '@/utils/cropImage';
+import { motion } from 'framer-motion';
 
 interface CropModalProps {
   image: string;
@@ -17,30 +17,20 @@ interface PixelCrop {
   height: number;
 }
 
-const CropModal: React.FC<CropModalProps> = ({
-  image,
-  onCancel,
-  onCropComplete,
-}) => {
+const CropModal: React.FC<CropModalProps> = ({ image, onCancel, onCropComplete }) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<PixelCrop | null>(
-    null
-  );
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<PixelCrop | null>(null); // ✅ allow null
 
-  const onCropCompleteHandler = useCallback((croppedAreaPixels: PixelCrop) => {
+  const onCropCompleteHandler = useCallback((_: PixelCrop, croppedAreaPixels: PixelCrop) => {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
 
   const handleConfirm = useCallback(async () => {
+    if (!croppedAreaPixels) return; // ✅ prevent null error
     try {
-      if (!croppedAreaPixels) {
-        throw new Error("No crop area selected");
-      }
       const croppedBlob = await getCroppedImg(image, croppedAreaPixels);
-      const croppedFile = new File([croppedBlob], "cropped.jpeg", {
-        type: "image/jpeg",
-      });
+      const croppedFile = new File([croppedBlob], 'cropped.jpeg', { type: 'image/jpeg' });
       onCropComplete(croppedFile);
     } catch (e) {
       console.error(e);
