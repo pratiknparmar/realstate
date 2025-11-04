@@ -25,7 +25,7 @@ const PlacesAutocompleteInput: React.FC<{
     suggestions: { status, data },
     setValue,
     clearSuggestions,
-  } = usePlacesAutocomplete({ debounce: 300 });
+  } = usePlacesAutocomplete({ debounce: 300,  defaultValue: location || "" });
 
   const locRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -150,6 +150,21 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   intersection,
   setIntersection,
 }) => {
+
+  useEffect(() => {
+  // If the user revisits the page and both location & streetName exist,
+  // skip forcing them to re-enter anything
+  if (location && !streetName) {
+    // Try to extract a fallback street name from location text
+    const parts = location.split(",");
+    const possibleStreet = parts[0]?.trim();
+    if (possibleStreet) {
+      setStreetName(possibleStreet);
+    }
+  }
+}, [location]);
+
+
   const handleContinue = () => {
     if ((!location.trim() && !intersection.trim())) {
       toast("Please provide either your location or nearest intersection", {
