@@ -1,6 +1,6 @@
 // components/RentalDetails.tsx
-import React, { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 interface RentalDetailsProps {
   setActiveStep: (step: number) => void;
@@ -17,7 +17,7 @@ const CustomDropdown = ({
   options,
   value,
   onChange,
-  className = ""
+  className = "",
 }: {
   options: { value: string; label: string }[];
   value: string;
@@ -30,7 +30,10 @@ const CustomDropdown = ({
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -41,7 +44,7 @@ const CustomDropdown = ({
     };
   }, [dropdownRef]);
 
-  const selectedOption = options.find(option => option.value === value);
+  const selectedOption = options.find((option) => option.value === value);
 
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
@@ -130,35 +133,61 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 }) => {
   const getNextMonthStart = () => {
     const today = new Date();
-    const nextMonthDate = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+    const nextMonthDate = new Date(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      1
+    );
     return {
-      month: String(nextMonthDate.getMonth() + 1).padStart(2, '0'),
-      day: '01',
+      month: String(nextMonthDate.getMonth() + 1).padStart(2, "0"),
+      day: "01",
       year: String(nextMonthDate.getFullYear()),
     };
   };
 
-  const { month: initialMonth, day: initialDay, year: initialYear } = getNextMonthStart();
+  const {
+    month: initialMonth,
+    day: initialDay,
+    year: initialYear,
+  } = getNextMonthStart();
 
   const [month, setMonth] = useState(initialMonth);
   const [day, setDay] = useState(initialDay);
   const [year, setYear] = useState(initialYear);
-  const [dayOption, setdayOption] = useState<{ value: string; label: string }[]>([]);
+  const [dayOption, setdayOption] = useState<
+    { value: string; label: string }[]
+  >([]);
   const priceInputRef = useRef<HTMLInputElement>(null);
 
-  const isPastDate = (selectedMonth: string, selectedDay: string, selectedYear: string) => {
-    const selectedDate = new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1, parseInt(selectedDay));
+  const isPastDate = (
+    selectedMonth: string,
+    selectedDay: string,
+    selectedYear: string
+  ) => {
+    const selectedDate = new Date(
+      parseInt(selectedYear),
+      parseInt(selectedMonth) - 1,
+      parseInt(selectedDay)
+    );
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return selectedDate < today;
   };
 
-  const handleDateChange = (selectedMonth: string, selectedDay: string, selectedYear: string) => {
+  const handleDateChange = (
+    selectedMonth: string,
+    selectedDay: string,
+    selectedYear: string
+  ) => {
     if (isPastDate(selectedMonth, selectedDay, selectedYear)) {
       toast("Please select a future date for your rental start date.", {
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center text-center justify-center flex">
-            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
               <path
                 fillRule="evenodd"
                 d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -187,23 +216,27 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   }, []); // runs once on mount
 
   const monthOptions = [
-    { value: '01', label: 'January' },
-    { value: '02', label: 'February' },
-    { value: '03', label: 'March' },
-    { value: '04', label: 'April' },
-    { value: '05', label: 'May' },
-    { value: '06', label: 'June' },
-    { value: '07', label: 'July' },
-    { value: '08', label: 'August' },
-    { value: '09', label: 'September' },
-    { value: '10', label: 'October' },
-    { value: '11', label: 'November' },
-    { value: '12', label: 'December' },
+    { value: "01", label: "January" },
+    { value: "02", label: "February" },
+    { value: "03", label: "March" },
+    { value: "04", label: "April" },
+    { value: "05", label: "May" },
+    { value: "06", label: "June" },
+    { value: "07", label: "July" },
+    { value: "08", label: "August" },
+    { value: "09", label: "September" },
+    { value: "10", label: "October" },
+    { value: "11", label: "November" },
+    { value: "12", label: "December" },
   ];
 
   useEffect(() => {
     if (!month || !year) return;
-    const monthLength = new Date(parseInt(year, 10), parseInt(month, 10), 0).getDate();
+    const monthLength = new Date(
+      parseInt(year, 10),
+      parseInt(month, 10),
+      0
+    ).getDate();
     const dayOptions = Array.from({ length: monthLength }, (_, i) => {
       const num = i + 1;
       const value = num < 10 ? `0${num}` : `${num}`;
@@ -219,27 +252,31 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
   });
 
   const leaseDurationOptions = [
-    { value: 'Month-To-Month / Flexible', label: 'Month-to-Month / Flexible' },
-    { value: '1 Months', label: '1 Month' },
-    { value: '2 Months', label: '2 Months' },
-    { value: '3 Months', label: '3 Months' },
-    { value: '4 Months', label: '4 Months' },
-    { value: '5 Months', label: '5 Months' },
-    { value: '6 Months', label: '6 Months' },
-    { value: '7 Months', label: '7 Months' },
-    { value: '8 Months', label: '8 Months' },
-    { value: '9 Months', label: '9 Months' },
-    { value: '10 Months', label: '10 Months' },
-    { value: '11 Months', label: '11 Months' },
-    { value: '12 Months', label: '12 Months' },
+    { value: "Month-To-Month / Flexible", label: "Month-to-Month / Flexible" },
+    { value: "1 Months", label: "1 Month" },
+    { value: "2 Months", label: "2 Months" },
+    { value: "3 Months", label: "3 Months" },
+    { value: "4 Months", label: "4 Months" },
+    { value: "5 Months", label: "5 Months" },
+    { value: "6 Months", label: "6 Months" },
+    { value: "7 Months", label: "7 Months" },
+    { value: "8 Months", label: "8 Months" },
+    { value: "9 Months", label: "9 Months" },
+    { value: "10 Months", label: "10 Months" },
+    { value: "11 Months", label: "11 Months" },
+    { value: "12 Months", label: "12 Months" },
   ];
 
   const handleContinue = () => {
-    if (!monthlyPrice || monthlyPrice === '0') {
+    if (!monthlyPrice || monthlyPrice === "0") {
       toast("Please enter a valid monthly price.", {
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center text-center justify-center flex">
-            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
               <path
                 fillRule="evenodd"
                 d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -259,7 +296,11 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
       toast("Please select a future date for your rental start date.", {
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full items-center text-center justify-center flex">
-            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
               <path
                 fillRule="evenodd"
                 d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -283,13 +324,15 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
       <div className="p-6 max-w-md mx-auto w-full h-full flex flex-col space-y-4">
         {/* Monthly price */}
         <div className="flex flex-col space-y-3">
-          <label className="text-sm font-base">Monthly price for your rental?</label>
+          <label className="text-sm font-base">
+            Monthly price for your rental?
+          </label>
           <input
             type="text"
             placeholder="$2000"
             value={monthlyPrice}
             ref={priceInputRef}
-            onChange={(e) => setMonthlyPrice(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => setMonthlyPrice(e.target.value.replace(/\D/g, ""))}
             className="
               w-full
               rounded-lg
@@ -307,14 +350,51 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 
         {/* Start date */}
         <div className="flex flex-col space-y-3">
-          <label className="text-sm font-base">Pick a start date for your rental</label>
+          <label className="text-sm font-base">
+            Pick a start date for your rental
+          </label>
           <div className="flex space-x-2">
             <CustomDropdown
               options={monthOptions}
               value={month}
-              onChange={(value) => {
-                setMonth(value);
-                handleDateChange(value, day, year);
+              onChange={(newMonthValue) => {
+                // ⬇️ --- NEW LOGIC --- ⬇️
+                const now = new Date();
+                const currentSystemYear = now.getFullYear();
+                const currentSystemMonth = now.getMonth() + 1; // 1-12
+
+                const newSelectedMonth = parseInt(newMonthValue, 10);
+                const currentSelectedYear = parseInt(year, 10); // Year from state
+
+                let newYear = year; // Default to current year state
+
+                // This is your requested logic:
+                // If selected month is in the past (e.g., Jan)
+                // AND the current year in state is the current system year (e.g., 2025)
+                if (
+                  newSelectedMonth < currentSystemMonth &&
+                  currentSelectedYear === currentSystemYear
+                ) {
+                  // Then bump the year to next year
+                  newYear = (currentSystemYear + 1).toString();
+                  setYear(newYear); // Update year state
+                }
+
+                // Also check if the current day is valid for the new month/year
+                let newDay = day;
+                const newMonthLength = new Date(
+                  parseInt(newYear, 10),
+                  newSelectedMonth,
+                  0
+                ).getDate();
+                if (parseInt(day, 10) > newMonthLength) {
+                  newDay = "01"; // Reset day
+                  setDay(newDay); // Update day state
+                }
+
+                setMonth(newMonthValue); // Update month state
+                handleDateChange(newMonthValue, newDay, newYear);
+                // ⬆️ --- END NEW LOGIC --- ⬆️
               }}
               className="flex-1"
             />
@@ -341,7 +421,9 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
 
         {/* Lease duration */}
         <div className="flex flex-col space-y-3">
-          <label className="text-sm font-base">How long is the lease duration?</label>
+          <label className="text-sm font-base">
+            How long is the lease duration?
+          </label>
           <CustomDropdown
             options={leaseDurationOptions}
             value={leaseDuration}

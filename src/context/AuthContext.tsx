@@ -1,14 +1,20 @@
-'use client'
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import axios from 'axios';
-import { useRouter } from 'next/navigation';
+"use client";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 
 // Define the User type
 interface User {
   id: string;
   name: string;
   email: string;
-  role: 'user' | 'admin' | string;
+  role: "user" | "admin" | string;
 }
 
 // Define the AuthContext type
@@ -36,46 +42,62 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Check if user is authenticated on mount
   useEffect(() => {
     const checkAuth = async () => {
-      const token = localStorage.getItem('token');
-      
+      const token = localStorage.getItem("token");
+
       if (token) {
         try {
           // Configure axios header
-          axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          
+          axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+
           // Validate token with your backend
-          const { data } = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`);
-          
+          const { data } = await axios.get(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`
+          );
+
           if (data.success) {
             setUser(data.user);
             setIsAuthenticated(true);
           } else {
-            localStorage.removeItem('token');
-            delete axios.defaults.headers.common['Authorization'];
+            localStorage.removeItem("token");
+            delete axios.defaults.headers.common["Authorization"];
             setIsAuthenticated(false);
             setUser(null);
           }
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) { // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           // Token invalid, clear localStorage
-          localStorage.removeItem('token');
-          delete axios.defaults.headers.common['Authorization'];
+          localStorage.removeItem("token");
+          delete axios.defaults.headers.common["Authorization"];
           setIsAuthenticated(false);
           setUser(null);
-          console.log(error)
+          console.log(error);
         }
       }
-      
+
       setLoading(false);
     };
-    
+
     checkAuth();
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === "token") {
+        checkAuth(); // Re-run authentication
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+    
   }, []);
 
   // Login function
   const login = (token: string, userData: User) => {
-    localStorage.setItem('token', token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    localStorage.setItem("token", token);
+    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     setUser(userData);
     setIsAuthenticated(true);
     setShowLoginModal(false);
@@ -83,23 +105,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Logout function
   const logout = () => {
-    localStorage.removeItem('token');
-    delete axios.defaults.headers.common['Authorization'];
+    localStorage.removeItem("token");
+    delete axios.defaults.headers.common["Authorization"];
     setUser(null);
     setIsAuthenticated(false);
-    router.push('/');
+    router.push("/");
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      isAuthenticated, 
-      user, 
-      loading, 
-      login, 
-      logout,
-      showLoginModal,
-      setShowLoginModal
-    }}>
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        user,
+        loading,
+        login,
+        logout,
+        showLoginModal,
+        setShowLoginModal,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -109,7 +133,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

@@ -289,9 +289,37 @@ const RentalDetails: React.FC<RentalDetailsProps> = ({
             <CustomDropdown
               options={monthOptions}
               value={month}
-              onChange={(value) => {
-                setMonth(value);
-                handleDateChange(value, day, year);
+              onChange={(newMonthValue) => {
+                // ⬇️ --- NEW LOGIC --- ⬇️
+                const now = new Date();
+                const currentSystemYear = now.getFullYear();
+                const currentSystemMonth = now.getMonth() + 1; // 1-12
+                
+                const newSelectedMonth = parseInt(newMonthValue, 10);
+                const currentSelectedYear = parseInt(year, 10); // Year from state
+
+                let newYear = year; // Default to current year state
+
+                // This is your requested logic:
+                // If selected month is in the past (e.g., Jan) 
+                // AND the current year in state is the current system year (e.g., 2025)
+                if (newSelectedMonth < currentSystemMonth && currentSelectedYear === currentSystemYear) {
+                  // Then bump the year to next year
+                  newYear = (currentSystemYear + 1).toString();
+                  setYear(newYear); // Update year state
+                }
+
+                // Also check if the current day is valid for the new month/year
+                let newDay = day;
+                const newMonthLength = new Date(parseInt(newYear, 10), newSelectedMonth, 0).getDate();
+                if (parseInt(day, 10) > newMonthLength) {
+                  newDay = '01'; // Reset day
+                  setDay(newDay); // Update day state
+                }
+
+                setMonth(newMonthValue); // Update month state
+                handleDateChange(newMonthValue, newDay, newYear);
+                // ⬆️ --- END NEW LOGIC --- ⬆️
               }}
               className="flex-1"
             />
