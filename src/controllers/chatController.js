@@ -278,7 +278,7 @@ exports.startChat = async (req, res) => {
         isReply,
         isFromLandlord,
         null,
-        messageContent,
+        messageContent
       );
     }
 
@@ -474,29 +474,49 @@ exports.getChatsByRole = async (req, res) => {
         .json({ success: false, message: "Invalid or missing role" });
     }
 
+    // Fetch all properties listed by the user
     const userProperties = await RentalProperty.find({
       listedBy: userId,
     }).select("_id");
     const userPropertyIds = userProperties.map((p) => p._id.toString());
 
-    let chats = await Chat.find({ users: userId })
+    // ❗ Restrict access: if user has no listed properties, disallow this endpoint
+    if (role === "landlord" && userPropertyIds.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Access denied: you must list at least one property to view landlord chats.",
+      });
+    }
+
+    // Fetch chats involving the user
+    let chats = await Chat.find({ users: { $in: [userId] } })
       .populate({
         path: "users",
         select: "fullName profilePicture email gender languages age",
-      }) // Added age
+      })
       .populate("rentalProperty", "propertyType location images monthlyPrice")
       .populate("lastMessage.sender", "fullName")
       .sort({ updatedAt: -1 });
 
+    // Filter chats based on role
     chats = chats.filter((chat) => {
-      if (!chat.rentalProperty) return false;
-      const isUserListed = userPropertyIds.includes(
-        chat.rentalProperty._id.toString()
-      );
+      if (!chat.rentalProperty) {
+        // Only renters see chats without a linked property
+        return role === "renter";
+      }
+
+      const rentalPropertyId =
+        typeof chat.rentalProperty === "object"
+          ? chat.rentalProperty._id.toString()
+          : chat.rentalProperty.toString();
+
+      const isUserListed = userPropertyIds.includes(rentalPropertyId);
       return role === "landlord" ? isUserListed : !isUserListed;
     });
 
-    let formattedChats = chats.map((chat) => {
+    // Format chats (simplified placeholder)
+    const formattedChats = chats.map((chat) => {
       const unreadInfo = chat.unreadMessages.find(
         (um) => um.user.toString() === userId.toString()
       );
@@ -506,11 +526,19 @@ exports.getChatsByRole = async (req, res) => {
       const starredInfo = chat.starred.find(
         (star) => star.user.toString() === userId.toString()
       );
+
       const isStarred = starredInfo ? starredInfo.isStarred : false;
+
       return {
-        /* ... formatted chat object ... */
-      }; // (Same formatting as getChats)
-    }); // Apply filters (gender, languages) and sorting (sortBy) as in getChats...
+        _id: chat._id,
+        rentalProperty: chat.rentalProperty,
+        otherUsers,
+        lastMessage: chat.lastMessage,
+        isStarred,
+        unreadCount: unreadInfo ? unreadInfo.count : 0,
+        updatedAt: chat.updatedAt,
+      };
+    });
 
     return res.status(200).json({ success: true, data: formattedChats });
   } catch (err) {
