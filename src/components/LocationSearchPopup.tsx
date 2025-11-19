@@ -46,9 +46,6 @@ export default function SearchResultsPanel({
     clearSuggestions,
     init,
   } = usePlacesAutocomplete({
-    requestOptions: {
-      types: ["(regions)"], // ⭐ Airbnb style
-    },
     debounce: 300,
     initOnMount: false,
   });
