@@ -75,7 +75,7 @@ const rentalPropertySchema = new Schema(
     },
     location: {
       type: String,
-      required: [true, "Location is required"],
+      // required: [true, "Location is required"],
       trim: true,
     },
     streetName: {
