@@ -21,12 +21,12 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   intersection,
   setIntersection,
   streetName,
-  setStreetName
+  setStreetName,
 }) => {
   const locRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [disableNext, setDisableNext] = useState(true)
+  const [disableNext, setDisableNext] = useState(true);
 
   // Load Google Maps Places API script once
   useEffect(() => {
@@ -57,15 +57,22 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     if (scriptLoaded && location !== value) {
       // 'true' tells the hook to fetch suggestions for this value
       setValue(location, true);
-      if(location)
-        handleStreetname(location)
+      if (location) handleStreetname(location);
     }
   }, [location, scriptLoaded, setValue, value]);
+
+  useEffect(() => {
+    if(intersection)
+      setDisableNext(false)
+  }, [intersection]);
 
   // Close suggestions when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         clearSuggestions();
       }
     }
@@ -80,14 +87,22 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
         toast("Please enter a valid full address.", {
           icon: (
             <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              <svg
+                className="w-4 h-4 text-white"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
           ),
           duration: 3000,
           position: "bottom-right",
-          style: { background: "rgba(31,31,33,1)", color: "#fff" }
+          style: { background: "rgba(31,31,33,1)", color: "#fff" },
         });
         return "";
       }
@@ -95,36 +110,41 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       const components = results[0].address_components;
 
       const number =
-        components.find((c) => c.types.includes("street_number"))?.long_name || "";
+        components.find((c) => c.types.includes("street_number"))?.long_name ||
+        "";
       const name =
         components.find((c) => c.types.includes("route"))?.long_name || "";
 
       if (!name || !number) {
-        toast.error("Please enter your full street address (e.g., 123 Main St).");
+        toast.error(
+          "Please enter your full street address (e.g., 123 Main St)."
+        );
         return "";
       }
 
-      setDisableNext(false)
+      setDisableNext(false);
       const streetName = number && name ? `${number}, ${name}` : number || name;
-      console.log(streetName)
-      setStreetName(streetName)
+      console.log(streetName);
+      setStreetName(streetName);
     } catch (error) {
       console.error("Error getting street name:", error);
       return "";
     }
   };
 
-  const handleSelect = ({ description }: { description: string }) => async () => {
-    setValue(description, false);
-    setLocation(description);
-    clearSuggestions();
-    await handleStreetname(description);
-  };
+  const handleSelect =
+    ({ description }: { description: string }) =>
+    async () => {
+      setValue(description, false);
+      setLocation(description);
+      clearSuggestions();
+      await handleStreetname(description);
+    };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
     setLocation(e.target.value);
-    setDisableNext(true); 
+    setDisableNext(true);
     setStreetName("");
   };
 
@@ -155,8 +175,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       });
       return;
     }
-    if(!disableNext)
-    setActiveStep(4);
+    if (!disableNext) setActiveStep(4);
   };
 
   useEffect(() => {
@@ -170,8 +189,13 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       <div className="max-w-md mx-auto w-full flex flex-col max-sm:justify-between h-full">
         <div className="space-y-6">
           {/* Your location */}
-          <div className="flex flex-col space-y-3 relative px-6 pt-6" ref={containerRef}>
-            <label className="text-sm font-medium text-[#2C3C4E]">Your location?</label>
+          <div
+            className="flex flex-col space-y-3 relative px-6 pt-6"
+            ref={containerRef}
+          >
+            <label className="text-sm font-medium text-[#2C3C4E]">
+              Your location?
+            </label>
             <input
               type="text"
               placeholder="123 Main st"
@@ -210,13 +234,16 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
           </div>
 
           <div className="relative flex items-center justify-center">
-            <hr className="absolute w-full border-gray-200 z-10" />            <hr className="absolute w-full border-gray-200 z-10" />
+            <hr className="absolute w-full border-gray-200 z-10" />{" "}
+            <hr className="absolute w-full border-gray-200 z-10" />
             <span className="bg-white px-2 text-gray-400 text-xs z-20">or</span>
           </div>
 
           {/* Nearest intersection */}
           <div className="flex flex-col space-y-3 px-6">
-            <label className="text-sm font-medium text-[#2C3C4E]">Nearest intersection</label>
+            <label className="text-sm font-medium text-[#2C3C4E]">
+              Nearest intersection
+            </label>
             <textarea
               placeholder="Main St & Danforth"
               value={intersection}

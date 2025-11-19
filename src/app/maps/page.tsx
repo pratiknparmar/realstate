@@ -21,8 +21,9 @@ interface PropertyType {
   _id: string;
   propertyType: string;
   monthlyPrice: number;
+  nearestIntersection: string;
   location: string;
-  streetName:string;
+  streetName: string;
   numberOfBedrooms: number;
   numberOfBathrooms: number;
   coupleFriendly: boolean;
@@ -57,24 +58,29 @@ const PageContent = () => {
   const [, setCheckingAuth] = useState<boolean>(true);
   const [headerHeight, setHeaderHeight] = useState<number>(0);
   const [, setMapKey] = useState(0);
-  const router = useRouter()
+  const router = useRouter();
 
-
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const dispatch = useDispatch();
 
   const selectedCategory = useSelector(
     (state: RootState) => state.category.selectedCategory
   ) as CategoryType;
-  const properties = useSelector((state: RootState) => state.category.properties);
-  const shouldRefetch = useSelector((state: RootState) => state.category.shouldRefetch);
-  const { selectedLocation } = useSelector((state: RootState) => state.location);
+  const properties = useSelector(
+    (state: RootState) => state.category.properties
+  );
+  const shouldRefetch = useSelector(
+    (state: RootState) => state.category.shouldRefetch
+  );
+  const { selectedLocation } = useSelector(
+    (state: RootState) => state.location
+  );
 
   const screenHeight = typeof window !== "undefined" ? window.innerHeight : 800;
   const COLLAPSED_HEIGHT = 80;
   const collapsedY = screenHeight - COLLAPSED_HEIGHT;
   const expandedY = headerHeight; // dynamic height
-
 
   const y = useMotionValue(collapsedY);
   const ySpring = useSpring(y, { stiffness: 400, damping: 40 });
@@ -87,26 +93,23 @@ const PageContent = () => {
     basement: ["Basement"],
   };
 
+  function formatCategoryLabel(category: CategoryType): string {
+    const mapping: Record<CategoryType, string> = {
+      privateRoom: "Private room",
+      apartments: "Apartment",
+      houses: "Houses",
+      sharing: "Sharing",
+      basement: "Basement",
+    };
 
- function formatCategoryLabel(category: CategoryType): string {
-  const mapping: Record<CategoryType, string> = {
-    privateRoom: "Private room",
-    apartments: "Apartment",
-    houses: "Houses",
-    sharing: "Sharing",
-    basement: "Basement",
-  };
-
-  return mapping[category] || category;
-}
-
+    return mapping[category] || category;
+  }
 
   const pathname = usePathname();
 
   useEffect(() => {
-    setMapKey(prev => prev + 1); // force remount whenever pathname changes
+    setMapKey((prev) => prev + 1); // force remount whenever pathname changes
   }, [pathname]);
-
 
   useEffect(() => {
     if (headerRef.current) {
@@ -118,7 +121,7 @@ const PageContent = () => {
     const checkAuth = async () => {
       try {
         // First check if token exists in localStorage
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
 
         if (!token) {
           setIsAuthenticated(false);
@@ -127,13 +130,13 @@ const PageContent = () => {
         }
 
         // Validate token with a lightweight API call
-        const response = await api.get('/api/auth/get-details');
+        const response = await api.get("/api/auth/get-details");
 
         if (response.data.success) {
           setIsAuthenticated(true);
         } else {
           // Invalid token
-          localStorage.removeItem('token'); // Clear invalid token
+          localStorage.removeItem("token"); // Clear invalid token
           setIsAuthenticated(false);
         }
       } catch (error) {
@@ -152,7 +155,9 @@ const PageContent = () => {
 
     const fetchWishlist = async () => {
       try {
-        const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`);
+        const response = await api.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`
+        );
 
         if (response.data.success) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -173,8 +178,6 @@ const PageContent = () => {
     console.log("Updated wishlistedId:", wishlistedId);
   }, [wishlistedId]);
 
-
-
   useEffect(() => {
     if (!initialLoadComplete) {
       // @ts-expect-error: Redux thunk typing not inferred for dispatch
@@ -190,7 +193,13 @@ const PageContent = () => {
     } else if (selectedLocation && (shouldRefetch || initialLoadComplete)) {
       fetchPropertiesByLocationAndCategory();
     }
-  }, [dispatch, selectedCategory, shouldRefetch, selectedLocation, initialLoadComplete]);
+  }, [
+    dispatch,
+    selectedCategory,
+    shouldRefetch,
+    selectedLocation,
+    initialLoadComplete,
+  ]);
 
   const fetchPropertiesByLocationAndCategory = async () => {
     if (!selectedLocation) return;
@@ -206,17 +215,22 @@ const PageContent = () => {
         });
       }
 
-      const response = await axios.get(`${API_BASE_URL}/api/rentals`, { params });
+      const response = await axios.get(`${API_BASE_URL}/api/rentals`, {
+        params,
+      });
 
       if (response.data?.success) {
         const filteredResults = response.data.data.filter(
-          (property: PropertyType) => propertyTypes.includes(property.propertyType)
+          (property: PropertyType) =>
+            propertyTypes.includes(property.propertyType)
         );
         if (filteredResults.length === 0) {
           setLocationError(null);
         }
       } else {
-        setLocationError(response.data?.message || "Failed to fetch properties");
+        setLocationError(
+          response.data?.message || "Failed to fetch properties"
+        );
       }
     } catch {
       setLocationError(null);
@@ -225,33 +239,55 @@ const PageContent = () => {
 
   useEffect(() => {
     let isMounted = true;
+
     const fetchCoords = async () => {
       const coords = await Promise.all(
         properties.map(async (property: PropertyType) => {
+          // 🟦 Choose correct address with fallback
+          const addressToUse = property.location?.trim()
+            ? property.location
+            : property.streetName?.trim()
+            ? property.streetName
+            : property.nearestIntersection?.trim()
+            ? property.nearestIntersection
+            : "";
+
+          if (!addressToUse) return null; // nothing to geocode
+
           const res = await fetch(
             `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-              property.location
+              addressToUse
             )}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
           );
+
           const data = await res.json();
+
           if (data.status === "OK") {
             const { lat, lng } = data.results[0].geometry.location;
             return { property, lat, lng };
           }
+
           return null;
         })
       );
+
       if (isMounted) {
-        setPropertyCoords(coords.filter(Boolean) as { property: PropertyType; lat: number; lng: number }[]);
+        setPropertyCoords(
+          coords.filter(Boolean) as {
+            property: PropertyType;
+            lat: number;
+            lng: number;
+          }[]
+        );
       }
     };
+
     fetchCoords();
 
     return () => {
       isMounted = false;
     };
   }, [properties]);
-
 
   const handleDragEnd = (
     _: unknown,
@@ -286,7 +322,7 @@ const PageContent = () => {
       y.set(collapsedY);
       setIsExpanded(false);
     }
-    console.log(dragDownAndClose)
+    console.log(dragDownAndClose);
   }, [dragDownAndClose, collapsedY, y]);
 
   useEffect(() => {
@@ -301,7 +337,7 @@ const PageContent = () => {
 
   return (
     <div className="relative h-screen w-full overflow-hidden">
-      <header className="fixed z-20 w-full" ref={headerRef} >
+      <header className="fixed z-20 w-full" ref={headerRef}>
         <Navbar />
         <TabsBar />
       </header>
@@ -310,71 +346,76 @@ const PageContent = () => {
         {propertyCoords.length > 0 && (
           <PropertyLocationMapMobile
             key={propertyCoords.length}
-            propertiesWithCoords={propertyCoords} />
+            propertiesWithCoords={propertyCoords}
+          />
         )}
       </div>
 
-      {dragDownAndClose === false && <motion.div
-        className="absolute left-0 right-0 bg-white rounded-t-2xl shadow-lg z-10"
-        style={{ y: ySpring }}
-        drag="y"
-        dragConstraints={{ top: expandedY, bottom: collapsedY }}
-        dragElastic={0.2}
-        onDragEnd={handleDragEnd}
-        initial={false}
-        transition={{ duration: 0.25 }}
-      >
-        <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
-          <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
+      {dragDownAndClose === false && (
+        <motion.div
+          className="absolute left-0 right-0 bg-white rounded-t-2xl shadow-lg z-10"
+          style={{ y: ySpring }}
+          drag="y"
+          dragConstraints={{ top: expandedY, bottom: collapsedY }}
+          dragElastic={0.2}
+          onDragEnd={handleDragEnd}
+          initial={false}
+          transition={{ duration: 0.25 }}
+        >
+          <div className="relative px-4 pt-3 pb-5 bg-white rounded-t-3xl">
             <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
-              {properties.length} {formatCategoryLabel(selectedCategory)}
+              <div className="text-[#2C3C4E] font-medium text-center text-base mb-3">
+                {properties.length} {formatCategoryLabel(selectedCategory)}
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                router.push("/home");
+              }}
+              className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full transition-transform"
+            >
+              <Image
+                alt="Close"
+                src="/icons/fi-rr-cross-small.svg"
+                width={20}
+                height={20}
+              />
+            </button>
+          </div>
+
+          <div
+            ref={drawerRef}
+            className={`w-full h-[calc(100vh-60px)] px-4 pt-2 transition-all duration-200 ${
+              isExpanded
+                ? "overflow-y-scroll pointer-events-auto"
+                : "overflow-hidden pointer-events-none"
+            }`}
+          >
+            <div className="space-y-4 pb-24">
+              {properties.map((property) => {
+                const isWishlisted =
+                  Array.isArray(wishlistedId) && wishlistedId.length > 0
+                    ? wishlistedId.includes(property._id?.toString())
+                    : false;
+                return (
+                  <PropertyCardCarousel
+                    key={property._id}
+                    streetName={property.streetName}
+                    propertyId={property._id}
+                    images={property.images}
+                    nearestIntersection={property.nearestIntersection}
+                    address={property.location}
+                    price={property.monthlyPrice}
+                    date={new Date(property.startDate)}
+                    initialIsWishlisted={isWishlisted}
+                    onClick={() => router.push(`/show-listing/${property._id}`)}
+                  />
+                );
+              })}
             </div>
           </div>
-          <button
-            onClick={() => {
-              router.push("/home")
-            }}
-            className="absolute top-2 right-4 flex items-center justify-center h-7 w-7 bg-[#F4F4F4] p-1.5 rounded-full transition-transform"
-          >
-            <Image
-              alt="Close"
-              src="/icons/fi-rr-cross-small.svg"
-              width={20}
-              height={20}
-            />
-          </button>
-        </div>
-
-        <div
-          ref={drawerRef}
-          className={`w-full h-[calc(100vh-60px)] px-4 pt-2 transition-all duration-200 ${isExpanded
-            ? "overflow-y-scroll pointer-events-auto"
-            : "overflow-hidden pointer-events-none"
-            }`}
-        >
-          <div className="space-y-4 pb-24">
-            {properties.map((property) => {
-              const isWishlisted =
-                Array.isArray(wishlistedId) && wishlistedId.length > 0
-                  ? wishlistedId.includes(property._id?.toString())
-                  : false;
-              return (
-                <PropertyCardCarousel
-                  key={property._id}
-                  streetName={property.streetName}
-                  propertyId={property._id}
-                  images={property.images}
-                  address={property.location}
-                  price={property.monthlyPrice}
-                  date={new Date(property.startDate)}
-                  initialIsWishlisted={isWishlisted}
-                  onClick={() => router.push(`/show-listing/${property._id}`)}
-                />
-              )
-            })}
-          </div>
-        </div>
-      </motion.div>}
+        </motion.div>
+      )}
     </div>
   );
 };

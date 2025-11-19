@@ -192,7 +192,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       });
       return;
     }
-    if( !streetName.trim()){
+    if( !streetName.trim() && !intersection.trim()){
       toast.error("Please enter your full street address (e.g., 123 Main St).");
       return;
     }

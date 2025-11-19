@@ -778,7 +778,7 @@ export default function ShowListing() {
                                     // Example action: navigate to a filtered search by location
                                     router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
                                 }}
-                            >{property.streetName}</h2>
+                            >{property.streetName?property.streetName:property.nearestIntersection}</h2>
                             <p className="font-semibold text-base">${property.monthlyPrice}
                                 <span className='text-xs font-light'>/month</span>
                             </p>

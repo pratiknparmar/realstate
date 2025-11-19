@@ -714,6 +714,7 @@ export default function Home() {
                             }
                             address={property.location || "No address provided"}
                             streetName={property.streetName}
+                            nearestIntersection={property.nearestIntersection}
                             initialIsWishlisted={isWishlisted}
                             price={property.monthlyPrice || 0}
                             date={

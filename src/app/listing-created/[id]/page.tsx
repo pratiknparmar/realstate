@@ -561,7 +561,7 @@ export default function ReviewListing() {
                 </div>
 
                 <div className="bg-[#FFF] rounded-t-3xl p-6 h-full flex flex-col">
-                    <SuccessCardCarousel streetName={property.streetName} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
+                    <SuccessCardCarousel streetName={property.streetName} nearestIntersection={property.nearestIntersection} date={new Date(property.startDate)} images={property.images} price={property.monthlyPrice} propertyId={''} onClick={() => { }} />
 
                     <div className={`mt-8 ${inter.className}`}>
                         <h2 className="text-sm font-medium text-[#2C3C4E] mb-4">What&apos;s next?</h2>

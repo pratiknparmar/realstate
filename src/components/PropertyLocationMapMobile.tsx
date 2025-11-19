@@ -11,6 +11,7 @@ import api from '@/lib/axios';
 
 type PropertyType = {
   images: string[];
+  nearestIntersection:string;
   location: string;
   streetName:string;
   monthlyPrice: number;
@@ -245,6 +246,7 @@ export const PropertyLocationMapMobile = ({ propertiesWithCoords }: Props) => {
             <PropertyCardCarouselMap
               propertyId={activeId}
               images={property.images}
+              nearestIntersection={property.nearestIntersection}
               streetName={property.streetName}
               address={property.location}
               price={property.monthlyPrice}

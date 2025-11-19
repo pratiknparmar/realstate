@@ -10,6 +10,7 @@ interface Listing {
   _id: string
   location: string
   streetName:string
+  nearestIntersection:string
   createdAt: string
   images: string[]
   monthlyPrice: number
@@ -93,6 +94,7 @@ export default function ManageListingPage() {
                   <ManageLIstingCard
                     key={listing._id}
                     streetName={listing.streetName}
+                    nearestIntersection={listing.nearestIntersection}
                     address={listing.location}
                     date={new Date(listing.createdAt)}
                     images={listing.images}

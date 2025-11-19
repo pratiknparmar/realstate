@@ -248,7 +248,7 @@ export default function Page() {
                 return;
             }
 
-            if (!location) {
+            if (!location && !intersection) {
                 alert("Please provide a location");
                 setActiveStep(3);
                 setIsSubmitting(false);

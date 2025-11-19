@@ -1,7 +1,10 @@
 "use client";
 
 import { applyFilters } from "@/redux/slices/categorySlice";
-import { closeFilterModal, openFilterModal } from "@/redux/slices/filterModalSlice";
+import {
+  closeFilterModal,
+  openFilterModal,
+} from "@/redux/slices/filterModalSlice";
 import { closePopup, openPopup } from "@/redux/slices/showPopups";
 import { Menu as MenuIcon } from "lucide-react";
 import { Inter, Knewave } from "next/font/google";
@@ -18,7 +21,10 @@ import OnBoardingPopup from "./OnboardingPopup";
 import SignUpModal from "./RegisterPopup";
 
 import { fetchPropertiesByCategory } from "@/redux/slices/categorySlice";
-import { clearSelectedLocation, setSelectedLocation } from "@/redux/slices/locationSlice";
+import {
+  clearSelectedLocation,
+  setSelectedLocation,
+} from "@/redux/slices/locationSlice";
 import ForgotPasswordModal from "./ForgotPassword";
 
 import axios from "axios";
@@ -33,7 +39,12 @@ const inter = Inter({
 });
 
 // Define category type for type safety
-type CategoryType = 'privateRoom' | 'apartments' | 'houses' | 'sharing' | 'basement';
+type CategoryType =
+  | "privateRoom"
+  | "apartments"
+  | "houses"
+  | "sharing"
+  | "basement";
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -53,30 +64,39 @@ export default function Navbar() {
     "/wishlist",
     "/profile",
     "/notifications",
-    '/edit-listing',
+    "/edit-listing",
     "/personal-details",
     "/help-feedback",
     "/complete-account",
-    '/create-listing',
+    "/create-listing",
     "/create-listing-steps",
   ];
 
   const router = useRouter();
   const pathname = usePathname();
   const shouldHide = hidePaths.some((path) => pathname.includes(path));
-  const shouldHideSearch = hidePathsSearch.some((path) => pathname.includes(path));
+  const shouldHideSearch = hidePathsSearch.some((path) =>
+    pathname.includes(path)
+  );
   const [isInputFocused, setIsInputFocused] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const isFilterModalOpen = useSelector((state: RootState) => state.filterModal.isOpen);
+  const isFilterModalOpen = useSelector(
+    (state: RootState) => state.filterModal.isOpen
+  );
 
   // Search state
   const [searchValue, setSearchValue] = useState("");
   const [isSearchPanelOpen, setIsSearchPanelOpen] = useState(false);
-  const [isDesktopSearchPanelOpen, setIsDesktopSearchPanelOpen] = useState(false);
-  const { selectedLocation } = useSelector((state: RootState) => state.location);
-  const { selectedCategory } = useSelector((state: RootState) => state.category) as { selectedCategory: CategoryType };
+  const [isDesktopSearchPanelOpen, setIsDesktopSearchPanelOpen] =
+    useState(false);
+  const { selectedLocation } = useSelector(
+    (state: RootState) => state.location
+  );
+  const { selectedCategory } = useSelector(
+    (state: RootState) => state.category
+  ) as { selectedCategory: CategoryType };
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const desktopSearchContainerRef = useRef<HTMLDivElement>(null);
@@ -102,9 +122,6 @@ export default function Navbar() {
     (selectedFilters.length > 0 ? 1 : 0) +
     (selectedSort !== "price" ? 1 : 0);
 
-
-
-
   const [locations, setLocations] = useState<string[]>([]);
   const [isLoadingLocations, setIsLoadingLocations] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -113,11 +130,20 @@ export default function Navbar() {
   // Get recent searches from Redux
   const { recentSearches } = useSelector((state: RootState) => state.location);
 
+  const [scriptLoaded, setScriptLoaded] = useState(false);
 
+  useEffect(() => {
+    if (window.google?.maps?.places) {
+      setScriptLoaded(true);
+      return;
+    }
 
-
-
-
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`;
+    script.async = true;
+    script.onload = () => setScriptLoaded(true);
+    document.body.appendChild(script);
+  }, []);
 
   // Debounce search input and fetch locations
   useEffect(() => {
@@ -133,26 +159,6 @@ export default function Navbar() {
     return () => clearTimeout(timer);
   }, [searchValue]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const fetchLocations = async (searchTerm: string) => {
     if (!searchTerm || searchTerm.length < 2) {
       setLocations([]);
@@ -164,10 +170,11 @@ export default function Navbar() {
 
     try {
       // API base URL should come from environment variables in production
-      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
       const response = await axios.get(`${API_BASE_URL}/api/locations`, {
-        params: { search: searchTerm }
+        params: { search: searchTerm },
       });
 
       if (response.data && response.data.success) {
@@ -178,7 +185,7 @@ export default function Navbar() {
         setLocations([
           `${searchTerm}, Ontario`,
           `${searchTerm}, BC`,
-          `${searchTerm}, Alberta`
+          `${searchTerm}, Alberta`,
         ]);
       }
     } catch (err) {
@@ -188,7 +195,7 @@ export default function Navbar() {
       setLocations([
         `${searchTerm}, Ontario`,
         `${searchTerm}, BC`,
-        `${searchTerm}, Alberta`
+        `${searchTerm}, Alberta`,
       ]);
     } finally {
       setIsLoadingLocations(false);
@@ -255,28 +262,10 @@ export default function Navbar() {
     );
   };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   // Handler for confirming logout
   const handleLogout = () => {
     console.log("User logged out!");
-    dispatch(closePopup('logout'));
+    dispatch(closePopup("logout"));
   };
 
   // Open search panel when input is focused
@@ -293,7 +282,10 @@ export default function Navbar() {
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     // Don't immediately unfocus if user is clicking the clear button
     // We'll handle this in the clear button click handler
-    if (!e.relatedTarget || !e.relatedTarget.classList.contains('search-clear-btn')) {
+    if (
+      !e.relatedTarget ||
+      !e.relatedTarget.classList.contains("search-clear-btn")
+    ) {
       setIsInputFocused(false);
     }
   };
@@ -307,7 +299,6 @@ export default function Navbar() {
       searchInputRef.current.blur();
     }
   };
-
 
   // Handle search input changes
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -434,18 +425,23 @@ export default function Navbar() {
     };
   }, [isDesktopSearchPanelOpen]);
 
-
   // Get a user-friendly placeholder for search based on the selected category
   const getSearchPlaceholder = (): string => {
     if (pathname === "/messages") return "Search messages";
 
     switch (selectedCategory) {
-      case 'privateRoom': return "Search location";
-      case 'apartments': return "Search location";
-      case 'houses': return "Search location";
-      case 'sharing': return "Search location";
-      case 'basement': return "Search location";
-      default: return "Search location";
+      case "privateRoom":
+        return "Search location";
+      case "apartments":
+        return "Search location";
+      case "houses":
+        return "Search location";
+      case "sharing":
+        return "Search location";
+      case "basement":
+        return "Search location";
+      default:
+        return "Search location";
     }
   };
 
@@ -466,7 +462,9 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`sticky top-0 z-20 bg-[#1c1c1c] text-white ${inter.className}`}>
+      <nav
+        className={`sticky top-0 z-20 bg-[#1c1c1c] text-white ${inter.className}`}
+      >
         {/* 
           ==================
           MOBILE VIEW (<768px)
@@ -474,7 +472,11 @@ export default function Navbar() {
         */}
         <div className="md:hidden sticky top-0 w-full px-5 py-2 pt-3 rounded-t-3xl flex flex-col space-y-5">
           {/* 1) Brand in the middle */}
-          <div className={`${shouldHide ? "hidden" : "flex"} items-center justify-center py-1`}>
+          <div
+            className={`${
+              shouldHide ? "hidden" : "flex"
+            } items-center justify-center py-1`}
+          >
             {/* <div className="mr-2 h-4 w-4 rounded-full bg-[#0A84FF]" />
             <span
               onClick={() => router.push("/home")}
@@ -505,11 +507,21 @@ export default function Navbar() {
             </div>
           )}
           {pathname === "/messages" && (
-            <h1 className="text-sm self-center text-white font-medium">Message</h1>
+            <h1 className="text-sm self-center text-white font-medium">
+              Message
+            </h1>
           )}
-          <div className={`${shouldHideSearch ? "hidden" : "flex"} flex items-center justify-between`}>
+          <div
+            className={`${
+              shouldHideSearch ? "hidden" : "flex"
+            } flex items-center justify-between`}
+          >
             {/* Search Section */}
-            <div className={`bg-[#2F2F2F] rounded-full flex items-center py-2.5 ${isInputFocused ? 'w-full' : 'flex-1 mr-3'}`}>
+            <div
+              className={`bg-[#2F2F2F] rounded-full flex items-center py-2.5 ${
+                isInputFocused ? "w-full" : "flex-1 mr-3"
+              }`}
+            >
               <div className="bg-[#1c1c1c] p-2 rounded-full ml-2">
                 <Image
                   src="/icons/search-icon.svg"
@@ -528,9 +540,7 @@ export default function Navbar() {
                 onKeyDown={handleKeyDown}
                 placeholder={selectedLocation || getSearchPlaceholder()}
                 className="ml-3 flex-1 text-[14px] placeholder:text-white text-white font-light tracking-[-0.3px] bg-transparent border-none outline-none"
-                style={{
-
-                }}
+                style={{}}
               />
               {(searchValue || isInputFocused) && (
                 <button
@@ -554,7 +564,9 @@ export default function Navbar() {
               <div className="relative flex-shrink-0">
                 <button
                   onClick={() => dispatch(openFilterModal())}
-                  className={`h-11 w-11 rounded-full flex items-center justify-center relative ${compositeCount > 0 ? "bg-[#0A84FF]" : "bg-[#353537]"}`}
+                  className={`h-11 w-11 rounded-full flex items-center justify-center relative ${
+                    compositeCount > 0 ? "bg-[#0A84FF]" : "bg-[#353537]"
+                  }`}
                 >
                   <Image
                     src="/icons/mobileslider.svg"
@@ -593,17 +605,23 @@ export default function Navbar() {
               Findmyrentals
             </div>
             {pathname === "/complete-account" && (
-              <div className={`ml-4 text-xl ${inter.className} text-white`}>Create Profile</div>
+              <div className={`ml-4 text-xl ${inter.className} text-white`}>
+                Create Profile
+              </div>
             )}
             {pathname === "/notifications" && (
-              <div className={`ml-4 text-xl ${inter.className} text-white`}>Notifications</div>
+              <div className={`ml-4 text-xl ${inter.className} text-white`}>
+                Notifications
+              </div>
             )}
           </div>
 
           {/* Desktop search bar with its search container */}
           <div
             ref={desktopSearchContainerRef}
-            className={`${shouldHide ? "hidden" : "flex"} relative items-center`}
+            className={`${
+              shouldHide ? "hidden" : "flex"
+            } relative items-center`}
           >
             <div className="flex items-center bg-[#2F2F2F] rounded-full px-4 py-2 md:w-[18rem] lg:w-[26.18rem]">
               <div className="bg-[#1c1c1c] p-2 rounded-full">
@@ -630,9 +648,25 @@ export default function Navbar() {
                   className="ml-2 search-clear-btn"
                 >
                   <div className="bg-[#8E8E93] rounded-full w-5 h-5 flex items-center justify-center">
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1 1L9 9" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                      <path d="M9 1L1 9" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 10 10"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M1 1L9 9"
+                        stroke="white"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M9 1L1 9"
+                        stroke="white"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
                     </svg>
                   </div>
                 </button>
@@ -649,14 +683,20 @@ export default function Navbar() {
                     className="flex items-center w-full py-3 px-2 mb-4 rounded-lg hover:bg-[#3D3D3D] transition-colors"
                   >
                     <div className="bg-[#1c1c1c] p-2 rounded-full mr-3">
-                      <Image src="/icons/location-icon.svg" height={12} width={12} alt="location"
+                      <Image
+                        src="/icons/location-icon.svg"
+                        height={12}
+                        width={12}
+                        alt="location"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.src = "/icons/search-icon.svg";
                         }}
                       />
                     </div>
-                    <span className="text-[#0A84FF] text-sm">Use my current location</span>
+                    <span className="text-[#0A84FF] text-sm">
+                      Use my current location
+                    </span>
                   </button>
 
                   {/* Loading indicator */}
@@ -669,7 +709,9 @@ export default function Navbar() {
                   {/* Search results - show when user is searching */}
                   {searchValue && !isLoadingLocations && (
                     <>
-                      <h3 className="text-white text-sm font-medium mb-3">Search Results</h3>
+                      <h3 className="text-white text-sm font-medium mb-3">
+                        Search Results
+                      </h3>
                       <div className="space-y-2">
                         {locations.length > 0 ? (
                           locations.map((location, index) => (
@@ -679,14 +721,22 @@ export default function Navbar() {
                               onClick={() => handleLocationSelect(location)}
                             >
                               <div className="bg-[#1c1c1c] p-2 rounded-full mr-3">
-                                <Image src="/icons/search-icon.svg" height={12} width={12} alt="search" />
+                                <Image
+                                  src="/icons/search-icon.svg"
+                                  height={12}
+                                  width={12}
+                                  alt="search"
+                                />
                               </div>
-                              <span className="text-white text-sm">{location}</span>
+                              <span className="text-white text-sm">
+                                {location}
+                              </span>
                             </div>
                           ))
                         ) : (
                           <div className="text-gray-400 text-sm p-2">
-                            No locations found matching &qupt;{searchValue}&qupt;
+                            No locations found matching &qupt;{searchValue}
+                            &qupt;
                           </div>
                         )}
                       </div>
@@ -696,7 +746,9 @@ export default function Navbar() {
                   {/* Recent searches - show when not searching */}
                   {!searchValue && recentSearches.length > 0 && (
                     <>
-                      <h3 className="text-white text-sm font-medium mb-3">Recent Searches</h3>
+                      <h3 className="text-white text-sm font-medium mb-3">
+                        Recent Searches
+                      </h3>
                       <div className="space-y-2">
                         {recentSearches.slice(0, 3).map((location, index) => (
                           <div
@@ -705,9 +757,16 @@ export default function Navbar() {
                             onClick={() => handleLocationSelect(location)}
                           >
                             <div className="bg-[#1c1c1c] p-2 rounded-full mr-3">
-                              <Image src="/icons/search-icon.svg" height={12} width={12} alt="search" />
+                              <Image
+                                src="/icons/search-icon.svg"
+                                height={12}
+                                width={12}
+                                alt="search"
+                              />
                             </div>
-                            <span className="text-white text-sm">{location}</span>
+                            <span className="text-white text-sm">
+                              {location}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -715,11 +774,7 @@ export default function Navbar() {
                   )}
 
                   {/* Popular locations - show when not searching or when no recent searches */}
-                  {!searchValue && (
-                    <>
-
-                    </>
-                  )}
+                  {!searchValue && <></>}
 
                   {/* Clear search button - only show when search is active */}
                   {selectedLocation && (
@@ -745,21 +800,28 @@ export default function Navbar() {
             <button
               onClick={() => router.push("/create-listing")}
               type="button"
-              className={`${pathname === "/create-listing-steps" ? "hidden" : "flex"} text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
+              className={`${
+                pathname === "/create-listing-steps" ? "hidden" : "flex"
+              } text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
             >
               Create listing
             </button>
             <button
               onClick={() => router.push("/manage-listing")}
               type="button"
-              className={`${pathname === "/create-listing-steps" ? "hidden" : "flex"} text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
+              className={`${
+                pathname === "/create-listing-steps" ? "hidden" : "flex"
+              } text-sm font-semibold bg-transparent text-white hover:underline hover:opacity-80 transition-all`}
             >
               Manage listing
             </button>
 
             <div
-              className={`${pathname === "/create-listing-steps" ? "hidden" : "flex"} relative flex items-center px-3 py-2 rounded-full transition-all duration-200 ${menuOpen || profileMenuOpen ? "bg-[#0A84FF]" : "bg-[#353537]"
-                }`}
+              className={`${
+                pathname === "/create-listing-steps" ? "hidden" : "flex"
+              } relative flex items-center px-3 py-2 rounded-full transition-all duration-200 ${
+                menuOpen || profileMenuOpen ? "bg-[#0A84FF]" : "bg-[#353537]"
+              }`}
             >
               <button
                 className="mr-4"
@@ -778,23 +840,40 @@ export default function Navbar() {
                 }}
                 className="flex h-5 w-5 items-center justify-center rounded-full"
               >
-                <Image src="/icons/userIcon.png" alt="User Icon" width={38} height={38} />
+                <Image
+                  src="/icons/userIcon.png"
+                  alt="User Icon"
+                  width={38}
+                  height={38}
+                />
               </button>
 
               {/* Menu dropdowns (unchanged) */}
               {menuOpen && (
                 <div className="absolute right-2 top-[110%] mt-2 w-[10rem] bg-white text-black rounded-lg shadow-md">
                   <ul className="flex flex-col py-2 text-[0.875rem]">
-                    <li onClick={() => dispatch(openPopup('login'))} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => dispatch(openPopup("login"))}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Login
                     </li>
-                    <li onClick={() => dispatch(openPopup('signup'))} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => dispatch(openPopup("signup"))}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Sign up
                     </li>
-                    <li onClick={() => router.push("/create-listing")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/create-listing")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       List your place
                     </li>
-                    <li onClick={() => router.push("/help-feedback")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/help-feedback")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Help center
                     </li>
                   </ul>
@@ -804,25 +883,46 @@ export default function Navbar() {
               {profileMenuOpen && (
                 <div className="absolute right-2 top-[110%] mt-2 w-[10rem] bg-white text-black rounded-lg shadow-md">
                   <ul className="flex flex-col py-2 text-[0.875rem]">
-                    <li onClick={() => router.push("/messages")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/messages")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Messages
                     </li>
-                    <li onClick={() => router.push("/wishlist")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/wishlist")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Wishlist
                     </li>
-                    <li onClick={() => router.push("/complete-account")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/complete-account")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Create profile
                     </li>
-                    <li onClick={() => router.push("/notifications")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/notifications")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Notifications
                     </li>
-                    <li onClick={() => router.push("/personal-details")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/personal-details")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Personal detail
                     </li>
-                    <li onClick={() => router.push("/help-feedback")} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => router.push("/help-feedback")}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Feedback
                     </li>
-                    <li onClick={() => dispatch(openPopup('logout'))} className="cursor-pointer px-4 py-2 hover:bg-gray-100">
+                    <li
+                      onClick={() => dispatch(openPopup("logout"))}
+                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                    >
                       Logout
                     </li>
                   </ul>
@@ -831,8 +931,14 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className={`${pathname === "/create-listing-steps" ? "flex" : "hidden"} flex-row items-center space-x-8`}>
-            <button className="text-white font-inter text-[14px] font-semibold leading-[47px]">Feedback</button>
+          <div
+            className={`${
+              pathname === "/create-listing-steps" ? "flex" : "hidden"
+            } flex-row items-center space-x-8`}
+          >
+            <button className="text-white font-inter text-[14px] font-semibold leading-[47px]">
+              Feedback
+            </button>
             <button className="flex flex-col justify-center bg-[#353537] rounded-full w-[78px] h-[39px] flex-shrink-0 text-white font-inter text-[14px] font-normal leading-[47px]">
               Exit
             </button>
@@ -852,6 +958,7 @@ export default function Navbar() {
         isOpen={isSearchPanelOpen}
         onClose={handleCloseSearchPanel}
         searchValue={searchValue}
+        scriptLoaded={scriptLoaded}
         onClearLocation={() => {
           dispatch(clearSelectedLocation());
           // Refetch properties by category when location filter is cleared

@@ -15,6 +15,7 @@ interface PropertyCardCarouselMapProps {
     images: string[];
     address: string;
     streetName:string;
+    nearestIntersection:string;
     price: number;
     date: Date;
     propertyId: string;
@@ -25,6 +26,7 @@ export default function PropertyCardCarouselMap({
     onClick,
     images,
     streetName,
+    nearestIntersection,
     price,
     date,
     propertyId,
@@ -168,7 +170,7 @@ export default function PropertyCardCarouselMap({
 
             <div className="py-4 px-3 sm:py-5 sm:px-4">
                 <div className="flex justify-between items-center">
-                    <h2 className="font-medium text-[#2C3C4E] text-xs sm:text-sm">{streetName}</h2>
+                    <h2 className="font-medium text-[#2C3C4E] text-xs sm:text-sm">{streetName?streetName:nearestIntersection}</h2>
                     <p className="font-medium text-[#2C3C4E] text-xs sm:text-sm">
                         ${price}<span className="font-light text-[0.6rem] sm:text-xs">/month</span>
                     </p>
