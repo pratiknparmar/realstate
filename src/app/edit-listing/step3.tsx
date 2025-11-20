@@ -28,6 +28,12 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [disableNext, setDisableNext] = useState(true);
 
+  useEffect(() => {
+    if (!location || location.trim() === "") {
+      setStreetName("");
+    }
+  }, [location, setStreetName]);
+
   // Load Google Maps Places API script once
   useEffect(() => {
     if (window.google?.maps?.places) {
@@ -52,6 +58,20 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     debounce: 300,
   });
 
+  // New centralized logic
+  useEffect(() => {
+    const hasValidAddress =
+      location?.trim() !== "" && streetName?.trim() !== "";
+    const hasIntersection = intersection?.trim() !== "";
+
+    // If EITHER address is valid OR intersection is valid, enable button
+    if (hasValidAddress || hasIntersection) {
+      setDisableNext(false);
+    } else {
+      setDisableNext(true);
+    }
+  }, [location, streetName, intersection]);
+
   // Sync hook's value with location prop only when they differ (and script loaded)
   useEffect(() => {
     if (scriptLoaded && location !== value) {
@@ -60,11 +80,6 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
       if (location) handleStreetname(location);
     }
   }, [location, scriptLoaded, setValue, value]);
-
-  useEffect(() => {
-    if(intersection)
-      setDisableNext(false)
-  }, [intersection]);
 
   // Close suggestions when clicking outside
   useEffect(() => {
@@ -144,7 +159,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
     setLocation(e.target.value);
-    setDisableNext(true);
+    // setDisableNext(true);
     setStreetName("");
   };
 

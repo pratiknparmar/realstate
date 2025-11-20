@@ -152,6 +152,10 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 }) => {
 
   useEffect(() => {
+    if (!location) {
+      setStreetName("");
+      return;
+    }
   // If the user revisits the page and both location & streetName exist,
   // skip forcing them to re-enter anything
   if (location && !streetName) {
