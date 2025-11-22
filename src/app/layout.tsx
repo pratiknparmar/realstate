@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     siteName: "Find My Rentals",
     images: [
       {
-        url: "/icons/logo2.png", 
+        url: "https://findmyrentals.ca/icons/logo2.png",
         width: 1200,
         height: 630,
       },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Find My Rentals",
     description: "Find Your Desired Rentals",
-    images: ["/icons/logo2.png"],
+    images: ["https://findmyrentals.ca/icons/logo2.png"],
   },
 };
 
