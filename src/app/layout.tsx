@@ -1,15 +1,18 @@
-import ProtectedRoute from '@/components/ProtectedRoute';
+import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/context/AuthContext";
 import { Providers } from "@/redux/Provider";
-import '@mantine/core/styles.css';
+import "@mantine/core/styles.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { GoogleAnalytics } from '@/components/GoogleAnalytics';
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import "./globals.css";
 
-import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
-import { Toaster } from 'react-hot-toast';
-
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+} from "@mantine/core";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +27,29 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Find My Rentals",
   description: "Find Your Desired Rentals",
-  icons: '/icons/logo2.svg'
+  icons: "/icons/logo2.svg",
+
+  openGraph: {
+    title: "Find My Rentals",
+    description: "Find Your Desired Rentals",
+    url: "https://findmyrentals.ca",
+    siteName: "Find My Rentals",
+    images: [
+      {
+        url: "/icons/logo2.png", 
+        width: 1200,
+        height: 630,
+      },
+    ],
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Find My Rentals",
+    description: "Find Your Desired Rentals",
+    images: ["/icons/logo2.png"],
+  },
 };
 
 export default function RootLayout({
@@ -35,13 +60,16 @@ export default function RootLayout({
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
         <ColorSchemeScript />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <GoogleAnalytics/>
+        <GoogleAnalytics />
         <MantineProvider>
           <Providers>
             <AuthProvider>
