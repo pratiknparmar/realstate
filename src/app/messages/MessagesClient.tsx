@@ -1226,8 +1226,8 @@ export default function ChatList() {
                         >
                           <div
                             className={`p-4 ${message.sender._id === currentUserId
-                              ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#F4F4F4] text-[#2C3C4E]"
-                              : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#353537] text-white"
+                              ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF] text-white"
+                              : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4] text-black"
                               } `}
                           >
                             <p className="font-inter text-[15px] font-normal leading-relaxed">

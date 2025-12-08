@@ -444,9 +444,9 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
             "/icons/placeholderimageformessage.svg"
           }
           alt="property"
-          width={34}
-          height={34}
-          className="rounded-full object-cover w-12 h-12 mr-2"
+          width={48}
+          height={48}
+          className="rounded-full object-cover w-12 h-12 aspect-square mr-2"
         />
 
         <span className="text-white text-sm font-medium">

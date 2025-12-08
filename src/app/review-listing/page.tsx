@@ -536,22 +536,34 @@ export default function ShowListing() {
             >
               <div className="flex flex-col space-y-4">
                 {/* Name & Price row */}
-                <div className="flex md:w-full items-center justify-start gap-40">
-                  <div className="flex flex-row ml-6">
-                    <h2 className="font-semibold text-base">{property.streetName ? property.streetName : property.nearestIntersection}</h2>
-                    <h2 className="text-lg font-semibold">
-                      {property.location} &nbsp;&nbsp; ${property.monthlyPrice}
-                      /month
-                    </h2>
-                  </div>
-                  <button
-                    className="bg-blue-500 text-white px-3  ml-44 py-2 rounded-3xl w-[15rem]"
-                    onClick={handlePublish}
-                    disabled={submitting}
-                  >
-                    {submitting ? "Publishing..." : "Publish"}
-                  </button>
-                </div>
+                <div className="flex md:w-full items-start justify-between ml-6 flex-wrap">
+
+  {/* LEFT SECTION (Street + Location) */}
+  <div className="flex flex-row gap-6 flex-wrap max-w-[60%] mr-4">
+
+  {/* FIRST H2 → street + location */}
+  <h2 className="font-semibold text-base flex flex-wrap">
+    {property.streetName ? property.streetName : property.nearestIntersection}
+   
+  </h2>
+
+  {/* SECOND H2 → only price */}
+  <h2 className="text-lg  whitespace-nowrap">
+       <span className="font-semibold">${property.monthlyPrice}</span>/month
+  </h2>
+
+</div>
+
+  {/* RIGHT (Publish Button) */}
+  <button
+    className="bg-blue-500 text-white px-2 py-1 rounded-3xl w-[12rem] mr-16"
+    onClick={handlePublish}
+    disabled={submitting}
+  >
+    {submitting ? "Publishing..." : "Publish"}
+  </button>
+</div>
+
 
                 {/* Availability */}
                 <div className="text-sm mb-3 ml-6">

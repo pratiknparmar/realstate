@@ -290,7 +290,7 @@ export default function ShowListing() {
         }
     };
 
-    
+
     // Handle send message button click
     const handleSendMessage = async () => {
         // Check for token in localStorage
@@ -580,7 +580,7 @@ export default function ShowListing() {
                                     >
                                         {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
-                                    <PropertyActionButtons propertyId={property._id}  className='pl-80'/>
+                                    <PropertyActionButtons propertyId={property._id} className='pl-80' />
                                 </div>
 
                                 <div className="text-sm mb-3">
@@ -690,7 +690,7 @@ export default function ShowListing() {
                     </div>
                 </div>
 
-               <hr className="border-gray-400 mt-10 ml-20 mr-20" />
+                <hr className="border-gray-400 mt-10 ml-20 mr-20" />
 
 
                 {/* Amenities */}
@@ -721,7 +721,7 @@ export default function ShowListing() {
                             onClick={() =>
                                 router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`)
                             }
-                            className="font-normal text-base text-blue-400 cursor-pointer hover:underline"
+                            className="font-normal text-base  cursor-pointer hover:underline"
                         >
                             {property.location}
                         </span>
