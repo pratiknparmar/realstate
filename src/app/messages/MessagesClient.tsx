@@ -111,15 +111,28 @@ export default function ChatList() {
 
   const [profileGender, setProfileGender] = useState<string>("Select");
   const [profileAbout, setProfileAbout] = useState<string>("");
-  const [profileSelectedLanguages, setProfileSelectedLanguages] = useState<string[]>([]);
+  const [profileSelectedLanguages, setProfileSelectedLanguages] = useState<
+    string[]
+  >([]);
 
   const profileLanguageOptions: string[] = [
-    "English", "French", "Hindi", "Gujarati",
-    "Punjabi", "Mandarin", "Telugu", "Urdu",
-    "Spanish", "Korean", "Russian", "Filipino",
-    "Tamil", "Malayalam", "Not Listed", "Skip"
+    "English",
+    "French",
+    "Hindi",
+    "Gujarati",
+    "Punjabi",
+    "Mandarin",
+    "Telugu",
+    "Urdu",
+    "Spanish",
+    "Korean",
+    "Russian",
+    "Filipino",
+    "Tamil",
+    "Malayalam",
+    "Not Listed",
+    "Skip",
   ];
-
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -158,7 +171,6 @@ export default function ChatList() {
 
     fetchProfile();
   }, []);
-
 
   useEffect(() => {
     if (chatId && chats.length > 0) {
@@ -578,7 +590,8 @@ export default function ChatList() {
       }
 
       console.log(
-        `[${new Date().toISOString()}] Sending message to chat: ${selectedChat._id
+        `[${new Date().toISOString()}] Sending message to chat: ${
+          selectedChat._id
         }`
       );
 
@@ -657,7 +670,7 @@ export default function ChatList() {
     }
 
     // Fallback
-    if (!title) return null;
+    if (!title) return chat.messages[0].sender.fullName;
 
     // Truncate if too long
     if (title.length > 40) {
@@ -781,9 +794,9 @@ export default function ChatList() {
                       src={
                         listingLength > 0
                           ? selectedChat.users?.[0]?.profilePicture ||
-                          "/icons/similarlisting.png"
+                            "/icons/similarlisting.png"
                           : selectedChat.rentalProperty?.images?.[0] ||
-                          "/icons/similarlisting.png"
+                            "/icons/similarlisting.png"
                       }
                       alt="Main"
                       width={30}
@@ -793,7 +806,15 @@ export default function ChatList() {
 
                     {/* Chat Title */}
                     <span className="text-white font-inter text-[14px] font-medium leading-[194%]">
+                      {console.log(
+                        "DEBUG TITLE:",
+                        formatChatTitle(selectedChat),
+                        selectedChat
+                      )}
                       {formatChatTitle(selectedChat)}
+                      {/* {
+                        selectedChat.messages[0].sender.fullName
+                      } */}
                     </span>
                   </div>
 
@@ -830,22 +851,25 @@ export default function ChatList() {
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-3 ${message.sender._id === currentUserId
-                            ? "self-end text-right ml-auto"
-                            : "self-start text-left mr-auto"
-                            }`}
+                          className={`mb-3 ${
+                            message.sender._id === currentUserId
+                              ? "self-end text-right ml-auto"
+                              : "self-start text-left mr-auto"
+                          }`}
                         >
                           <div
-                            className={`max-w-64 p-3 ${message.sender._id === currentUserId
-                              ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
-                              : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
-                              }`}
+                            className={`max-w-64 p-3 ${
+                              message.sender._id === currentUserId
+                                ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
+                                : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
+                            }`}
                           >
                             <p
-                              className={`${message.sender._id === currentUserId
-                                ? "text-white font-medium"
-                                : "text-[#2C3C4E] font-normal"
-                                } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
+                              className={`${
+                                message.sender._id === currentUserId
+                                  ? "text-white font-medium"
+                                  : "text-[#2C3C4E] font-normal"
+                              } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
                             >
                               {message.content}
                             </p>
@@ -968,8 +992,9 @@ export default function ChatList() {
                       }}
                     />
                     <button
-                      className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                        } flex items-center justify-center`}
+                      className={`w-10 h-10 rounded-full ${
+                        isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                      } flex items-center justify-center`}
                       onClick={handleSendMessage}
                       disabled={isUploading}
                     >
@@ -1019,8 +1044,9 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat._id}>
                         <div
-                          className={`${chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
-                            } flex justify-between items-start p-5 cursor-pointer`}
+                          className={`${
+                            chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
+                          } flex justify-between items-start p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           {/* Left Section: Image + Text */}
@@ -1029,9 +1055,9 @@ export default function ChatList() {
                               src={
                                 listingLength > 0
                                   ? chat.otherUsers?.[0]?.profilePicture ||
-                                  "/icons/similarlisting.png"
+                                    "/icons/similarlisting.png"
                                   : chat.rentalProperty?.images?.[0] ||
-                                  "/icons/similarlisting.png"
+                                    "/icons/similarlisting.png"
                               }
                               alt="Thumbnail"
                               width={40}
@@ -1049,7 +1075,7 @@ export default function ChatList() {
                                     fontSize: "14px",
                                     lineHeight: "124%",
                                   }}
-                                // title={formatChatTitle(chat)} // tooltip
+                                  // title={formatChatTitle(chat)} // tooltip
                                 >
                                   {formatChatTitle(chat)}
                                 </span>
@@ -1059,10 +1085,11 @@ export default function ChatList() {
                                     fontFamily: "Inter",
                                     lineHeight: "120%",
                                   }}
-                                  className={`${chat.unreadCount === 0
-                                    ? "font-normal"
-                                    : "font-medium"
-                                    } text-sm whitespace-nowrap ml-2`}
+                                  className={`${
+                                    chat.unreadCount === 0
+                                      ? "font-normal"
+                                      : "font-medium"
+                                  } text-sm whitespace-nowrap ml-2`}
                                 >
                                   {formatRelativeTime(chat.updatedAt)}
                                 </span>
@@ -1128,7 +1155,9 @@ export default function ChatList() {
        ======================= */}
           <div className="hidden md:flex flex-col h-screen bg-[#1c1c1c]">
             {/* Navbar */}
-            <div className="h-auto"> {/* Updated: removed h-full to prevent cutting */}
+            <div className="h-auto">
+              {" "}
+              {/* Updated: removed h-full to prevent cutting */}
               <MessagesNavbar
                 handleStarChats={handleStarChats}
                 handleUnreadChats={handleUnreadChats}
@@ -1143,11 +1172,16 @@ export default function ChatList() {
             </div>
 
             {/* Desktop View - 3 sections */}
-            <div className="flex flex-1 bg-white rounded-t-3xl overflow-hidden"> {/* Updated: replaced h-full with flex-1 */}
-
+            <div className="flex flex-1 bg-white rounded-t-3xl overflow-hidden">
+              {" "}
+              {/* Updated: replaced h-full with flex-1 */}
               {/* Left sidebar - Message list */}
-              <div className="w-full border-r rounded-tl-3xl overflow-y-auto bg-white flex justify-end"> {/* Updated: added overflow-y-auto */}
-                <div className="w-full h-auto"> {/* Updated: removed h-full to avoid cutting */}
+              <div className="w-full border-r rounded-tl-3xl overflow-y-auto bg-white flex justify-end">
+                {" "}
+                {/* Updated: added overflow-y-auto */}
+                <div className="w-full h-auto">
+                  {" "}
+                  {/* Updated: removed h-full to avoid cutting */}
                   {loading ? (
                     <div className="flex h-full items-center justify-center">
                       <p>Loading...</p>
@@ -1160,8 +1194,9 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat?._id}>
                         <div
-                          className={`${selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
-                            } flex justify-between items-start h-20 p-5 cursor-pointer`}
+                          className={`${
+                            selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
+                          } flex justify-between items-start h-20 p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           <div className="flex items-start">
@@ -1186,7 +1221,8 @@ export default function ChatList() {
                               </div>
                               <div className="mt-1">
                                 <span className="text-[#2C3C4E] font-inter text-[14px] font-medium leading-[120%]">
-                                  {chat.lastMessage?.content || "No messages yet"}
+                                  {chat.lastMessage?.content ||
+                                    "No messages yet"}
                                 </span>
                               </div>
                             </div>
@@ -1211,24 +1247,31 @@ export default function ChatList() {
                   )}
                 </div>
               </div>
-
               {/* Middle section - Chat/Message view */}
-              <div className=" flex flex-col border-r w-full"> {/* Updated: replaced w-full h-full with flex-1 */}
+              <div className=" flex flex-col border-r w-full">
+                {" "}
+                {/* Updated: replaced w-full h-full with flex-1 */}
                 {selectedChat ? (
                   <>
                     {/* Chat messages */}
-                    <div className="flex-1 overflow-y-auto p-6"> {/* Updated: added flex-1 and overflow-y-auto */}
+                    <div className="flex-1 overflow-y-auto p-6">
+                      {" "}
+                      {/* Updated: added flex-1 and overflow-y-auto */}
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-4 max-w-52 ${message.sender._id === currentUserId ? "ml-auto" : "mr-auto"
-                            }`}
+                          className={`mb-4 max-w-52 ${
+                            message.sender._id === currentUserId
+                              ? "ml-auto"
+                              : "mr-auto"
+                          }`}
                         >
                           <div
-                            className={`p-4 ${message.sender._id === currentUserId
-                              ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF] text-white"
-                              : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4] text-black"
-                              } `}
+                            className={`p-4 ${
+                              message.sender._id === currentUserId
+                                ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF] text-white"
+                                : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4] text-black"
+                            } `}
                           >
                             <p className="font-inter text-[15px] font-normal leading-relaxed">
                               {message.content}
@@ -1244,10 +1287,11 @@ export default function ChatList() {
                             )}
                           </div>
                           <span
-                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${message.sender._id === currentUserId
-                              ? "text-right"
-                              : "text-left"
-                              }`}
+                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${
+                              message.sender._id === currentUserId
+                                ? "text-right"
+                                : "text-left"
+                            }`}
                           >
                             {new Date(message.time).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -1315,8 +1359,9 @@ export default function ChatList() {
                       />
 
                       <button
-                        className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                          } flex items-center justify-center ml-3`}
+                        className={`w-10 h-10 rounded-full ${
+                          isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                        } flex items-center justify-center ml-3`}
                         onClick={handleSendMessage}
                         disabled={isUploading}
                       >
@@ -1335,19 +1380,21 @@ export default function ChatList() {
                     </div>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center flex-1"> {/* Updated: added flex-1 */}
+                  <div className="flex flex-col items-center justify-center flex-1">
+                    {" "}
+                    {/* Updated: added flex-1 */}
                     <p className="text-gray-500">
                       Select a conversation to start chatting
                     </p>
                   </div>
                 )}
               </div>
-
               {/* Right section - Profile completion */}
               <div className="w-full overflow-y-auto bg-white">
                 <div className="flex flex-col items-center p-6 h-full">
-
-                  <h2 className="text-xl font-semibold mb-2">Complete your profile!</h2>
+                  <h2 className="text-xl font-semibold mb-2">
+                    Complete your profile!
+                  </h2>
                   <p className="text-base mb-6">Stand out and Shine ✨</p>
 
                   {/* PROFILE PHOTO */}
@@ -1355,7 +1402,10 @@ export default function ChatList() {
                     <div className="relative w-24 h-24">
                       <div className="w-full h-full rounded-full overflow-hidden">
                         <Image
-                          src={profilePreview || "/icons/personaldetailplaceholder.svg"}
+                          src={
+                            profilePreview ||
+                            "/icons/personaldetailplaceholder.svg"
+                          }
                           alt="profile"
                           width={96}
                           height={96}
@@ -1398,10 +1448,11 @@ export default function ChatList() {
 
                   {/* FORM */}
                   <div className="w-full max-w-md space-y-5">
-
                     {/* GENDER */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">Gender</label>
+                      <label className="block text-sm font-medium mb-2">
+                        Gender
+                      </label>
                       <select
                         value={profileGender}
                         onChange={(e) => setProfileGender(e.target.value)}
@@ -1422,32 +1473,37 @@ export default function ChatList() {
 
                       <div className="grid grid-cols-4 gap-2">
                         {profileLanguageOptions.map((lang) => {
-                          const isSelected = profileSelectedLanguages.includes(lang);
+                          const isSelected =
+                            profileSelectedLanguages.includes(lang);
                           return (
                             <button
                               key={lang}
                               type="button"
                               onClick={() =>
                                 setProfileSelectedLanguages((prev: string[]) =>
-                                  prev.includes(lang) ? prev.filter((l) => l !== lang) : [...prev, lang]
+                                  prev.includes(lang)
+                                    ? prev.filter((l) => l !== lang)
+                                    : [...prev, lang]
                                 )
                               }
-                              className={`px-3 py-1 rounded-full text-xs border ${isSelected
-                                ? "bg-[#007AFF] text-white border-[#007AFF]"
-                                : "border-gray-400 text-gray-700"
-                                }`}
+                              className={`px-3 py-1 rounded-full text-xs border ${
+                                isSelected
+                                  ? "bg-[#007AFF] text-white border-[#007AFF]"
+                                  : "border-gray-400 text-gray-700"
+                              }`}
                             >
                               {lang}
                             </button>
                           );
                         })}
                       </div>
-
                     </div>
 
                     {/* ABOUT */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">About you?</label>
+                      <label className="block text-sm font-medium mb-2">
+                        About you?
+                      </label>
                       <textarea
                         value={profileAbout}
                         onChange={(e) => setProfileAbout(e.target.value)}
@@ -1463,7 +1519,8 @@ export default function ChatList() {
                       onClick={async () => {
                         try {
                           const formData = new FormData();
-                          if (profileImageFile) formData.append("profilePicture", profileImageFile);
+                          if (profileImageFile)
+                            formData.append("profilePicture", profileImageFile);
                           formData.append("gender", profileGender);
                           formData.append("aboutYou", profileAbout);
 
@@ -1532,7 +1589,6 @@ export default function ChatList() {
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </>
