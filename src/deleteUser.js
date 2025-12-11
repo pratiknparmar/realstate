@@ -9,7 +9,7 @@ const RentalProperty = require('./models/listingModal');
 
 // --- CONFIGURATION ---
 // The email of the user you want to delete
-const USER_EMAIL_TO_DELETE = 'basubodhisattwa6@outlook.com';
+const USER_EMAIL_TO_DELETE = 'basubodhisattwa6@gmail.com';
 
 // Your MongoDB connection string from your .env file
 const DB_CONNECTION_STRING = process.env.MONGO_URI; // Or process.env.DB_URI, etc.

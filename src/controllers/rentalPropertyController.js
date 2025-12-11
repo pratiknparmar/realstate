@@ -394,7 +394,6 @@ exports.getRentalById = async (req, res) => {
   }
 };
 
-// Delete a rental property
 exports.deleteRental = async (req, res) => {
   try {
     const rental = await RentalProperty.findById(req.params.id);
@@ -406,7 +405,7 @@ exports.deleteRental = async (req, res) => {
       });
     }
 
-    // Check if user is the property owner
+    // Check if user is the property owner or admin
     if (rental.listedBy.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
@@ -414,7 +413,11 @@ exports.deleteRental = async (req, res) => {
       });
     }
 
-    // Remove from database
+    // ❌ DELETE ASSOCIATED CHATS
+    const deletedChats = await Chat.deleteMany({ rentalProperty: rental._id });
+    console.log(`Deleted ${deletedChats.deletedCount} chats for this property`);
+
+    // Delete rental property
     await rental.deleteOne();
 
     // Remove from user's listings
@@ -424,9 +427,10 @@ exports.deleteRental = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Rental property deleted successfully',
+      message: 'Rental property and related chats deleted successfully',
       data: {}
     });
+
   } catch (error) {
     if (error.kind === 'ObjectId') {
       return res.status(404).json({
@@ -442,6 +446,7 @@ exports.deleteRental = async (req, res) => {
     });
   }
 };
+
 
 // Get listings by current user
 exports.getMyListings = async (req, res) => {

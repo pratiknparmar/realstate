@@ -1,4 +1,6 @@
 const User = require("../models/userModal");
+const Chat = require("../models/chatModal");
+const RentalProperty = require("../models/listingModal");
 const jwt = require("jsonwebtoken");
 const passport = require("passport");
 const bcrypt = require("bcrypt");
@@ -736,7 +738,22 @@ exports.getCurrentUser = async (req, res) => {
 
 exports.deleteUser = async (req, res) => {
   try {
-    const deletedUser = await User.findByIdAndDelete(req.user.id);
+    const userId = req.user.id;
+
+    // 1️⃣ Delete all rental properties created by the user
+    await RentalProperty.deleteMany({ listedBy: userId });
+
+    // 2️⃣ Delete all chats where the user participated
+    await Chat.deleteMany({ users: userId });
+
+    // 3️⃣ Remove wishlist references from all users (cleanup)
+    await User.updateMany(
+      { wishlist: userId },
+      { $pull: { wishlist: userId } }
+    );
+
+    // 4️⃣ Delete the user
+    const deletedUser = await User.findByIdAndDelete(userId);
 
     if (!deletedUser) {
       return res
@@ -744,11 +761,17 @@ exports.deleteUser = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
-    res.json({ success: true, message: "User deleted successfully" });
+    return res.json({
+      success: true,
+      message: "User, chats, and listings deleted successfully",
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Server error", error: error.message });
+    console.error("Error deleting user:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message,
+    });
   }
 };
 
