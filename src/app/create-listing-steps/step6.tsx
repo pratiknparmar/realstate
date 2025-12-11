@@ -124,7 +124,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
   onClick={handleContinue}
   disabled={isSubmitting}
   className={`
-    ${images.length === 0 ? 'bg-[#F4F4F4] text-black focus:ring-[#F4F4F4]' : 'bg-black text-white focus:ring-black'}
+    ${images.length === 0 ? 'bg-black text-white focus:ring-black' : 'bg-black text-white focus:ring-black'}
     w-full
     max-w-md
     py-4

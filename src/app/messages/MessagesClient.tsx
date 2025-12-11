@@ -590,8 +590,7 @@ export default function ChatList() {
       }
 
       console.log(
-        `[${new Date().toISOString()}] Sending message to chat: ${
-          selectedChat._id
+        `[${new Date().toISOString()}] Sending message to chat: ${selectedChat._id
         }`
       );
 
@@ -653,33 +652,68 @@ export default function ChatList() {
   };
 
   // Format chat title with truncation for long titles
-  const formatChatTitle = (chat: Chat): string | null => {
-    if (!chat) return null;
+ const formatChatTitle = (chat: Chat): string | null => {
+  if (!chat) return null;
 
-    let title: string | null = null;
+  // ------------------------------
+  // 👑 LANDLORD FILTER OVERRIDE
+  // ------------------------------
+  if (roleFilter === "landlord") {
+    let senderName = null;
 
-    // Prefer property location if present
-    if (chat.rentalProperty?.location) {
-      title = chat.rentalProperty.location;
+    // If lastMessage exists, try to read sender name
+    if (chat.lastMessage && chat.lastMessage.sender) {
+      if (typeof chat.lastMessage.sender === "string") {
+        // find sender object from users[]
+        const senderObj = chat.users.find(
+          (u) => u._id === chat.lastMessage.sender
+        );
+        senderName = senderObj?.fullName || null;
+      } else {
+        senderName = chat.lastMessage.sender.fullName;
+      }
     }
 
-    // Otherwise use the other user's full name
-    else if (chat.otherUsers && chat.otherUsers.length > 0) {
-      const otherUser = chat.otherUsers[0];
-      title = otherUser.fullName || "Chat";
+    // Fallback → show the other person's name
+    if (!senderName && chat.otherUsers?.length > 0) {
+      senderName = chat.otherUsers[0].fullName;
     }
 
-    // Fallback
-    if (!title) return chat.messages[0].sender.fullName;
+    return senderName || "Unknown User";
+  }
 
-    // Truncate if too long
-    if (title.length > 40) {
-      title = title.substring(0, 20) + "...";
+  // ------------------------------
+  // 🏠 DEFAULT TITLE LOGIC (NON-LANDLORD)
+  // ------------------------------
+
+  let title: string | null = null;
+
+  // Prefer property name
+  if (chat.rentalProperty?.location) {
+    title = chat.rentalProperty.location;
+  }
+
+  // Otherwise show other user
+  else if (chat.otherUsers && chat.otherUsers.length > 0) {
+    title = chat.otherUsers[0].fullName || "Chat";
+  }
+
+  // Fallback → first message sender
+  if (!title && chat.messages.length > 0) {
+    if (chat.messages[0].sender) {
+      title = chat.messages[0].sender.fullName;
     }
+  }
 
-    return title;
-  };
+  if (!title) return "Chat";
 
+  // Truncate long titles
+  if (title.length > 40) {
+    title = title.substring(0, 40) + "…";
+  }
+
+  return title;
+};
   return (
     <div className="h-screen w-screen flex flex-col fixed">
       {checkingAuth ? (
@@ -730,7 +764,7 @@ export default function ChatList() {
                 dispatch(setReturnUrl(currentUrl));
                 dispatch(openPopup("onboarding"));
               }}
-              className="bg-black text-white py-3 px-6 rounded-full w-full text-center font-medium"
+              className="bg-black text-white py-3 px-6 rounded-full w-full sm:w-[400px] text-center font-medium"
             >
               Login
             </button>
@@ -794,9 +828,9 @@ export default function ChatList() {
                       src={
                         listingLength > 0
                           ? selectedChat.users?.[0]?.profilePicture ||
-                            "/icons/similarlisting.png"
+                          "/icons/similarlisting.png"
                           : selectedChat.rentalProperty?.images?.[0] ||
-                            "/icons/similarlisting.png"
+                          "/icons/similarlisting.png"
                       }
                       alt="Main"
                       width={30}
@@ -806,11 +840,6 @@ export default function ChatList() {
 
                     {/* Chat Title */}
                     <span className="text-white font-inter text-[14px] font-medium leading-[194%]">
-                      {console.log(
-                        "DEBUG TITLE:",
-                        formatChatTitle(selectedChat),
-                        selectedChat
-                      )}
                       {formatChatTitle(selectedChat)}
                       {/* {
                         selectedChat.messages[0].sender.fullName
@@ -851,25 +880,22 @@ export default function ChatList() {
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-3 ${
-                            message.sender._id === currentUserId
+                          className={`mb-3 ${message.sender._id === currentUserId
                               ? "self-end text-right ml-auto"
                               : "self-start text-left mr-auto"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`max-w-64 p-3 ${
-                              message.sender._id === currentUserId
+                            className={`max-w-64 p-3 ${message.sender._id === currentUserId
                                 ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
                                 : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
-                            }`}
+                              }`}
                           >
                             <p
-                              className={`${
-                                message.sender._id === currentUserId
+                              className={`${message.sender._id === currentUserId
                                   ? "text-white font-medium"
                                   : "text-[#2C3C4E] font-normal"
-                              } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
+                                } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
                             >
                               {message.content}
                             </p>
@@ -992,9 +1018,8 @@ export default function ChatList() {
                       }}
                     />
                     <button
-                      className={`w-10 h-10 rounded-full ${
-                        isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                      } flex items-center justify-center`}
+                      className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                        } flex items-center justify-center`}
                       onClick={handleSendMessage}
                       disabled={isUploading}
                     >
@@ -1044,9 +1069,8 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat._id}>
                         <div
-                          className={`${
-                            chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
-                          } flex justify-between items-start p-5 cursor-pointer`}
+                          className={`${chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
+                            } flex justify-between items-start p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           {/* Left Section: Image + Text */}
@@ -1055,9 +1079,9 @@ export default function ChatList() {
                               src={
                                 listingLength > 0
                                   ? chat.otherUsers?.[0]?.profilePicture ||
-                                    "/icons/similarlisting.png"
+                                  "/icons/similarlisting.png"
                                   : chat.rentalProperty?.images?.[0] ||
-                                    "/icons/similarlisting.png"
+                                  "/icons/similarlisting.png"
                               }
                               alt="Thumbnail"
                               width={40}
@@ -1075,7 +1099,7 @@ export default function ChatList() {
                                     fontSize: "14px",
                                     lineHeight: "124%",
                                   }}
-                                  // title={formatChatTitle(chat)} // tooltip
+                                // title={formatChatTitle(chat)} // tooltip
                                 >
                                   {formatChatTitle(chat)}
                                 </span>
@@ -1085,11 +1109,10 @@ export default function ChatList() {
                                     fontFamily: "Inter",
                                     lineHeight: "120%",
                                   }}
-                                  className={`${
-                                    chat.unreadCount === 0
+                                  className={`${chat.unreadCount === 0
                                       ? "font-normal"
                                       : "font-medium"
-                                  } text-sm whitespace-nowrap ml-2`}
+                                    } text-sm whitespace-nowrap ml-2`}
                                 >
                                   {formatRelativeTime(chat.updatedAt)}
                                 </span>
@@ -1194,9 +1217,8 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat?._id}>
                         <div
-                          className={`${
-                            selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
-                          } flex justify-between items-start h-20 p-5 cursor-pointer`}
+                          className={`${selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
+                            } flex justify-between items-start h-20 p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           <div className="flex items-start">
@@ -1260,18 +1282,16 @@ export default function ChatList() {
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-4 max-w-52 ${
-                            message.sender._id === currentUserId
+                          className={`mb-4 max-w-52 ${message.sender._id === currentUserId
                               ? "ml-auto"
                               : "mr-auto"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`p-4 ${
-                              message.sender._id === currentUserId
+                            className={`p-4 ${message.sender._id === currentUserId
                                 ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF] text-white"
                                 : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4] text-black"
-                            } `}
+                              } `}
                           >
                             <p className="font-inter text-[15px] font-normal leading-relaxed">
                               {message.content}
@@ -1287,11 +1307,10 @@ export default function ChatList() {
                             )}
                           </div>
                           <span
-                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${
-                              message.sender._id === currentUserId
+                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${message.sender._id === currentUserId
                                 ? "text-right"
                                 : "text-left"
-                            }`}
+                              }`}
                           >
                             {new Date(message.time).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -1359,9 +1378,8 @@ export default function ChatList() {
                       />
 
                       <button
-                        className={`w-10 h-10 rounded-full ${
-                          isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                        } flex items-center justify-center ml-3`}
+                        className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                          } flex items-center justify-center ml-3`}
                         onClick={handleSendMessage}
                         disabled={isUploading}
                       >
@@ -1486,11 +1504,10 @@ export default function ChatList() {
                                     : [...prev, lang]
                                 )
                               }
-                              className={`px-3 py-1 rounded-full text-xs border ${
-                                isSelected
+                              className={`px-3 py-1 rounded-full text-xs border ${isSelected
                                   ? "bg-[#007AFF] text-white border-[#007AFF]"
                                   : "border-gray-400 text-gray-700"
-                              }`}
+                                }`}
                             >
                               {lang}
                             </button>

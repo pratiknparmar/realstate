@@ -457,6 +457,7 @@ export default function Navbar() {
     // Add event listener
     document.addEventListener("mousedown", handleClickOutside);
 
+
     // Clean up the event listener
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -515,6 +516,7 @@ export default function Navbar() {
   //   }
   // };
 
+  const isLoggedIn = typeof window !== "undefined" && localStorage.getItem("token");
 
 
   return (
@@ -901,18 +903,23 @@ export default function Navbar() {
               {menuOpen && (
                 <div className="absolute right-2 top-[110%] mt-2 w-[10rem] bg-white text-black rounded-lg shadow-md">
                   <ul className="flex flex-col py-2 text-[0.875rem]">
-                    <li
-                      onClick={() => dispatch(openPopup("login"))}
-                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
-                    >
-                      Login
-                    </li>
-                    <li
-                      onClick={() => dispatch(openPopup("signup"))}
-                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
-                    >
-                      Sign up
-                    </li>
+                    {!isLoggedIn && (
+                      <>
+                        <li
+                          onClick={() => dispatch(openPopup("login"))}
+                          className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                        >
+                          Login
+                        </li>
+                        <li
+                          onClick={() => dispatch(openPopup("signup"))}
+                          className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                        >
+                          Sign up
+                        </li>
+                      </>
+                    )}
+
                     <li
                       onClick={() => router.push("/create-listing")}
                       className="cursor-pointer px-4 py-2 hover:bg-gray-100"
@@ -968,12 +975,15 @@ export default function Navbar() {
                     >
                       Feedback
                     </li>
-                    <li
-                      onClick={() => dispatch(openPopup("logout"))}
-                      className="cursor-pointer px-4 py-2 hover:bg-gray-100"
-                    >
-                      Logout
-                    </li>
+                    {isLoggedIn && (
+                      <li
+                        onClick={() => dispatch(openPopup("logout"))}
+                        className="cursor-pointer px-4 py-2 hover:bg-gray-100"
+                      >
+                        Logout
+                      </li>
+                    )}
+
                   </ul>
                 </div>
               )}

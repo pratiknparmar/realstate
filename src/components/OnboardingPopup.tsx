@@ -136,7 +136,6 @@ const OnBoardingPopup: React.FC = () => {
           <div className="flex flex-col items-center">
             <button onClick={handleOpenLogin} className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition">
               <Image src="/icons/Email.svg" alt="Facebook" height={24} width={24} />
-              Email
             </button>
             <span className="text-sm text-[#2C3C4E] mt-1">Email</span>
           </div>

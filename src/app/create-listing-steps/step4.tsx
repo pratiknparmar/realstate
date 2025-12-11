@@ -297,7 +297,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
           </div>
 
           {/* Amenities grid */}
-          <div className="grid grid-cols-3 gap-y-2 gap-x-[7px]">
+          <div className="grid grid-cols-3 gap-y-2 gap-x-[6px]">
             {[...availableAmenities].map((amenity) => {
               const isSelected = selectedAmenities.includes(amenity.title);
               return (
@@ -305,7 +305,7 @@ const PropertyFeatures: React.FC<PropertyFeaturesProps> = ({
                   key={amenity.title}
                   type="button"
                   onClick={() => handleAmenityToggle(amenity.title)}
-                  className={`px-[10px] h-9 py-1 flex items-center justify-center space-x-[9px] whitespace-nowrap transition border text-[12px] font-normal font-[Inter] rounded-[42px] ${isSelected
+                  className={`px-[10px] h-9 py-1 flex items-center justify-center space-x-[9px] whitespace-nowrap transition border text-[10px] sm:text-[12px]  font-normal font-[Inter] rounded-[42px] ${isSelected
                       ? "bg-[#0A84FF] text-white border-[#0A84FF]"
                       : "border-[#2C3C4E] text-[#2C3C4E] hover:bg-gray-100"
                     }`}
