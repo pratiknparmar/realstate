@@ -16,6 +16,7 @@ import ProfileCreationModal from "@/components/ProfileCreationPopup";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import ForgotPasswordModal from "@/components/ForgotPassword";
+import toast from "react-hot-toast";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -103,6 +104,36 @@ export default function ChatList() {
 
   const [listingLength, setListingsLength] = useState(0);
 
+  // ---------- Desktop profile (typed for TS) ----------
+  const [profilePreview, setProfilePreview] = useState<string | null>(null);
+  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
+  const profileFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [profileGender, setProfileGender] = useState<string>("Select");
+  const [profileAbout, setProfileAbout] = useState<string>("");
+  const [profileSelectedLanguages, setProfileSelectedLanguages] = useState<
+    string[]
+  >([]);
+
+  const profileLanguageOptions: string[] = [
+    "English",
+    "French",
+    "Hindi",
+    "Gujarati",
+    "Punjabi",
+    "Mandarin",
+    "Telugu",
+    "Urdu",
+    "Spanish",
+    "Korean",
+    "Russian",
+    "Filipino",
+    "Tamil",
+    "Malayalam",
+    "Not Listed",
+    "Skip",
+  ];
+
   useEffect(() => {
     const fetchListings = async () => {
       try {
@@ -117,6 +148,28 @@ export default function ChatList() {
     };
 
     fetchListings();
+  }, []);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await api.get("/api/auth/get-details");
+
+        if (res.data.success && res.data.user) {
+          const user = res.data.user;
+
+          // fill the right section fields
+          setProfilePreview(user.profilePicture || null);
+          setProfileGender(user.gender || "Select");
+          setProfileAbout(user.aboutYou || "");
+          setProfileSelectedLanguages(user.languages || []);
+        }
+      } catch (err) {
+        console.error("Failed to load user profile:", err);
+      }
+    };
+
+    fetchProfile();
   }, []);
 
   useEffect(() => {
@@ -537,8 +590,7 @@ export default function ChatList() {
       }
 
       console.log(
-        `[${new Date().toISOString()}] Sending message to chat: ${
-          selectedChat._id
+        `[${new Date().toISOString()}] Sending message to chat: ${selectedChat._id
         }`
       );
 
@@ -600,33 +652,68 @@ export default function ChatList() {
   };
 
   // Format chat title with truncation for long titles
-  const formatChatTitle = (chat: Chat): string | null => {
-    if (!chat) return null;
+ const formatChatTitle = (chat: Chat): string | null => {
+  if (!chat) return null;
 
-    let title: string | null = null;
+  // ------------------------------
+  // 👑 LANDLORD FILTER OVERRIDE
+  // ------------------------------
+  if (roleFilter === "landlord") {
+    let senderName = null;
 
-    // Prefer property location if present
-    if (chat.rentalProperty?.location) {
-      title = chat.rentalProperty.location;
+    // If lastMessage exists, try to read sender name
+    if (chat.lastMessage && chat.lastMessage.sender) {
+      if (typeof chat.lastMessage.sender === "string") {
+        // find sender object from users[]
+        const senderObj = chat.users.find(
+          (u) => u._id === chat.lastMessage.sender
+        );
+        senderName = senderObj?.fullName || null;
+      } else {
+        senderName = chat.lastMessage.sender.fullName;
+      }
     }
 
-    // Otherwise use the other user's full name
-    else if (chat.otherUsers && chat.otherUsers.length > 0) {
-      const otherUser = chat.otherUsers[0];
-      title = otherUser.fullName || "Chat";
+    // Fallback → show the other person's name
+    if (!senderName && chat.otherUsers?.length > 0) {
+      senderName = chat.otherUsers[0].fullName;
     }
 
-    // Fallback
-    if (!title) return null;
+    return senderName || "Unknown User";
+  }
 
-    // Truncate if too long
-    if (title.length > 40) {
-      title = title.substring(0, 20) + "...";
+  // ------------------------------
+  // 🏠 DEFAULT TITLE LOGIC (NON-LANDLORD)
+  // ------------------------------
+
+  let title: string | null = null;
+
+  // Prefer property name
+  if (chat.rentalProperty?.location) {
+    title = chat.rentalProperty.location;
+  }
+
+  // Otherwise show other user
+  else if (chat.otherUsers && chat.otherUsers.length > 0) {
+    title = chat.otherUsers[0].fullName || "Chat";
+  }
+
+  // Fallback → first message sender
+  if (!title && chat.messages.length > 0) {
+    if (chat.messages[0].sender) {
+      title = chat.messages[0].sender.fullName;
     }
+  }
 
-    return title;
-  };
+  if (!title) return "Chat";
 
+  // Truncate long titles
+  if (title.length > 40) {
+    title = title.substring(0, 40) + "…";
+  }
+
+  return title;
+};
   return (
     <div className="h-screen w-screen flex flex-col fixed">
       {checkingAuth ? (
@@ -677,7 +764,7 @@ export default function ChatList() {
                 dispatch(setReturnUrl(currentUrl));
                 dispatch(openPopup("onboarding"));
               }}
-              className="bg-black text-white py-3 px-6 rounded-full w-full text-center font-medium"
+              className="bg-black text-white py-3 px-6 rounded-full w-full sm:w-[400px] text-center font-medium"
             >
               Login
             </button>
@@ -741,9 +828,9 @@ export default function ChatList() {
                       src={
                         listingLength > 0
                           ? selectedChat.users?.[0]?.profilePicture ||
-                            "/icons/similarlisting.png"
+                          "/icons/similarlisting.png"
                           : selectedChat.rentalProperty?.images?.[0] ||
-                            "/icons/similarlisting.png"
+                          "/icons/similarlisting.png"
                       }
                       alt="Main"
                       width={30}
@@ -754,6 +841,9 @@ export default function ChatList() {
                     {/* Chat Title */}
                     <span className="text-white font-inter text-[14px] font-medium leading-[194%]">
                       {formatChatTitle(selectedChat)}
+                      {/* {
+                        selectedChat.messages[0].sender.fullName
+                      } */}
                     </span>
                   </div>
 
@@ -790,25 +880,22 @@ export default function ChatList() {
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-3 ${
-                            message.sender._id === currentUserId
+                          className={`mb-3 ${message.sender._id === currentUserId
                               ? "self-end text-right ml-auto"
                               : "self-start text-left mr-auto"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`max-w-64 p-3 ${
-                              message.sender._id === currentUserId
+                            className={`max-w-64 p-3 ${message.sender._id === currentUserId
                                 ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF]"
                                 : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4]"
-                            }`}
+                              }`}
                           >
                             <p
-                              className={`${
-                                message.sender._id === currentUserId
+                              className={`${message.sender._id === currentUserId
                                   ? "text-white font-medium"
                                   : "text-[#2C3C4E] font-normal"
-                              } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
+                                } font-inter text-sm leading-relaxed max-w-64 break-words overflow-wrap`}
                             >
                               {message.content}
                             </p>
@@ -931,9 +1018,8 @@ export default function ChatList() {
                       }}
                     />
                     <button
-                      className={`w-10 h-10 rounded-full ${
-                        isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                      } flex items-center justify-center`}
+                      className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                        } flex items-center justify-center`}
                       onClick={handleSendMessage}
                       disabled={isUploading}
                     >
@@ -983,9 +1069,8 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat._id}>
                         <div
-                          className={`${
-                            chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
-                          } flex justify-between items-start p-5 cursor-pointer`}
+                          className={`${chat.unreadCount > 0 ? "bg-[#F9F9F9]" : "bg-white"
+                            } flex justify-between items-start p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           {/* Left Section: Image + Text */}
@@ -994,9 +1079,9 @@ export default function ChatList() {
                               src={
                                 listingLength > 0
                                   ? chat.otherUsers?.[0]?.profilePicture ||
-                                    "/icons/similarlisting.png"
+                                  "/icons/similarlisting.png"
                                   : chat.rentalProperty?.images?.[0] ||
-                                    "/icons/similarlisting.png"
+                                  "/icons/similarlisting.png"
                               }
                               alt="Thumbnail"
                               width={40}
@@ -1014,7 +1099,7 @@ export default function ChatList() {
                                     fontSize: "14px",
                                     lineHeight: "124%",
                                   }}
-                                  // title={formatChatTitle(chat)} // tooltip
+                                // title={formatChatTitle(chat)} // tooltip
                                 >
                                   {formatChatTitle(chat)}
                                 </span>
@@ -1024,11 +1109,10 @@ export default function ChatList() {
                                     fontFamily: "Inter",
                                     lineHeight: "120%",
                                   }}
-                                  className={`${
-                                    chat.unreadCount === 0
+                                  className={`${chat.unreadCount === 0
                                       ? "font-normal"
                                       : "font-medium"
-                                  } text-sm whitespace-nowrap ml-2`}
+                                    } text-sm whitespace-nowrap ml-2`}
                                 >
                                   {formatRelativeTime(chat.updatedAt)}
                                 </span>
@@ -1093,15 +1177,34 @@ export default function ChatList() {
         - Uses "hidden md:flex" to appear only on md+ screens
        ======================= */}
           <div className="hidden md:flex flex-col h-screen bg-[#1c1c1c]">
-            <div className="h-full">
-              <MessagesNavbar />
+            {/* Navbar */}
+            <div className="h-auto">
+              {" "}
+              {/* Updated: removed h-full to prevent cutting */}
+              <MessagesNavbar
+                handleStarChats={handleStarChats}
+                handleUnreadChats={handleUnreadChats}
+                handleRenterChats={handleRenterChats}
+                handleLandlordChats={handleLandlordChats}
+                chatFilter={chatFilter}
+                roleFilter={roleFilter}
+                setSearchQuery={setSearchQuery}
+                selectedChat={selectedChat}
+                currentUserId={currentUserId}
+              />
             </div>
 
-            {/* Desktop View - Replace the empty div in your existing code */}
-            <div className="hidden md:flex h-full bg-white rounded-t-3xl">
+            {/* Desktop View - 3 sections */}
+            <div className="flex flex-1 bg-white rounded-t-3xl overflow-hidden">
+              {" "}
+              {/* Updated: replaced h-full with flex-1 */}
               {/* Left sidebar - Message list */}
-              <div className="w-full h-full border-r rounded-tl-3xl overflow-y-auto bg-white flex justify-end">
-                <div className="w-96 h-full">
+              <div className="w-full border-r rounded-tl-3xl overflow-y-auto bg-white flex justify-end">
+                {" "}
+                {/* Updated: added overflow-y-auto */}
+                <div className="w-full h-auto">
+                  {" "}
+                  {/* Updated: removed h-full to avoid cutting */}
                   {loading ? (
                     <div className="flex h-full items-center justify-center">
                       <p>Loading...</p>
@@ -1114,9 +1217,8 @@ export default function ChatList() {
                     chats?.map((chat) => (
                       <div key={chat?._id}>
                         <div
-                          className={`${
-                            selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
-                          } flex justify-between items-start h-20 p-5 cursor-pointer`}
+                          className={`${selectedChat?._id === chat._id ? "bg-[#F9F9F9]" : ""
+                            } flex justify-between items-start h-20 p-5 cursor-pointer`}
                           onClick={() => handleChatClick(chat)}
                         >
                           <div className="flex items-start">
@@ -1167,28 +1269,29 @@ export default function ChatList() {
                   )}
                 </div>
               </div>
-
               {/* Middle section - Chat/Message view */}
-              <div className="w-full flex flex-col border-r">
+              <div className=" flex flex-col border-r w-full">
+                {" "}
+                {/* Updated: replaced w-full h-full with flex-1 */}
                 {selectedChat ? (
                   <>
                     {/* Chat messages */}
-                    <div className="flex-grow overflow-y-auto p-6">
+                    <div className="flex-1 overflow-y-auto p-6">
+                      {" "}
+                      {/* Updated: added flex-1 and overflow-y-auto */}
                       {messages?.map((message) => (
                         <div
                           key={message._id}
-                          className={`mb-4 max-w-52 ${
-                            message.sender._id === currentUserId
+                          className={`mb-4 max-w-52 ${message.sender._id === currentUserId
                               ? "ml-auto"
                               : "mr-auto"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`p-4 ${
-                              message.sender._id === currentUserId
-                                ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#F4F4F4] text-[#2C3C4E]"
-                                : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#353537] text-white"
-                            } `}
+                            className={`p-4 ${message.sender._id === currentUserId
+                                ? "rounded-tl-xl rounded-bl-xl rounded-tr-xl bg-[#0A84FF] text-white"
+                                : "rounded-tr-xl rounded-br-xl rounded-tl-xl bg-[#F4F4F4] text-black"
+                              } `}
                           >
                             <p className="font-inter text-[15px] font-normal leading-relaxed">
                               {message.content}
@@ -1204,11 +1307,10 @@ export default function ChatList() {
                             )}
                           </div>
                           <span
-                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${
-                              message.sender._id === currentUserId
+                            className={`text-xs text-[rgba(44,60,78,0.8)] mt-1 ${message.sender._id === currentUserId
                                 ? "text-right"
                                 : "text-left"
-                            }`}
+                              }`}
                           >
                             {new Date(message.time).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -1221,9 +1323,9 @@ export default function ChatList() {
                     </div>
 
                     {/* Chat input */}
-                    <div className="p-4 border-t flex items-center">
+                    <div className="p-4 border-t flex items-center bg-[#F4F4F4]">
                       <button
-                        className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center mr-3"
+                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center mr-3"
                         onClick={handleImageClick}
                         disabled={isUploading}
                       >
@@ -1259,7 +1361,7 @@ export default function ChatList() {
                       <input
                         type="text"
                         placeholder="Type your message"
-                        className="flex-grow rounded-md px-4 py-3 bg-[#F4F4F4] text-[#7D7D7D] text-sm placeholder-[#7D7D7D] outline-none"
+                        className="flex-grow rounded-md px-4 py-3 bg-white text-[#7D7D7D] text-sm placeholder-[#7D7D7D] outline-none"
                         style={{
                           fontFamily: "Inter",
                           fontWeight: 400,
@@ -1276,9 +1378,8 @@ export default function ChatList() {
                       />
 
                       <button
-                        className={`w-10 h-10 rounded-full ${
-                          isUploading ? "bg-gray-400" : "bg-[#007AFF]"
-                        } flex items-center justify-center ml-3`}
+                        className={`w-10 h-10 rounded-full ${isUploading ? "bg-gray-400" : "bg-[#007AFF]"
+                          } flex items-center justify-center ml-3`}
                         onClick={handleSendMessage}
                         disabled={isUploading}
                       >
@@ -1297,99 +1398,211 @@ export default function ChatList() {
                     </div>
                   </>
                 ) : (
-                  /* Empty state when no chat selected */
-                  <div className="flex flex-col items-center justify-center h-full">
+                  <div className="flex flex-col items-center justify-center flex-1">
+                    {" "}
+                    {/* Updated: added flex-1 */}
                     <p className="text-gray-500">
                       Select a conversation to start chatting
                     </p>
                   </div>
                 )}
               </div>
-
               {/* Right section - Profile completion */}
-              <div className="w-full rounded-tr-3xl bg-white">
+              <div className="w-full overflow-y-auto bg-white">
                 <div className="flex flex-col items-center p-6 h-full">
-                  <h2 className="text-xl font-semibold mb-4">
+                  <h2 className="text-xl font-semibold mb-2">
                     Complete your profile!
                   </h2>
                   <p className="text-base mb-6">Stand out and Shine ✨</p>
 
-                  <div className="w-20 h-20 rounded-full bg-[#FFF0F0] flex items-center justify-center mb-6 relative">
-                    <span className="text-2xl">😊</span>
-                    <div className="absolute bottom-0 right-0 bg-[#007AFF] text-white rounded-full w-5 h-5 flex items-center justify-center">
-                      <span>+</span>
+                  {/* PROFILE PHOTO */}
+                  <div className="relative w-24 h-24 overflow-visible">
+                    <div className="relative w-24 h-24">
+                      <div className="w-full h-full rounded-full overflow-hidden">
+                        <Image
+                          src={
+                            profilePreview ||
+                            "/icons/personaldetailplaceholder.svg"
+                          }
+                          alt="profile"
+                          width={96}
+                          height={96}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => profileFileInputRef.current?.click()}
+                      className="absolute bottom-2 right-2 bg-[#007AFF] text-white
+                            rounded-full w-5 h-5 flex items-center justify-center shadow text-xs"
+                    >
+                      +
+                    </button>
+
+                    <input
+                      type="file"
+                      ref={profileFileInputRef}
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setProfileImageFile(file);
+                        // createObjectURL returns string
+                        setProfilePreview(URL.createObjectURL(file));
+                      }}
+                    />
                   </div>
 
-                  <p className="text-sm text-gray-600 mb-6">
+                  <button
+                    type="button"
+                    onClick={() => profileFileInputRef.current?.click()}
+                    className="text-sm text-gray-600 mb-6"
+                  >
                     Add your profile picture
-                  </p>
+                  </button>
 
-                  <div className="w-full space-y-5">
+                  {/* FORM */}
+                  <div className="w-full max-w-md space-y-5">
+                    {/* GENDER */}
                     <div>
                       <label className="block text-sm font-medium mb-2">
                         Gender
                       </label>
-                      <select className="w-full p-2 border rounded-lg">
-                        <option>Select</option>
+                      <select
+                        value={profileGender}
+                        onChange={(e) => setProfileGender(e.target.value)}
+                        className="w-full p-2 border rounded-lg"
+                      >
+                        <option value="Select">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
                       </select>
                     </div>
 
+                    {/* LANGUAGES */}
                     <div>
                       <label className="block text-sm font-medium mb-2">
                         Select the languages that apply
                       </label>
-                      <div className="flex flex-wrap gap-2">
-                        <button className="rounded-full bg-[#007AFF] text-white px-3 py-1 text-xs">
-                          English
-                        </button>
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          French
-                        </button>
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Hindi
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Gujarati
-                        </button>
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Punjabi
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Mandarin
-                        </button>
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Telugu
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Urdu
-                        </button>
-                        <button className="rounded-full border px-3 py-1 text-xs">
-                          Spanish
-                        </button>
+
+                      <div className="grid grid-cols-4 gap-2">
+                        {profileLanguageOptions.map((lang) => {
+                          const isSelected =
+                            profileSelectedLanguages.includes(lang);
+                          return (
+                            <button
+                              key={lang}
+                              type="button"
+                              onClick={() =>
+                                setProfileSelectedLanguages((prev: string[]) =>
+                                  prev.includes(lang)
+                                    ? prev.filter((l) => l !== lang)
+                                    : [...prev, lang]
+                                )
+                              }
+                              className={`px-3 py-1 rounded-full text-xs border ${isSelected
+                                  ? "bg-[#007AFF] text-white border-[#007AFF]"
+                                  : "border-gray-400 text-gray-700"
+                                }`}
+                            >
+                              {lang}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
+                    {/* ABOUT */}
                     <div>
                       <label className="block text-sm font-medium mb-2">
                         About you?
                       </label>
                       <textarea
+                        value={profileAbout}
+                        onChange={(e) => setProfileAbout(e.target.value)}
                         className="w-full p-2 border rounded-lg"
                         rows={4}
                         placeholder="Eg: work, hobby, lifestyle, anything"
-                      ></textarea>
+                      />
                     </div>
 
-                    <button className="w-full bg-black text-white rounded-full py-2 font-medium mt-6">
+                    {/* SAVE BUTTON */}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const formData = new FormData();
+                          if (profileImageFile)
+                            formData.append("profilePicture", profileImageFile);
+                          formData.append("gender", profileGender);
+                          formData.append("aboutYou", profileAbout);
+
+                          profileSelectedLanguages.forEach((lang) =>
+                            formData.append("languages", lang)
+                          );
+
+                          await api.put("/api/auth/update-profile", formData, {
+                            headers: { "Content-Type": "multipart/form-data" },
+                          });
+
+                          // SUCCESS TOAST
+                          toast("Profile updated successfully!", {
+                            icon: (
+                              <div className="bg-[rgba(52,178,51,1)] p-2 rounded-full flex items-center justify-center">
+                                <svg
+                                  className="w-4 h-4 text-white"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                              </div>
+                            ),
+                            duration: 2000,
+                            position: "bottom-right",
+                            style: {
+                              background: "rgba(31,31,33,1)",
+                              color: "#fff",
+                            },
+                          });
+                        } catch (err) {
+                          console.error("Profile save failed:", err);
+
+                          // ERROR TOAST
+                          toast("Failed to save profile", {
+                            icon: (
+                              <div className="bg-red-500 p-2 rounded-full flex items-center justify-center">
+                                <svg
+                                  className="w-4 h-4 text-white"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9v-2h2v2zm0-4H9V5h2v4z" />
+                                </svg>
+                              </div>
+                            ),
+                            duration: 3000,
+                            position: "bottom-right",
+                            style: {
+                              background: "rgba(31,31,33,1)",
+                              color: "#fff",
+                            },
+                          });
+                        }
+                      }}
+                      className="w-full bg-black text-white rounded-full py-2 font-medium mt-6"
+                    >
                       Save
                     </button>
+                    <p></p>
                   </div>
                 </div>
               </div>
