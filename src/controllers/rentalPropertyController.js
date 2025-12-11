@@ -1,5 +1,6 @@
 const RentalProperty = require('../models/listingModal');
 const User = require('../models/userModal');
+const Chat = require('../models/chatModal');
 const convert = require('heic-convert');
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
