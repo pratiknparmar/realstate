@@ -485,13 +485,18 @@ export default function ShowListing() {
                     <div className="max-w-6xl mx-auto flex flex-col items-center space-y-3">
 
                         {/* Image Grid */}
-                        <div className="flex space-x-4">
+                        <div
+                            className={`flex space-x-4 ${property.images.length > 1 && property.images.length < 5
+                                ? 'ml-[-40px]'
+                                : ''
+                                }`}
+                        >
                             {/* Large Left Image */}
                             <div
                                 className={`${property.images.length > 1
                                     ? 'xl:w-[38rem] md:w-[20rem]'
-                                    : 'w-[65rem]'
-                                    } h-[17rem] bg-gray-300 rounded-l-3xl relative overflow-hidden`}
+                                    : 'w-[65rem] '
+                                    } h-[17rem] bg-gray-300 rounded-3xl relative overflow-hidden`}
                             >
                                 {property.images?.[0] ? (
                                     <Image
@@ -521,7 +526,7 @@ export default function ShowListing() {
                                         {property.images.slice(1).map((img, index) => (
                                             <div
                                                 key={index}
-                                                className={`relative bg-gray-300 overflow-hidden rounded ${property.images.length === 4 &&
+                                                className={`relative bg-gray-300 overflow-hidden rounded-r-3xl ${property.images.length === 4 &&
                                                     index === 2
                                                     ? 'col-span-2'
                                                     : ''
@@ -538,7 +543,7 @@ export default function ShowListing() {
                                     </div>
                                 )}
 
-                            {property.images.length === 5 && (
+                            {property.images.length >= 5 && (
                                 <div className="flex flex-wrap w-[26rem] gap-4">
                                     {[1, 2, 3, 4].map((index) => (
                                         <div
@@ -580,7 +585,12 @@ export default function ShowListing() {
                                     >
                                         {property.location} &nbsp;&nbsp; ${property.monthlyPrice}/month
                                     </h2>
-                                    <PropertyActionButtons propertyId={property._id} className='pl-80' />
+                                    <PropertyActionButtons
+                                        propertyId={property._id}
+                                        className={`${property.images.length === 2 ? 'pl-[40rem]' : 'pl-80'
+                                            }`}
+                                    />
+
                                 </div>
 
                                 <div className="text-sm mb-3">
@@ -723,7 +733,12 @@ export default function ShowListing() {
                             }
                             className="font-normal text-base  cursor-pointer hover:underline"
                         >
-                            {property.location}
+                            {property.location?.trim()
+                                ? property.location
+                                : property.nearestIntersection?.trim()
+                                    ? property.nearestIntersection
+                                    : "No location available"}
+
                         </span>
                     </h2>
 
@@ -732,13 +747,20 @@ export default function ShowListing() {
                     <div className="relative w-full h-64 bg-gray-200 rounded-md overflow-hidden">
                         {/* Marker (centered) */}
                         {/* <div className="absolute inset-0 flex items-center justify-center"> <div className="h-6 w-6 bg-blue-500 rounded-full" /> </div> */}
-                        <PropertyLocationMap property={{
-                            ...property,
-                            address: property.location,
-                            price: property.monthlyPrice,
-                            date: property.startDate ? new Date(property.startDate) : new Date(),
-                            propertyId: property._id
-                        }} />
+                        <PropertyLocationMap
+                            property={{
+                                ...property,
+                                address: property.location?.trim()
+                                    ? property.location
+                                    : property.nearestIntersection?.trim()
+                                        ? property.nearestIntersection
+                                        : "",
+                                price: property.monthlyPrice,
+                                date: property.startDate ? new Date(property.startDate) : new Date(),
+                                propertyId: property._id
+                            }}
+                        />
+
                     </div>
                 </div>
 
@@ -877,19 +899,30 @@ export default function ShowListing() {
                             router.push(`/maps?propertyId=${encodeURIComponent(property._id)}`);
                         }}
                     >Location: <span className="font-inter font-normal text-[14px] tracking-normal">
-                            {property.location}
+                            {property.location?.trim()
+                                ? property.location
+                                : property.nearestIntersection?.trim()
+                                    ? property.nearestIntersection
+                                    : "No location available"}
+
                         </span></div>
                     {/* Map Placeholder */}
                     <div className="w-full h-30">
                         <PropertyLocationMap
                             property={{
                                 ...property,
-                                address: property.location,
+                                address:
+                                    property.location && property.location.trim() !== ""
+                                        ? property.location
+                                        : property.nearestIntersection && property.nearestIntersection.trim() !== ""
+                                            ? property.nearestIntersection
+                                            : "",
                                 price: property.monthlyPrice,
                                 date: property.startDate ? new Date(property.startDate) : new Date(),
-                                propertyId: property._id
+                                propertyId: property._id,
                             }}
                         />
+
                     </div>
                     {/* <hr className="my-4" /> */}
                     {/* Hosted By Section */}
