@@ -1200,8 +1200,8 @@ export default function ChatList() {
                 chatFilter={chatFilter}
                 roleFilter={roleFilter}
                 setSearchQuery={setSearchQuery}
-                selectedChat={selectedChat}
-                currentUserId={currentUserId}
+                // selectedChat={selectedChat}
+                // currentUserId={currentUserId}
               />
             </div>
 
