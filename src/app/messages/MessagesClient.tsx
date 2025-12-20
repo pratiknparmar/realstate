@@ -887,7 +887,7 @@ export default function ChatList() {
                           key={message._id}
                           className={`mb-3 ${
                             message.sender._id === currentUserId
-                              ? "self-end text-right ml-auto"
+                              ? "self-end ml-auto"
                               : "self-start text-left mr-auto"
                           }`}
                         >
