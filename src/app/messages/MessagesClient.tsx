@@ -208,13 +208,13 @@ export default function ChatList() {
           setIsAuthenticated(true);
           setCurrentUserId(response.data.user?._id || "");
 
-          const user = response.data.user;
+          // const user = response.data.user;
           // If aboutYou or phoneNumber is missing, profile is incomplete
-          if (!user.aboutYou) {
-            setIsProfileComplete(false);
-          } else {
-            setIsProfileComplete(true);
-          }
+          // if (!user.aboutYou) {
+          //   setIsProfileComplete(false);
+          // } else {
+          //   setIsProfileComplete(true);
+          // }
         } else {
           // Invalid token
           localStorage.removeItem("auth_token"); // Clear invalid token
