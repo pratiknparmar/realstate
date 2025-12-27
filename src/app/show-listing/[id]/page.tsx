@@ -1102,9 +1102,7 @@ export default function ShowListing() {
                   }
                 }}
               >
-                {isSending
-                  ? "Sending"
-                  : chatExists
+                {chatExists
                   ? "Message Sent"
                   : "Send"}
               </button>
