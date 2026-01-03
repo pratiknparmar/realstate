@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { closePopup, selectIsPopupOpen } from "@/redux/slices/showPopups";
 import { RootState } from "@/redux/store/store";
+import { Eye, EyeOff } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -22,6 +23,7 @@ const SignUpModal: React.FC = () => {
     selectIsPopupOpen(state, "signup")
   );
 
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const router = useRouter();
   const [error, setError] = useState("");
@@ -84,9 +86,10 @@ const SignUpModal: React.FC = () => {
           router.push(`/home?token=${response.data.token}`);
         }, 3000); // match the toast duration
       }
-    }
+    } 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     catch (err: any) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const message =
         err?.response?.data?.error ||
         err?.response?.data?.message ||
@@ -175,13 +178,25 @@ const SignUpModal: React.FC = () => {
           <label htmlFor="password" className="text-sm text-[#2C3C4E]">
             Create Password
           </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border bg-[#F4F4F4] p-2 outline-none text-[#2C3C4E]"
-          />
+
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-md border bg-[#F4F4F4] p-2 pr-10 outline-none text-[#2C3C4E]"
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
 
           <br />
           <button
@@ -340,13 +355,27 @@ const SignUpModal: React.FC = () => {
                   >
                     Create Password
                   </label>
-                  <input
-                    id="password-mobile"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-md border p-2 outline-none text-[#2C3C4E] focus:border-black"
-                  />
+
+                  <div className="relative">
+                    <input
+                      id="password-mobile"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full rounded-md border p-2 pr-10 outline-none text-[#2C3C4E] focus:border-black"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
 
                   <br />
                   <button
