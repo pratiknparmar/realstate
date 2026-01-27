@@ -18,9 +18,9 @@ exports.getChats = async (req, res) => {
         path: "users",
         select: "fullName profilePicture email gender languages age", // Added age here just in case
       })
-      .populate("rentalProperty", "propertyType location images monthlyPrice")
+      .populate("rentalProperty", "propertyType nearestIntersection location images monthlyPrice")
       .populate("lastMessage.sender", "fullName")
-      .sort({ updatedAt: -1 });
+      .sort({ "lastMessage.time": -1 });
 
     let formattedChats = chats.map((chat) => {
       const unreadInfo = chat.unreadMessages.find(
@@ -495,9 +495,9 @@ exports.getChatsByRole = async (req, res) => {
         path: "users",
         select: "fullName profilePicture email gender languages age",
       })
-      .populate("rentalProperty", "propertyType location images monthlyPrice")
+      .populate("rentalProperty", "propertyType nearestIntersection location images monthlyPrice")
       .populate("lastMessage.sender", "fullName")
-      .sort({ updatedAt: -1 });
+      .sort({ "lastMessage.time": -1 });
 
     // Filter chats based on role
     chats = chats.filter((chat) => {
