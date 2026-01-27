@@ -39,6 +39,7 @@ interface RentalProperty {
   location: string;
   images: string[];
   monthlyPrice: number;
+  nearestIntersection: string;
 }
 
 interface Message {
@@ -95,12 +96,13 @@ export default function ChatList() {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams.toString());
   const chatId = searchParams.get("chatId");
+  const backCount = useRef(0);
 
   type ChatFilter = "all" | "starred" | "unread";
   type RoleFilter = "all" | "landlord" | "renter";
 
   const [chatFilter, setChatFilter] = useState<ChatFilter>("all");
-  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("renter");
 
   const [listingLength, setListingsLength] = useState(0);
 
@@ -233,7 +235,7 @@ export default function ChatList() {
 
   const dispatch = useDispatch();
   const { gender, languages, sortBy, isFilterApplied } = useSelector(
-    (state: RootState) => state.candidateFilter
+    (state: RootState) => state.candidateFilter,
   );
 
   const scrollToBottom = () => {
@@ -470,7 +472,7 @@ export default function ChatList() {
     try {
       setLoading(true);
       console.log(
-        `[${new Date().toISOString()}] Fetching chat details for: ${chat._id}`
+        `[${new Date().toISOString()}] Fetching chat details for: ${chat._id}`,
       );
 
       const response = await api.get(`/api/chats/${chat._id}`);
@@ -479,7 +481,7 @@ export default function ChatList() {
         setSelectedChat(response.data.data);
         setMessages(response.data.data.messages || []);
         console.log(
-          `Messages fetched: ${response.data.data.messages?.length || 0}`
+          `Messages fetched: ${response.data.data.messages?.length || 0}`,
         );
 
         // Mark chat as read
@@ -488,8 +490,8 @@ export default function ChatList() {
         // Update unread count in chat list
         setChats((prevChats) =>
           prevChats.map((c) =>
-            c._id === chat._id ? { ...c, unreadCount: 0 } : c
-          )
+            c._id === chat._id ? { ...c, unreadCount: 0 } : c,
+          ),
         );
 
         // Scroll to the bottom after messages load
@@ -539,6 +541,29 @@ export default function ChatList() {
     fetchChats();
   };
 
+  useEffect(() => {
+    // push fake state so first back doesn't exit
+    window.history.pushState({ chat: true }, "", window.location.href);
+
+    const onBack = () => {
+      backCount.current++;
+
+      if (backCount.current === 1) {
+        handleBackClick();
+        window.history.pushState({ chat: true }, "", window.location.href);
+      } else {
+        window.removeEventListener("popstate", onBack);
+        window.history.back(); // real exit
+      }
+    };
+
+    window.addEventListener("popstate", onBack);
+
+    return () => {
+      window.removeEventListener("popstate", onBack);
+    };
+  }, []);
+
   //TODO : Add logic for starred messages
   const handleStarToggle = async (chatId: string, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent chat from opening when clicking the star
@@ -550,8 +575,8 @@ export default function ChatList() {
         // Update the local state to reflect the star status change
         setChats((prevChats) =>
           prevChats.map((chat) =>
-            chat._id === chatId ? { ...chat, starred: !chat.starred } : chat
-          )
+            chat._id === chatId ? { ...chat, starred: !chat.starred } : chat,
+          ),
         );
       }
     } catch (error) {
@@ -568,11 +593,13 @@ export default function ChatList() {
   };
   const handleRenterChats = () => {
     console.log("renter");
-    setRoleFilter((prev) => (prev === "renter" ? "all" : "renter"));
+    // setRoleFilter((prev) => (prev === "renter" ? "all" : "renter"));
+    setRoleFilter("renter");
   };
   const handleLandlordChats = () => {
     console.log("lord");
-    setRoleFilter((prev) => (prev === "landlord" ? "all" : "landlord"));
+    // setRoleFilter((prev) => (prev === "landlord" ? "all" : "landlord"));
+    setRoleFilter("landlord");
   };
 
   const handleSendMessage = async () => {
@@ -592,7 +619,7 @@ export default function ChatList() {
       console.log(
         `[${new Date().toISOString()}] Sending message to chat: ${
           selectedChat._id
-        }`
+        }`,
       );
 
       const response = await api.post(
@@ -602,7 +629,7 @@ export default function ChatList() {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       if (response.data.success) {
@@ -628,7 +655,7 @@ export default function ChatList() {
     } catch (error) {
       console.error(
         `[${new Date().toISOString()}] Error sending message:`,
-        error
+        error,
       );
       alert("Failed to send message. Please try again.");
     } finally {
@@ -636,11 +663,13 @@ export default function ChatList() {
     }
   };
   // Format relative time (e.g., "Just now", "2 min ago")
-  const formatRelativeTime = (dateString: string): string => {
-    const date = new Date(dateString);
+  const formatRelativeTime = (dateInput: string | Date): string => {
+    const date =
+      typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+
     const now = new Date();
     const diffInMinutes = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60)
+      (now.getTime() - date.getTime()) / (1000 * 60),
     );
 
     if (diffInMinutes < 1) return "Just now";
@@ -652,68 +681,77 @@ export default function ChatList() {
     return date.toLocaleDateString();
   };
 
-  // Format chat title with truncation for long titles
   const formatChatTitle = (chat: Chat): string | null => {
     if (!chat) return null;
+
+    console.log(chat);
 
     // ------------------------------
     // 👑 LANDLORD FILTER OVERRIDE
     // ------------------------------
     if (roleFilter === "landlord") {
-      let senderName = null;
+      if (chat.otherUsers && chat.otherUsers.length > 0) {
+        return chat.otherUsers[0].fullName;
+      }
 
-      // If lastMessage exists, try to read sender name
       if (chat.lastMessage && chat.lastMessage.sender) {
+        let senderName = "";
+        let senderId = "";
+
         if (typeof chat.lastMessage.sender === "string") {
-          // find sender object from users[]
-          const senderObj = chat.users.find(
-            (u) => u._id === chat.lastMessage.sender
-          );
-          senderName = senderObj?.fullName || null;
+          senderId = chat.lastMessage.sender;
+          const senderObj = chat.users.find((u) => u._id === senderId);
+          senderName = senderObj?.fullName || "Unknown";
         } else {
+          senderId = chat.lastMessage.sender._id;
           senderName = chat.lastMessage.sender.fullName;
         }
+
+        if (senderId === currentUserId) {
+          const other = chat.users.find((u) => u._id !== currentUserId);
+          return other ? other.fullName : "Chat";
+        }
+
+        return senderName;
       }
 
-      // Fallback → show the other person's name
-      if (!senderName && chat.otherUsers?.length > 0) {
-        senderName = chat.otherUsers[0].fullName;
-      }
-
-      return senderName || "Unknown User";
+      return "Unknown User";
     }
 
     // ------------------------------
-    // 🏠 DEFAULT TITLE LOGIC (NON-LANDLORD)
+    // 🏠 RENTER / DEFAULT LOGIC
     // ------------------------------
+    else {
+      let title: string | null = null;
 
-    let title: string | null = null;
-
-    // Prefer property name
-    if (chat.rentalProperty?.location) {
-      title = chat.rentalProperty.location;
-    }
-
-    // Otherwise show other user
-    else if (chat.otherUsers && chat.otherUsers.length > 0) {
-      title = chat.otherUsers[0].fullName || "Chat";
-    }
-
-    // Fallback → first message sender
-    if (!title && chat.messages.length > 0) {
-      if (chat.messages[0].sender) {
-        title = chat.messages[0].sender.fullName;
+      // 1. FALLBACK: Check Location SECOND
+      // Only runs if intersection was empty/missing
+      if (
+        chat.rentalProperty?.location &&
+        chat.rentalProperty.location.trim() !== ""
+      ) {
+        title = chat.rentalProperty.location;
       }
+
+      // 2. PRIORITY: Check Nearest Intersection FIRST
+      // We check if it exists AND is not just empty spaces
+      else if (
+        chat.rentalProperty?.nearestIntersection &&
+        chat.rentalProperty.nearestIntersection.trim() !== ""
+      ) {
+        title = chat.rentalProperty.nearestIntersection;
+      }
+
+      // 3. Final fallback
+      if (!title) return "Chat";
+
+      // Truncate long titles
+      if (title.length > 40) {
+        title = title.substring(0, 40) + "…";
+      }
+
+      return title;
     }
-
-    if (!title) return "Chat";
-
-    // Truncate long titles
-    if (title.length > 40) {
-      title = title.substring(0, 40) + "…";
-    }
-
-    return title;
   };
 
   const getOtherUser = (chat: Chat, currentUserId: string) => {
@@ -721,10 +759,9 @@ export default function ChatList() {
   };
 
   const otherUser =
-  selectedChat && currentUserId
-    ? getOtherUser(selectedChat, currentUserId)
-    : null;
-
+    selectedChat && currentUserId
+      ? getOtherUser(selectedChat, currentUserId)
+      : null;
 
   return (
     <div className="h-screen w-screen flex flex-col fixed">
@@ -860,13 +897,13 @@ export default function ChatList() {
                         selectedChat.rentalProperty.listedBy._id ===
                         currentUserId;
                       const otherUser = selectedChat.users.find(
-                        (user) => user._id !== currentUserId
+                        (user) => user._id !== currentUserId,
                       );
                       if (isOwner && otherUser) {
                         router.push(`/show-profile/${otherUser._id}`);
                       } else if (selectedChat.rentalProperty) {
                         router.push(
-                          `/show-listing/${selectedChat.rentalProperty._id}`
+                          `/show-listing/${selectedChat.rentalProperty._id}`,
                         );
                       }
                     }}
@@ -1010,7 +1047,7 @@ export default function ChatList() {
                     <input
                       type="text"
                       placeholder="Type your message"
-                      className="flex-grow rounded-md px-3 py-4 bg-white text-[#7D7D7D] text-sm placeholder-[#7D7D7D] outline-none"
+                      className="flex-grow rounded-md px-3 py-4 bg-white text-black text-sm placeholder-[#7D7D7D] outline-none"
                       style={{
                         fontFamily: "Inter",
                         fontWeight: 400,
@@ -1125,7 +1162,7 @@ export default function ChatList() {
                                       : "font-medium"
                                   } text-sm whitespace-nowrap ml-2`}
                                 >
-                                  {formatRelativeTime(chat.updatedAt)}
+                                  {formatRelativeTime(chat.lastMessage.time)}
                                 </span>
                               </div>
 
@@ -1250,7 +1287,11 @@ export default function ChatList() {
                                   {formatChatTitle(chat)}
                                 </span>
                                 <span className="text-[#2C3C4E] text-[10px] font-normal ml-2">
-                                  {formatRelativeTime(chat.updatedAt)}
+                                  {formatRelativeTime(
+                                    chat.lastMessage?.time
+                                      ? chat.lastMessage.time.toString()
+                                      : chat.updatedAt,
+                                  )}
                                 </span>
                               </div>
                               <div className="mt-1">
@@ -1517,7 +1558,7 @@ export default function ChatList() {
                                 setProfileSelectedLanguages((prev: string[]) =>
                                   prev.includes(lang)
                                     ? prev.filter((l) => l !== lang)
-                                    : [...prev, lang]
+                                    : [...prev, lang],
                                 )
                               }
                               className={`px-3 py-1 rounded-full text-xs border ${
@@ -1559,7 +1600,7 @@ export default function ChatList() {
                           formData.append("aboutYou", profileAbout);
 
                           profileSelectedLanguages.forEach((lang) =>
-                            formData.append("languages", lang)
+                            formData.append("languages", lang),
                           );
 
                           await api.put("/api/auth/update-profile", formData, {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState , useMemo } from "react";
 import toast from "react-hot-toast";
 import usePlacesAutocomplete, { getGeocode } from "use-places-autocomplete";
 
@@ -23,6 +23,13 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
   streetName,
   setStreetName,
 }) => {
+  const searchOptions = useMemo(
+    () => ({
+      componentRestrictions: { country: "ca" },
+    }),
+    [],
+  );
+
   const locRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
@@ -55,8 +62,18 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
     setValue,
     clearSuggestions,
   } = usePlacesAutocomplete({
+    requestOptions: searchOptions,
     debounce: 300,
   });
+
+  const filteredData = useMemo(() => {
+    if (status !== "OK") return [];
+    return data.filter((item) => {
+      // Check the last term in the address description (usually the country)
+      const lastTerm = item.terms?.[item.terms.length - 1]?.value;
+      return lastTerm === "Canada";
+    });
+  }, [data, status]);
 
   // New centralized logic
   useEffect(() => {
@@ -132,7 +149,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
 
       if (!name || !number) {
         toast.error(
-          "Please enter your full street address (e.g., 123 Main St)."
+          "Please enter your full street address (e.g., 123 Main St).",
         );
         return "";
       }
@@ -232,18 +249,25 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
               "
             />
 
-            {/* Autocomplete suggestions */}
             {status === "OK" && (
-              <ul className="border rounded-lg absolute top-20 bg-white shadow-lg max-h-60 w-full overflow-y-auto z-30">
-                {data.map(({ place_id, description }) => (
-                  <li
-                    key={place_id}
-                    onClick={handleSelect({ description })}
-                    className="p-2 cursor-pointer hover:bg-gray-100 text-sm"
-                  >
-                    {description}
+              <ul className="border rounded-lg absolute top-20 bg-white shadow-lg w-full max-h-60 overflow-y-auto z-30">
+                {/* Check if we have results left after filtering for Canada */}
+                {filteredData.length > 0 ? (
+                  filteredData.map(({ place_id, description }) => (
+                    <li
+                      key={place_id}
+                      onClick={handleSelect({ description })}
+                      className="p-2 cursor-pointer hover:bg-gray-100 text-sm"
+                    >
+                      {description}
+                    </li>
+                  ))
+                ) : (
+                  /* Render this if Google found results, but your filter removed them all */
+                  <li className="p-4 text-sm text-gray-500 text-center select-none">
+                    No results found in Canada
                   </li>
-                ))}
+                )}
               </ul>
             )}
           </div>

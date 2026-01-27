@@ -1,7 +1,7 @@
 // components/PropertyPhotos.tsx
-import Image from 'next/image';
-import React from 'react';
-import toast from 'react-hot-toast';
+import Image from "next/image";
+import React from "react";
+import toast from "react-hot-toast";
 
 interface PropertyPhotosProps {
   images: string[];
@@ -17,7 +17,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
   handleFileUpload,
   handleRemoveImage,
   handleSubmitListing,
-  isSubmitting
+  isSubmitting,
 }) => {
   const handleContinue = async () => {
     if (images.length === 0) {
@@ -25,7 +25,11 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
         icon: (
           <div className="bg-[rgba(220,38,38,1)] p-2 rounded-full flex items-center justify-center text-white">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
           </div>
         ),
@@ -34,7 +38,7 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
         style: {
           background: "rgba(31,31,33,1)",
           color: "#fff",
-        }
+        },
       });
       return;
     }
@@ -76,8 +80,16 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
                       className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center cursor-pointer  hover:bg-red-600 transition"
                       title="Remove photo"
                     >
-                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      <svg
+                        className="w-3 h-3"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -86,34 +98,46 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
 
               // upload placeholder
               return (
-                <div
+                <label
                   key={i}
-                  className="relative w-full aspect-square bg-[#F4F4F4] rounded-lg flex items-center justify-center"
+                  // Changed div to label, added cursor-pointer, kept all your original styles
+                  className="relative w-full aspect-square bg-[#F4F4F4] rounded-lg flex items-center justify-center cursor-pointer"
                 >
-                  <label className="cursor-pointer flex flex-col items-center justify-center">
-                    <div className="w-20 relative h-20 p-3 bg-white rounded-full flex items-center justify-center ">
-                      <Image src={'/icons/Camera-new.svg'} alt='camera icon' height={48} width={48} />
-                      {/* blue "+" badge */}
-                      <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ">
-                        <Image src={'/icons/plusicon.svg'} alt='plus icon' height={18} width={18}/>
-                      </div>
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleFileUpload}
+                  {/* Inner content (removed the extra label wrapper) */}
+                  <div className="w-20 relative h-20 p-3 bg-white rounded-full flex items-center justify-center">
+                    <Image
+                      src={"/icons/Camera-new.svg"}
+                      alt="camera icon"
+                      height={48}
+                      width={48}
                     />
-                  </label>
+                    {/* blue "+" badge */}
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center ">
+                      <Image
+                        src={"/icons/plusicon.svg"}
+                        alt="plus icon"
+                        height={18}
+                        width={18}
+                      />
+                    </div>
+                  </div>
 
-                </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    // Added multiple back if you need it, based on your first message
+                    // multiple
+                    onChange={handleFileUpload}
+                  />
+                </label>
               );
             })}
           </div>
 
           {/* Photo count indicator */}
           <div className="text-sm text-gray-500 mb-4">
-            {images.length} photo{images.length !== 1 && 's'} uploaded
+            {images.length} photo{images.length !== 1 && "s"} uploaded
           </div>
 
           {/* Continue Button */}
@@ -134,10 +158,10 @@ const PropertyPhotos: React.FC<PropertyPhotosProps> = ({
               focus:ring-2
               focus:ring-black
               transition
-              ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-800'}
+              ${isSubmitting ? "opacity-70 cursor-not-allowed" : "hover:bg-gray-800"}
             `}
           >
-            {isSubmitting ? 'Submitting...' : 'Confirm Edit'}
+            {isSubmitting ? "Submitting..." : "Confirm Edit"}
           </button>
         </div>
       </div>

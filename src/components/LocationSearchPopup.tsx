@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/redux/store/store";
 import {
@@ -22,7 +22,6 @@ interface SearchResultsPanelProps {
   scriptLoaded: boolean; // ADDED
 }
 
-
 export default function SearchResultsPanel({
   isOpen,
   onClose,
@@ -35,6 +34,14 @@ export default function SearchResultsPanel({
 
   const [headerHeight, setHeaderHeight] = useState(0);
 
+  const searchOptions = useMemo(
+    () => ({
+      componentRestrictions: { country: "ca" },
+      types: ["geocode"], // Optional: keeps your setting for geocoding results
+    }),
+    [],
+  );
+
   // --------------------------
   // Google Places Autocomplete
   // --------------------------
@@ -46,6 +53,7 @@ export default function SearchResultsPanel({
     clearSuggestions,
     init,
   } = usePlacesAutocomplete({
+    requestOptions: searchOptions,
     debounce: 300,
     initOnMount: false,
   });
@@ -54,10 +62,17 @@ export default function SearchResultsPanel({
   const isAutocompleteReady = scriptLoaded && ready;
 
   useEffect(() => {
-  if (scriptLoaded) {
-    init();
-  }
-}, [scriptLoaded, init]);
+    if (scriptLoaded) {
+      init();
+    }
+  }, [scriptLoaded, init]);
+
+  // Log 'data' whenever it changes
+  useEffect(() => {
+    if (status === "OK") {
+      console.log("📍 Google Places Data:", data);
+    }
+  }, [data, status]);
 
   // Sync searchValue → Autocomplete hook
   useEffect(() => {
@@ -110,7 +125,7 @@ export default function SearchResultsPanel({
 
         try {
           const response = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`,
           );
           const data = await response.json();
 
@@ -129,7 +144,7 @@ export default function SearchResultsPanel({
           alert("Failed to get location");
         }
       },
-      () => alert("Unable to get your location. Check permissions.")
+      () => alert("Unable to get your location. Check permissions."),
     );
   };
 
@@ -166,6 +181,15 @@ export default function SearchResultsPanel({
       transition: { type: "spring", damping: 40, stiffness: 300 },
     },
   };
+
+  // Filter only Canada results
+  const filteredData = useMemo(() => {
+    if (status !== "OK") return [];
+    return data.filter((item) => {
+      const lastTerm = item.terms?.[item.terms.length - 1]?.value;
+      return lastTerm === "Canada";
+    });
+  }, [data, status]);
 
   return (
     <AnimatePresence>
@@ -242,14 +266,18 @@ export default function SearchResultsPanel({
               </h3>
 
               <ul>
-                {status === "OK" ? (
-                  data.map(({ place_id, description }) => (
+                {searchValue.length < 2 ? (
+                  <li className="text-center py-4 text-gray-500">
+                    Type at least 2 characters to search
+                  </li>
+                ) : status === "OK" && filteredData.length > 0 ? (
+                  filteredData.map(({ place_id, description }) => (
                     <li key={place_id}>
                       <button
                         onClick={() => handleSelectLocation(description)}
-                        className="flex px-3 items-center w-full py-3"
+                        className="flex px-3 items-center w-full py-3 text-left"
                       >
-                        <div className="bg-[#F4F4F4] rounded-full p-2 mr-4 flex items-center justify-center">
+                        <div className="bg-[#F4F4F4] rounded-full p-2 mr-4 shrink-0">
                           <Image
                             src={"/icons/searchicon.svg"}
                             alt="search"
@@ -257,7 +285,7 @@ export default function SearchResultsPanel({
                             width={12}
                           />
                         </div>
-                        <span className="font-normal text-sm text-[#2C3C4E]">
+                        <span className="font-normal text-sm text-[#2C3C4E] flex-1">
                           {description}
                         </span>
                       </button>
@@ -265,9 +293,7 @@ export default function SearchResultsPanel({
                   ))
                 ) : (
                   <li className="text-center py-4 text-gray-500">
-                    {searchValue.length < 2
-                      ? "Type at least 2 characters to search"
-                      : `No locations found matching "${searchValue}"`}
+                    {`No locations found matching ${searchValue}`}
                   </li>
                 )}
               </ul>
