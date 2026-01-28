@@ -867,10 +867,11 @@ export default function ChatList() {
                         alt="Back"
                         width={32}
                         height={32}
-                        className="w-8 h-8"
+                        className="w-8 h-8 flex-shrink-0" // Good practice to add it here too
                       />
                     </button>
-                    {/* Main Image */}
+
+                    {/* Main Image - FIXED */}
                     <Image
                       src={
                         otherUser?.profilePicture || "/icons/similarlisting.png"
@@ -878,14 +879,12 @@ export default function ChatList() {
                       alt="User"
                       width={40}
                       height={40}
-                      className="rounded-full"
+                      className="rounded-full flex-shrink-0 object-cover w-[40px] h-[40px] mr-3"
                     />
+
                     {/* Chat Title */}
                     <span className="text-white font-inter text-[14px] font-medium leading-[194%]">
                       {formatChatTitle(selectedChat)}
-                      {/* {
-                        selectedChat.messages[0].sender.fullName
-                      } */}
                     </span>
                   </div>
 
@@ -907,7 +906,7 @@ export default function ChatList() {
                         );
                       }
                     }}
-                    className="rounded-[57px] bg-[#353537] px-6 py-1.5"
+                    className="rounded-[57px] bg-[#353537] px-6 py-1.5 flex-shrink-0" // Added shrink-0 here just in case
                   >
                     <span className="text-white text-center text-[12px] font-medium leading-[194%]">
                       View
