@@ -107,7 +107,7 @@ export default function Home() {
     (state: RootState) =>
       selectIsPopupOpen(state, "onboarding") ||
       selectIsPopupOpen(state, "login") ||
-      selectIsPopupOpen(state, "signup")
+      selectIsPopupOpen(state, "signup"),
   );
 
   // State and ref for bottom bar visibility
@@ -139,28 +139,29 @@ export default function Home() {
 
   // Get location state from Redux
   const { selectedLocation } = useSelector(
-    (state: RootState) => state.location
+    (state: RootState) => state.location,
   );
 
   const prevScrollY = useRef(0);
   const scrollableContentRef = useRef<HTMLDivElement>(null);
   const whiteContainerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const SCROLL_POSITION_KEY = "home_scroll_pos";
 
   // Get category state values
   const selectedCategory = useSelector(
-    (state: RootState) => state.category.selectedCategory
+    (state: RootState) => state.category.selectedCategory,
   ) as CategoryType;
   const properties = useSelector(
-    (state: RootState) => state.category.properties
+    (state: RootState) => state.category.properties,
   );
   const status = useSelector((state: RootState) => state.category.status);
   const error = useSelector((state: RootState) => state.category.error);
   const shouldRefetch = useSelector(
-    (state: RootState) => state.category.shouldRefetch
+    (state: RootState) => state.category.shouldRefetch,
   );
   const isFilterModalOpen = useSelector(
-    (state: RootState) => state.filterModal.isOpen
+    (state: RootState) => state.filterModal.isOpen,
   );
 
   useEffect(() => {
@@ -191,7 +192,7 @@ export default function Home() {
         console.log("🔑 Verifying token...");
         const userResponse = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-details`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
 
         if (!userResponse.ok) {
@@ -213,14 +214,14 @@ export default function Home() {
         console.log("💬 Fetching existing chats...");
         const chatsResponse = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/chats`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
 
         const chatData = await chatsResponse.json();
         const existingChat = chatData.data?.find(
           (chat: Chat) =>
             chat.rentalProperty?._id === propertyId &&
-            chat.otherUsers.some((user: User) => user._id === receiverId)
+            chat.otherUsers.some((user: User) => user._id === receiverId),
         );
 
         if (existingChat) {
@@ -243,7 +244,7 @@ export default function Home() {
               initialMessage: sendMessage,
               rentalPropertyId: propertyId,
             }),
-          }
+          },
         );
 
         const newChat = await createChatResponse.json();
@@ -371,7 +372,7 @@ export default function Home() {
     const fetchWishlist = async () => {
       try {
         const response = await api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/wishlist`,
         );
 
         if (response.data.success) {
@@ -518,7 +519,7 @@ export default function Home() {
       const propertyTypes = categoryToPropertyTypeMap[selectedCategory] || [];
 
       console.log(
-        `Fetching properties for location: ${selectedLocation} and category: ${selectedCategory}`
+        `Fetching properties for location: ${selectedLocation} and category: ${selectedCategory}`,
       );
       console.log("Property types:", propertyTypes);
 
@@ -549,17 +550,17 @@ export default function Home() {
 
       if (response.data && response.data.success) {
         console.log(
-          `Found ${response.data.count} properties in location: ${selectedLocation} for category: ${selectedCategory}`
+          `Found ${response.data.count} properties in location: ${selectedLocation} for category: ${selectedCategory}`,
         );
 
         // Additional safety check: Filter results to ensure they match the current category's property types
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const filteredResults = response.data.data.filter((property: any) =>
-          propertyTypes.includes(property.propertyType)
+          propertyTypes.includes(property.propertyType),
         );
 
         console.log(
-          `After filtering: ${filteredResults.length} properties match the ${selectedCategory} category`
+          `After filtering: ${filteredResults.length} properties match the ${selectedCategory} category`,
         );
 
         setPropertiesByLocation(filteredResults);
@@ -571,13 +572,13 @@ export default function Home() {
       } else {
         console.error("Failed to fetch properties by location and category");
         setLocationError(
-          response.data?.message || "Failed to fetch properties"
+          response.data?.message || "Failed to fetch properties",
         );
       }
     } catch (error) {
       console.error(
         "Error fetching properties by location and category:",
-        error
+        error,
       );
 
       if (axios.isAxiosError(error)) {
@@ -624,6 +625,39 @@ export default function Home() {
     ? isLoadingLocationProperties
     : status === "loading";
   const displayError = selectedLocation ? locationError : error;
+
+  // --- 1. Restore scroll position on mount ---
+  useEffect(() => {
+    const savedPosition = sessionStorage.getItem(SCROLL_POSITION_KEY);
+    if (savedPosition && scrollableContentRef.current) {
+      // Small delay to ensure content has rendered before scrolling
+      const timer = setTimeout(() => {
+        scrollableContentRef.current!.scrollTop = parseInt(savedPosition, 10);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [displayProperties]); // Trigger when properties are loaded
+
+  // --- 2. Save scroll position on scroll ---
+  useEffect(() => {
+    const scrollContainer = scrollableContentRef.current;
+    if (!scrollContainer) return;
+
+    const handleSaveScroll = () => {
+      sessionStorage.setItem(
+        SCROLL_POSITION_KEY,
+        scrollContainer.scrollTop.toString(),
+      );
+    };
+
+    // Using a scroll listener to update position
+    // Alternatively, you could save this only when 'unmounting'
+    scrollContainer.addEventListener("scroll", handleSaveScroll);
+
+    return () => {
+      scrollContainer.removeEventListener("scroll", handleSaveScroll);
+    };
+  }, []);
 
   return (
     <div
@@ -683,7 +717,7 @@ export default function Home() {
                   displayProperties
                     .filter(
                       (property) =>
-                        property.isRented !== true && property.hidden !== true
+                        property.isRented !== true && property.hidden !== true,
                     )
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     .map((property: any, index: number) => {
@@ -735,7 +769,7 @@ export default function Home() {
                     <p className="text-lg font-medium">
                       {selectedLocation
                         ? `No ${getCategoryDisplayName(
-                            selectedCategory
+                            selectedCategory,
                           )} found in ${selectedLocation}`
                         : "No properties found with these filters"}
                     </p>

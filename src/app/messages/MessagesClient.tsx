@@ -542,27 +542,26 @@ export default function ChatList() {
   };
 
   useEffect(() => {
-    // push fake state so first back doesn't exit
-    window.history.pushState({ chat: true }, "", window.location.href);
+    // If no chat is selected, we don't want to intercept the back button
+    if (!selectedChat) return;
 
-    const onBack = () => {
-      backCount.current++;
+    // 1. Push a "fake" state so the next back button click is intercepted
+    window.history.pushState({ isChatOpen: true }, "");
 
-      if (backCount.current === 1) {
+    const handlePopState = (event: PopStateEvent) => {
+      // If the user clicks back, this event fires.
+      // We prevent the browser from actually going back and just close our chat.
+      if (selectedChat) {
         handleBackClick();
-        window.history.pushState({ chat: true }, "", window.location.href);
-      } else {
-        window.removeEventListener("popstate", onBack);
-        window.history.back(); // real exit
       }
     };
 
-    window.addEventListener("popstate", onBack);
+    window.addEventListener("popstate", handlePopState);
 
     return () => {
-      window.removeEventListener("popstate", onBack);
+      window.removeEventListener("popstate", handlePopState);
     };
-  }, []);
+  }, [selectedChat]); // Re-run whenever selectedChat changes
 
   //TODO : Add logic for starred messages
   const handleStarToggle = async (chatId: string, e: React.MouseEvent) => {
