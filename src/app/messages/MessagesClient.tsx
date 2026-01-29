@@ -96,7 +96,6 @@ export default function ChatList() {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams.toString());
   const chatId = searchParams.get("chatId");
-  const backCount = useRef(0);
 
   type ChatFilter = "all" | "starred" | "unread";
   type RoleFilter = "all" | "landlord" | "renter";
@@ -548,7 +547,7 @@ export default function ChatList() {
     // 1. Push a "fake" state so the next back button click is intercepted
     window.history.pushState({ isChatOpen: true }, "");
 
-    const handlePopState = (event: PopStateEvent) => {
+    const handlePopState = () => {
       // If the user clicks back, this event fires.
       // We prevent the browser from actually going back and just close our chat.
       if (selectedChat) {
