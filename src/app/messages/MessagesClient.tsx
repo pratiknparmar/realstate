@@ -241,6 +241,13 @@ export default function ChatList() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const blurActiveElement = () => {
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement) {
+      activeElement.blur();
+    }
+  };
+
   const handleImageClick = () => {
     if (fileInputRef.current) {
       fileInputRef.current.click();
@@ -469,6 +476,7 @@ export default function ChatList() {
   // Fetch messages when selecting a chat
   const handleChatClick = async (chat: Chat) => {
     try {
+      blurActiveElement();
       setLoading(true);
       console.log(
         `[${new Date().toISOString()}] Fetching chat details for: ${chat._id}`,
@@ -1048,6 +1056,7 @@ export default function ChatList() {
                       style={{
                         fontFamily: "Inter",
                         fontWeight: 400,
+                        fontSize: "16px",
                       }}
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}

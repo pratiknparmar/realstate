@@ -130,6 +130,7 @@ export default function MessagesNavbar({ handleStarChats, handleUnreadChats, han
               type="text"
               placeholder="Search messages"
               className="ml-3 flex-1 border-none outline-none bg-transparent text-[14px] text-white font-light tracking-[-0.3px] placeholder:text-white"
+              style={{ fontSize: "16px" }}
               onChange={(e) => setSearchQuery?.(e.target.value)}
             />
           </div>
